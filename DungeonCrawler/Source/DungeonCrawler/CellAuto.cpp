@@ -1,0 +1,312 @@
+// Fill out your copyright notice in the Description page of Project Settings.
+
+
+#include "CellAuto.h"
+#include "UObject/ConstructorHelpers.h"
+#include "Engine/StaticMesh.h"
+
+//Hybrid system
+
+ACellAuto::ACellAuto()
+{
+	//PrimaryActorTick.bCanEverTick = false;
+}
+
+void ACellAuto::BeginPlay()
+{
+	Super::BeginPlay();
+
+	InitializeGrid();
+	GenerateMap();
+	DisplayMap();
+}
+
+void ACellAuto::Tick(float DeltaTime)
+{
+	Super::Tick(DeltaTime);
+}
+
+void ACellAuto::InitializeGrid()
+{
+	Grid.SetNum(Rows);
+
+	for (int32 i = 0; i < Rows; ++i)
+	{
+		Grid[i].Init(false, Cols);
+	}
+}
+
+void ACellAuto::GenerateMap()
+{
+	//Fill the grid with initial cells randomly
+	for (int32 i = 0; i < Rows; ++i)
+	{
+		for (int32 j = 0; j < Cols; ++j)
+		{
+			Grid[i][j] = FMath::FRand() < InitialFillPercentage;
+		}
+	}
+
+	//Perform cellular automaton steps
+	for (int32 i = 0; i < SimulationSteps; ++i)
+	{
+		SimulateAutomaton();
+	}
+
+	// Add pathways 
+	Pathgen();
+
+	TArray<TArray<FIntPoint>> Regions = FindRegions();
+	
+	ConnectRegions(Regions);
+}
+
+void ACellAuto::DisplayMap()
+{
+	UWorld* World = GetWorld();
+	if (World)
+	{
+		FActorSpawnParameters SpawnParams;
+		SpawnParams.Owner = this;
+		SpawnParams.Instigator = GetInstigator();
+
+		FVector SpawnLocation;
+		FRotator SpawnRotation;
+
+		for (int32 i = 0; i < Rows; ++i)
+		{
+			for (int32 j = 0; j < Cols; ++j)
+			{
+				// Adjust as needed since this is where it spawns in the world
+				SpawnLocation = FVector(i * 100.f, j * 100.f, 0.f);
+                
+				SpawnRotation = FRotator::ZeroRotator;
+
+				AActor* SpawnedActor = nullptr;
+
+				if (Grid[i][j])
+				{
+					SpawnedActor = World->SpawnActor<AActor>(WallMesh, SpawnLocation, SpawnRotation, SpawnParams);
+				}
+				else
+				{
+					SpawnedActor = World->SpawnActor<AActor>(FloorMesh, SpawnLocation, SpawnRotation, SpawnParams);
+
+					// Randomly spawn objects on some floor tiles
+					if (FMath::FRand() < ObjectSpawnChance) 
+					{
+						SpawnRandomAsset(SpawnLocation);
+					}
+				}
+			}
+		}
+	}
+}
+
+void ACellAuto::SimulateAutomaton()
+{
+	TArray<TArray<bool>> NextGrid = Grid;
+
+	for (int32 i = 0; i < Rows; ++i)
+	{
+		for (int32 j = 0; j < Cols; ++j)
+		{
+			int32 AliveNeighbors = CountAliveNeighbors(i, j);
+
+			if (Grid[i][j])
+			{
+				if (AliveNeighbors < WallDeathLimit)
+				{
+					NextGrid[i][j] = false;
+				}
+			}
+			else
+			{
+				if (AliveNeighbors > WallBirthLimit)
+				{
+					NextGrid[i][j] = true;
+				}
+			}
+		}
+	}
+
+	Grid = NextGrid;
+}
+
+int32 ACellAuto::CountAliveNeighbors(int32 X, int32 Y) const
+{
+	int32 AliveCount = 0;
+
+	for (int32 i = -1; i <= 1; ++i)
+	{
+		for (int32 j = -1; j <= 1; ++j)
+		{
+			if ((i != 0 || j != 0) && IsInBounds(X + i, Y + j))
+			{
+				AliveCount += Grid[X + i][Y + j] ? 1 : 0;
+			}
+		}
+	}
+
+	return AliveCount;
+}
+
+bool ACellAuto::IsInBounds(int32 X, int32 Y) const
+{
+	return X >= 0 && X < Rows && Y >= 0 && Y < Cols;
+}
+
+//NEW STUFFS
+
+void ACellAuto::Pathgen()
+{
+	TArray<TArray<bool>> Visited;
+	Visited.SetNum(Rows);
+	for (int32 i = 0; i < Rows; ++i)
+	{
+		Visited[i].Init(false, Cols);
+	}
+
+	//Start from a random point
+	int32 StartX = FMath::RandRange(0, Rows - 1);
+	int32 StartY = FMath::RandRange(0, Cols - 1);
+
+	CarvePath(StartX, StartY, Visited);
+}
+
+void ACellAuto::CarvePath(int32 X, int32 Y, TArray<TArray<bool>>& Visited)
+{
+	//Out of bounds or already visited
+	if (!IsInBounds(X, Y) || Visited[X][Y] || !Grid[X][Y])
+	{
+		return;
+	}
+
+	//Mark cell as visited and carve the path
+	Visited[X][Y] = true;
+	Grid[X][Y] = false; // Make this cell a pathway
+
+	//Randomize directions for more natural paths
+	TArray<FIntPoint> Directions = { FIntPoint(0, 1), FIntPoint(1, 0), FIntPoint(0, -1), FIntPoint(-1, 0) };
+	for (int32 i = 0; i < Directions.Num(); ++i)
+	{
+		int32 SwapIndex = FMath::RandRange(0, Directions.Num() - 1);
+		Directions.Swap(i, SwapIndex);
+	}
+
+	//Visit neighbors in random order
+	for (const FIntPoint& Dir : Directions)
+	{
+		CarvePath(X + Dir.X, Y + Dir.Y, Visited);
+	}
+}
+
+TArray<TArray<FIntPoint>> ACellAuto::FindRegions()
+{
+	TArray<TArray<FIntPoint>> Regions;
+	TArray<TArray<bool>> Visited;
+	Visited.SetNum(Rows);
+
+	for (int32 i = 0; i < Rows; ++i)
+	{
+		Visited[i].Init(false, Cols);
+	}
+
+	//function for flood fill?
+	auto FloodFill = [&](int32 StartX, int32 StartY) -> TArray<FIntPoint>
+	{
+		TArray<FIntPoint> Region;
+		TArray<FIntPoint> Stack;
+		Stack.Push(FIntPoint(StartX, StartY));
+
+		while (Stack.Num() > 0)
+		{
+			FIntPoint Cell = Stack.Pop();
+
+			int32 X = Cell.X;
+			int32 Y = Cell.Y;
+
+			if (!IsInBounds(X, Y) || Visited[X][Y] || Grid[X][Y])
+			{
+				continue;
+			}
+
+			//Mark as visited and add to the region
+			Visited[X][Y] = true;
+			Region.Add(Cell);
+
+			//Add neighbors
+			Stack.Push(FIntPoint(X + 1, Y));
+			Stack.Push(FIntPoint(X - 1, Y));
+			Stack.Push(FIntPoint(X, Y + 1));
+			Stack.Push(FIntPoint(X, Y - 1));
+		}
+
+		return Region;
+	};
+
+	//Find all regions
+	for (int32 i = 0; i < Rows; ++i)
+	{
+		for (int32 j = 0; j < Cols; ++j)
+		{
+			//Unvisited pathway
+			if (!Visited[i][j] && !Grid[i][j])
+			{
+				Regions.Add(FloodFill(i, j));
+			}
+		}
+	}
+
+	return Regions;
+}
+
+void ACellAuto::ConnectRegions(const TArray<TArray<FIntPoint>>& Regions)
+{
+	//Already connected
+	if (Regions.Num() < 2) return;
+
+	for (int32 i = 1; i < Regions.Num(); ++i)
+	{
+		//Get first cell in each region
+		FIntPoint RegionA = Regions[i - 1][0];
+		FIntPoint RegionB = Regions[i][0];
+
+		//Create a corridor between the regions
+		int32 X1 = RegionA.X;
+		int32 Y1 = RegionA.Y;
+		int32 X2 = RegionB.X;
+		int32 Y2 = RegionB.Y;
+
+		//horizontal corridor
+		for (int32 X = FMath::Min(X1, X2); X <= FMath::Max(X1, X2); ++X)
+		{
+			//Make it a pathway
+			Grid[X][Y1] = false;
+		}
+
+		//vertical corridor
+		for (int32 Y = FMath::Min(Y1, Y2); Y <= FMath::Max(Y1, Y2); ++Y)
+		{
+			//Make it a pathway
+			Grid[X2][Y] = false;
+		}
+	}
+}
+
+//asset spawning algorithm (Hybrid) 
+void ACellAuto::SpawnRandomAsset(FVector Location)
+{
+	if (!GetWorld() || AssetArray.Num() == 0) return;
+
+	int32 RandomIndex = FMath::RandRange(0, AssetArray.Num() - 1);
+	TSubclassOf<AActor> SelectedAsset = AssetArray[RandomIndex];
+
+	//ensure the selected asset is valid before spawning
+	if (SelectedAsset)
+	{
+		FRotator RandomRotation = FRotator(0.f, FMath::RandRange(0.f, 360.f), 0.f);
+		GetWorld()->SpawnActor<AActor>(SelectedAsset, Location, RandomRotation);
+	}
+}
+
