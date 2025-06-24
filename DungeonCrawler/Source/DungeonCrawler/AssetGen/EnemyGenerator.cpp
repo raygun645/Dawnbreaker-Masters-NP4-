@@ -1,0 +1,57 @@
+﻿// Fill out your copyright notice in the Description page of Project Settings.
+
+
+#include "EnemyGenerator.h"
+
+
+// Sets default values
+AEnemyGenerator::AEnemyGenerator()
+{
+	// Set this character to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
+	PrimaryActorTick.bCanEverTick = false;
+
+	//generic root
+	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
+
+	EnemyMeshComponent = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("EnemyMesh"));
+	EnemyMeshComponent->SetupAttachment(RootComponent);
+}
+
+// Called when the game starts or when spawned
+void AEnemyGenerator::BeginPlay()
+{
+	Super::BeginPlay();
+	
+}
+
+void AEnemyGenerator::OnConstruction(const FTransform& Transform)
+{
+	Super::OnConstruction(Transform);
+
+	GenerateEnemyMesh();
+}
+
+void AEnemyGenerator::GenerateEnemyMesh()
+{
+	//same thing we did with gun parts, however this time its with a full mesh
+	if (EnemyMeshes.Num() > 0)
+	{
+		//creates random index and sets the skeletal mesh randomly 
+		int32 RandomIndex = FMath::RandRange(0, EnemyMeshes.Num() - 1);
+		EnemyMeshComponent->SetSkeletalMesh(EnemyMeshes[RandomIndex]);
+	}
+}
+
+FEnimStats AEnemyGenerator::GetEnemyStats() const
+{
+	FEnimStats FinalStats;
+
+	if (EnemyMeshComponent && EnemyMeshComponent->SkeletalMesh && EnemyStatsMap.Contains(EnemyMeshComponent->SkeletalMesh))
+	{
+		FinalStats = FinalStats + EnemyStatsMap[EnemyMeshComponent->SkeletalMesh];		
+	}
+	
+	return FinalStats;
+}
+
+
