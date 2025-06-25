@@ -5,7 +5,18 @@
 #include "UObject/ConstructorHelpers.h"
 #include "Engine/StaticMesh.h"
 
-//Hybrid system
+/*
+ * This is the final algorithm chosen for the game level, it contains:
+ * 
+ *   * Cellular automata level generator w/ DFS for path carving
+ *   * Hybrid Random placement algorithm for in-game assets
+ *   * Fix from NP3 for ensuring that the level is navigable by both AI agents and the player
+ *
+ *   TODO:
+ *   * Test each asset within the level to ensure that they all work both independantly and together
+ *   * Add code to ensure there is always and entrance and an exit to the level and they can be navigated to
+ *   
+ */
 
 ACellAuto::ACellAuto()
 {
