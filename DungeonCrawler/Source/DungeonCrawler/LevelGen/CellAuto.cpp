@@ -66,6 +66,21 @@ void ACellAuto::DisplayMap()
 	UWorld* World = GetWorld();
 	if (World)
 	{
+		//this fix was added in NP3 to allow the level to be navigable by an AI agent as well as a player
+		FVector MeshSize = FVector(100.f, 100.f, 0.f);
+
+		if (WallMesh)
+		{
+			AActor* TempWall = World->SpawnActor<AActor>(WallMesh,FVector::ZeroVector,FRotator::ZeroRotator);
+			if (TempWall)
+			{
+				FVector Origin, BoxExtents;
+				TempWall->GetActorBounds(false, Origin, BoxExtents);
+				MeshSize = BoxExtents * 2.0f;
+				TempWall->Destroy();
+			}
+		}
+		
 		FActorSpawnParameters SpawnParams;
 		SpawnParams.Owner = this;
 		SpawnParams.Instigator = GetInstigator();
@@ -78,7 +93,7 @@ void ACellAuto::DisplayMap()
 			for (int32 j = 0; j < Cols; ++j)
 			{
 				// Adjust as needed since this is where it spawns in the world
-				SpawnLocation = FVector(i * 100.f, j * 100.f, 0.f);
+				SpawnLocation = FVector(i * MeshSize.X, j * MeshSize.Y, 0.f);
                 
 				SpawnRotation = FRotator::ZeroRotator;
 
