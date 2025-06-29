@@ -162,18 +162,27 @@ void ACellAuto::SimulateAutomaton()
 int32 ACellAuto::CountAliveNeighbors(int32 X, int32 Y) const
 {
 	int32 AliveCount = 0;
-
+	
 	for (int32 i = -1; i <= 1; ++i)
 	{
 		for (int32 j = -1; j <= 1; ++j)
 		{
-			if ((i != 0 || j != 0) && IsInBounds(X + i, Y + j))
+			if (i == 0 && j == 0) continue; //skip the cell itself
+
+			int32 nx = X + i;
+			int32 ny = Y + j;
+
+			//if neighbor is out of bounds, treat it as a wall.
+			if (!IsInBounds(nx, ny))
 			{
-				AliveCount += Grid[X + i][Y + j] ? 1 : 0;
+				AliveCount++;
+			}
+			else if (Grid[nx][ny]) //else, check the grid
+			{
+				AliveCount++;
 			}
 		}
 	}
-
 	return AliveCount;
 }
 
