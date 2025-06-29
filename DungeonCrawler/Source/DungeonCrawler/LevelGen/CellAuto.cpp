@@ -4,6 +4,7 @@
 #include "CellAuto.h"
 #include "UObject/ConstructorHelpers.h"
 #include "Engine/StaticMesh.h"
+#include "Runtime/VerseCompiler/Public/uLang/Parser/VerseGrammar.h"
 
 /*
  * This is the final algorithm chosen for the game level, it contains:
@@ -65,11 +66,12 @@ void ACellAuto::GenerateMap()
 	}
 
 	// Add pathways 
-	Pathgen();
+	//Pathgen();
 
 	TArray<TArray<FIntPoint>> Regions = FindRegions();
-	
-	ConnectRegions(Regions);
+
+	//new trial algorithm
+	NewConnectRegions(Regions);
 }
 
 void ACellAuto::DisplayMap()
@@ -342,6 +344,149 @@ void ACellAuto::SpawnRandomAsset(FVector Location)
 	{
 		FRotator RandomRotation = FRotator(0.f, FMath::RandRange(0.f, 360.f), 0.f);
 		GetWorld()->SpawnActor<AActor>(SelectedAsset, Location, RandomRotation);
+	}
+}
+
+void ACellAuto::NewConnectRegions(TArray<TArray<FIntPoint>>& Regions)
+{
+	if (Regions.Num() < 2)
+	{
+		//no need to connect if theres only 1 region
+		return; 
+	}
+
+	//sort regions by size, biggest first, to find main region
+	Regions.Sort([](const TArray<FIntPoint>& A, const TArray<FIntPoint>& B)
+	{
+		return A.Num() > B.Num();
+	});
+
+	//biggest region becomes the first index, others connect to it
+	TArray<TArray<FIntPoint>> AllConnectedRegions;
+	AllConnectedRegions.Add(Regions[0]);
+	Regions.RemoveAt(0);
+
+	//loop until all regions are connected
+	while (Regions.Num() > 0)
+	{
+		TArray<FIntPoint> ClosestPoints = FindClosestPoints(AllConnectedRegions, Regions);
+
+		if (ClosestPoints.Num() == 2)
+		{
+			//two found points to connect
+			FIntPoint PointA = ClosestPoints[0];
+			FIntPoint PointB = ClosestPoints[1];
+
+			//create a corridor
+			CreateCorridor(PointA, PointB);
+
+			//find which region point b belonged to, add it to the main group then remove it from the list we need to connect still
+			for (int32 i = Regions.Num() - 1; i >= 0; --i)
+			{
+				if (Regions[i].Contains(PointB))
+				{
+					AllConnectedRegions.Add(Regions[i]);
+					Regions.RemoveAt(i);
+					break;
+				}
+			}
+		}
+		else
+		{
+			//failsafe for stopping an infinite loop
+			break;
+		}
+	}
+}
+
+TArray<FIntPoint> ACellAuto::FindClosestPoints(const TArray<TArray<FIntPoint>>& ConnectedGroup,
+	const TArray<TArray<FIntPoint>>& UnconnectedGroup)
+{
+	FIntPoint BestPointA(0, 0);
+	FIntPoint BestPointB(0, 0);
+	float MinDistanceSq = -1.f;
+	bool bConnectionFound = false;
+
+	//iterate through already-connected region
+	for (const TArray<FIntPoint>& ConnectedRegion : ConnectedGroup)
+	{
+		//iterate through every unconnected region
+		for (const TArray<FIntPoint>& UnconnectedRegion : UnconnectedGroup)
+		{
+			//iterate through every tile in both regions to find the closest pair
+			for (const FIntPoint& PointA : ConnectedRegion)
+			{
+				for (const FIntPoint& PointB : UnconnectedRegion)
+				{
+					float DistSq = FVector::DistSquared(FVector(PointA.X, PointA.Y, 0), FVector(PointB.X, PointB.Y, 0));
+					if (DistSq < MinDistanceSq || !bConnectionFound)
+					{
+						MinDistanceSq = DistSq;
+						BestPointA = PointA;
+						BestPointB = PointB;
+						bConnectionFound = true;
+					}
+				}
+			}
+		}
+	}
+
+	TArray<FIntPoint> Result;
+	if (bConnectionFound)
+	{
+		Result.Add(BestPointA);
+		Result.Add(BestPointB);
+	}
+    
+	// Return empty array if no points were found
+	return Result;
+}
+
+void ACellAuto::CreateCorridor(FIntPoint PointA, FIntPoint PointB)
+{
+	int32 x1 = PointA.X;
+	int32 y1 = PointA.Y;
+	int32 x2 = PointB.X;
+	int32 y2 = PointB.Y;
+
+	int32 dx = FMath::Abs(x2 - x1);
+	int32 dy = -FMath::Abs(y2 - y1);
+	int32 sx = (x1 < x2) ? 1 : -1;
+	int32 sy = (y1 < y2) ? 1 : -1;
+	int32 err = dx + dy;
+    
+	int32 CorridorRadius = 1; //change this this value for thicker tunnels
+
+	while (true)
+	{
+		//carve out a square of tiles at the current point to create a corridor
+		for (int32 x = -CorridorRadius; x <= CorridorRadius; ++x)
+		{
+			for (int32 y = -CorridorRadius; y <= CorridorRadius; ++y)
+			{
+				if (IsInBounds(x1 + x, y1 + y))
+				{
+					Grid[x1 + x][y1 + y] = false; //set to floor
+				}
+			}
+		}
+
+		if (x1 == x2 && y1 == y2)
+		{
+			break; //reached the end point
+		}
+
+		int32 e2 = 2 * err;
+		if (e2 >= dy)
+		{
+			err += dy;
+			x1 += sx;
+		}
+		if (e2 <= dx)
+		{
+			err += dx;
+			y1 += sy;
+		}
 	}
 }
 

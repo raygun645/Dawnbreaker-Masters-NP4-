@@ -66,12 +66,19 @@ protected:
 	//checks if a position is in bounds of the grid
 	bool IsInBounds(int32 X, int32 Y) const;
 
-	//New DFS path gen
+	//DFS path gen
 	void Pathgen();
 	void CarvePath(int32 X, int32 Y, TArray<TArray<bool>>& Visited);
 	TArray<TArray<FIntPoint>> FindRegions();
 	void ConnectRegions(const TArray<TArray<FIntPoint>>& Regions);
 
+	//Trial path gen method
+	void NewConnectRegions(TArray<TArray<FIntPoint>>& Regions); //improved connect algorithm
+	//helper function similar to find region, finds the closest points between connected regions and unconnected regions
+	TArray<FIntPoint> FindClosestPoints(const TArray<TArray<FIntPoint>>& ConnectedGroup, const TArray<TArray<FIntPoint>>& UnconnectedGroup);
+	void CreateCorridor(FIntPoint PointA, FIntPoint PointB); //creates corridors using new algorithm
+	
+	
 	//procedural asset gen
 	UPROPERTY(EditAnywhere, Category = "Procedural Placement")
 	TArray<TSubclassOf<AActor>> AssetArray; //list of spawnable assets
@@ -82,3 +89,6 @@ protected:
 	void SpawnRandomAsset(FVector Location);
 
 };
+
+
+
