@@ -63,7 +63,10 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "Map Generation")
 	TSubclassOf<AActor> FloorMesh;
 
-	TArray<TArray<bool>> Grid;
+	TArray<TArray<bool>> Grid; //the grid for the level
+
+	UPROPERTY(EditAnywhere,BlueprintReadWrite,Category = "Map Generation", meta = (ToolTip = "Seeding for levels, 0 = random seed"))
+	int32 Seed = 0; //seed for level
 
 	//initalizes grid
 	void InitializeGrid();
@@ -80,8 +83,10 @@ protected:
 
 	//better path gen method
 	void NewConnectRegions(TArray<TArray<FIntPoint>>& Regions); //improved connect algorithm
+	
 	//helper function similar to find region, finds the closest points between connected regions and unconnected regions
 	TArray<FIntPoint> FindClosestPoints(const TArray<TArray<FIntPoint>>& ConnectedGroup, const TArray<TArray<FIntPoint>>& UnconnectedGroup);
+	
 	void CreateCorridor(FIntPoint PointA, FIntPoint PointB); //creates corridors using new algorithm
 
 	TArray<TArray<FIntPoint>> FindRegions();
@@ -107,20 +112,17 @@ protected:
 	void StampPrefab(const FIntPoint& TopLeft, const FRoomPrefab& Prefab);
 
 	//settings for start/end rooms
-	UPROPERTY(EditAnywhere,BlueprintReadWrite,Category = "Level Generation")
+	UPROPERTY(EditAnywhere,BlueprintReadWrite,Category = "Room Generation")
 	TSubclassOf<AActor> PlayerStartActor;
-	UPROPERTY(EditAnywhere,BlueprintReadWrite,Category = "Level Generation")
+	UPROPERTY(EditAnywhere,BlueprintReadWrite,Category = "Room Generation")
 	TSubclassOf<AActor> EndGoalActor;
 
 	//prefabs
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level Generation")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Room Generation")
 	TArray<class URoomPrefabDataAsset*> RoomPrefabs;
 
 	//function to add outer wall to generations to avoid out of bounds scenarios
 	void CreateOuterWall();
-
-	UPROPERTY(EditAnywhere,BlueprintReadWrite,Category = "Level Generation", meta = (ToolTip = "Seeding for levels, 0 = random seed"))
-	int32 Seed = 0;
 
 };
 
