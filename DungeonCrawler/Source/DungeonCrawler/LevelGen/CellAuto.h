@@ -6,6 +6,18 @@
 #include "GameFramework/Actor.h"
 #include "CellAuto.generated.h"
 
+USTRUCT(BlueprintType)
+struct FRoomPrefab
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Prefab")
+	TArray<FString> Rows;
+
+	int32 GetWidth() const { return Rows.Num() > 0 ? Rows[0].Len() : 0; }
+	int32 GetHeight() const { return Rows.Num(); }
+};
+
 UCLASS()
 class DUNGEONCRAWLER_API ACellAuto : public AActor
 {
@@ -66,17 +78,13 @@ protected:
 	//checks if a position is in bounds of the grid
 	bool IsInBounds(int32 X, int32 Y) const;
 
-	//DFS path gen
-	void Pathgen();
-	void CarvePath(int32 X, int32 Y, TArray<TArray<bool>>& Visited);
-	TArray<TArray<FIntPoint>> FindRegions();
-	void ConnectRegions(const TArray<TArray<FIntPoint>>& Regions);
-
-	//Trial path gen method
+	//better path gen method
 	void NewConnectRegions(TArray<TArray<FIntPoint>>& Regions); //improved connect algorithm
 	//helper function similar to find region, finds the closest points between connected regions and unconnected regions
 	TArray<FIntPoint> FindClosestPoints(const TArray<TArray<FIntPoint>>& ConnectedGroup, const TArray<TArray<FIntPoint>>& UnconnectedGroup);
 	void CreateCorridor(FIntPoint PointA, FIntPoint PointB); //creates corridors using new algorithm
+
+	TArray<TArray<FIntPoint>> FindRegions();
 	
 	
 	//procedural asset gen
@@ -88,6 +96,38 @@ protected:
 
 	void SpawnRandomAsset(FVector Location);
 
+	//start and end rooms for the generation
+	FIntPoint StartPoint;
+	FIntPoint EndPoint;
+	void CarveRoom(const FIntPoint& TopLeft, int32 Width, int32 Height); //maybe replacing
+	FIntPoint FindFarthestPoint(const FIntPoint& Start, const TArray<FIntPoint>& Region);
+	void PlaceStartAndEndRooms();
+
+	//prefab system for rooms since carving rooms isnt working
+	void StampPrefab(const FIntPoint& TopLeft, const FRoomPrefab& Prefab);
+
+	//settings for start/end rooms
+	UPROPERTY(EditAnywhere,BlueprintReadWrite,Category = "RoomGeneration")
+	TSubclassOf<AActor> PlayerStartActor;
+	UPROPERTY(EditAnywhere,BlueprintReadWrite,Category = "RoomGeneration")
+	TSubclassOf<AActor> EndGoalActor;
+
+	//prefabs
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level Generation")
+	TArray<class URoomPrefabDataAsset*> RoomPrefabs;
+
+};
+
+
+//Class to hold prefabs for the level, only uses 2 elements currently
+UCLASS()
+class DUNGEONCRAWLER_API URoomPrefabDataAsset : public UDataAsset
+{
+	GENERATED_BODY()
+
+public:
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Prefab")
+	FRoomPrefab Prefab;
 };
 
 

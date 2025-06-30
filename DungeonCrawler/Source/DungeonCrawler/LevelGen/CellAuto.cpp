@@ -2,20 +2,22 @@
 
 
 #include "CellAuto.h"
+
+#include "VREditorBaseActor.h"
 #include "UObject/ConstructorHelpers.h"
 #include "Engine/StaticMesh.h"
 #include "Runtime/VerseCompiler/Public/uLang/Parser/VerseGrammar.h"
 
 /*
  * This is the final algorithm chosen for the game level, it contains:
- * 
+ *	[NEEDS UPDATE]
  *   * Cellular automata level generator w/ DFS for path carving
  *   * Hybrid Random placement algorithm for in-game assets
  *   * Fix from NP3 for ensuring that the level is navigable by both AI agents and the player
  *
  *   TODO:
- *   * Test each asset within the level to ensure that they all work both independantly and together
- *   * Add code to ensure there is always and entrance and an exit to the level and they can be navigated to
+ *   * Test each asset within the level to ensure that they all work both independantly and together [DONE]
+ *   * Add code to ensure there is always and entrance and an exit to the level and they can be navigated to [kinda done]
  *   
  */
 
@@ -72,6 +74,9 @@ void ACellAuto::GenerateMap()
 
 	//new trial algorithm
 	NewConnectRegions(Regions);
+
+	//place start and end rooms 
+	PlaceStartAndEndRooms();
 }
 
 void ACellAuto::DisplayMap()
@@ -80,17 +85,17 @@ void ACellAuto::DisplayMap()
 	if (World)
 	{
 		//this fix was added in NP3 to allow the level to be navigable by an AI agent as well as a player
-		FVector MeshSize = FVector(100.f, 100.f, 0.f);
+		FVector WallMeshSize = FVector(100.f, 100.f, 0.f);
 
 		if (WallMesh)
 		{
-			AActor* TempWall = World->SpawnActor<AActor>(WallMesh,FVector::ZeroVector,FRotator::ZeroRotator);
-			if (TempWall)
+			AActor* GridTempWall = World->SpawnActor<AActor>(WallMesh,FVector::ZeroVector,FRotator::ZeroRotator);
+			if (GridTempWall)
 			{
 				FVector Origin, BoxExtents;
-				TempWall->GetActorBounds(false, Origin, BoxExtents);
-				MeshSize = BoxExtents * 2.0f;
-				TempWall->Destroy();
+				GridTempWall->GetActorBounds(false, Origin, BoxExtents);
+				WallMeshSize = BoxExtents * 2.0f;
+				GridTempWall->Destroy();
 			}
 		}
 		
@@ -98,35 +103,66 @@ void ACellAuto::DisplayMap()
 		SpawnParams.Owner = this;
 		SpawnParams.Instigator = GetInstigator();
 
-		FVector SpawnLocation;
-		FRotator SpawnRotation;
+		FVector GridSpawnLocation;
+		FRotator GridSpawnRotation;
 
 		for (int32 i = 0; i < Rows; ++i)
 		{
 			for (int32 j = 0; j < Cols; ++j)
 			{
 				// Adjust as needed since this is where it spawns in the world
-				SpawnLocation = FVector(i * MeshSize.X, j * MeshSize.Y, 0.f);
+				GridSpawnLocation = FVector(i * WallMeshSize.X, j * WallMeshSize.Y, 0.f);
                 
-				SpawnRotation = FRotator::ZeroRotator;
+				GridSpawnRotation = FRotator::ZeroRotator;
 
 				AActor* SpawnedActor = nullptr;
 
 				if (Grid[i][j])
 				{
-					SpawnedActor = World->SpawnActor<AActor>(WallMesh, SpawnLocation, SpawnRotation, SpawnParams);
+					SpawnedActor = World->SpawnActor<AActor>(WallMesh, GridSpawnLocation, GridSpawnRotation, SpawnParams);
 				}
 				else
 				{
-					SpawnedActor = World->SpawnActor<AActor>(FloorMesh, SpawnLocation, SpawnRotation, SpawnParams);
+					SpawnedActor = World->SpawnActor<AActor>(FloorMesh, GridSpawnLocation, GridSpawnRotation, SpawnParams);
 
 					// Randomly spawn objects on some floor tiles
 					if (FMath::FRand() < ObjectSpawnChance) 
 					{
-						SpawnRandomAsset(SpawnLocation);
+						SpawnRandomAsset(GridSpawnLocation);
 					}
 				}
 			}
+		}
+
+		FActorSpawnParameters ActorSpawnParams;
+		ActorSpawnParams.Owner = this;
+
+		//same fix as above but for rooms 
+		FVector RoomMeshSize = FVector(100.f, 100.f, 0.f);
+		if (WallMesh)
+		{
+			AActor* RoomTempWall = World->SpawnActor<AActor>(WallMesh,FVector::ZeroVector,FRotator::ZeroRotator);
+			if (RoomTempWall)
+			{
+				FVector Origin, BoxExtents;
+				RoomTempWall->GetActorBounds(false, Origin, BoxExtents);
+				RoomMeshSize = BoxExtents * 2.0f;
+				RoomTempWall->Destroy();
+			}
+		}
+
+		//calculate world location for the start point
+		if (StartPoint != FIntPoint::ZeroValue && PlayerStartActor)
+		{
+			FVector StartSpawnLocation = FVector(StartPoint.X * RoomMeshSize.X, StartPoint.Y * RoomMeshSize.Y, 0.f); //spawn slightly above, testing
+			World->SpawnActor<AActor>(PlayerStartActor, StartSpawnLocation, FRotator::ZeroRotator, SpawnParams);
+		}
+
+		//calculate world location for the end point
+		if (EndPoint != FIntPoint::ZeroValue && EndGoalActor)
+		{
+			FVector EndSpawnLocation = FVector(EndPoint.X * RoomMeshSize.X, EndPoint.Y * RoomMeshSize.Y, 0.f); //spawn slightly above floor, testing
+			World->SpawnActor<AActor>(EndGoalActor, EndSpawnLocation, FRotator::ZeroRotator, SpawnParams);
 		}
 	}
 }
@@ -193,9 +229,9 @@ bool ACellAuto::IsInBounds(int32 X, int32 Y) const
 	return X >= 0 && X < Rows && Y >= 0 && Y < Cols;
 }
 
-//NEW STUFFS
 
-void ACellAuto::Pathgen()
+#pragma region //old path gen method just in case
+/*void ACellAuto::Pathgen()
 {
 	TArray<TArray<bool>> Visited;
 	Visited.SetNum(Rows);
@@ -238,6 +274,61 @@ void ACellAuto::CarvePath(int32 X, int32 Y, TArray<TArray<bool>>& Visited)
 	}
 }
 
+
+
+void ACellAuto::ConnectRegions(const TArray<TArray<FIntPoint>>& Regions)
+{
+	//Already connected
+	if (Regions.Num() < 2) return;
+
+	for (int32 i = 1; i < Regions.Num(); ++i)
+	{
+		//Get first cell in each region
+		FIntPoint RegionA = Regions[i - 1][0];
+		FIntPoint RegionB = Regions[i][0];
+
+		//Create a corridor between the regions
+		int32 X1 = RegionA.X;
+		int32 Y1 = RegionA.Y;
+		int32 X2 = RegionB.X;
+		int32 Y2 = RegionB.Y;
+
+		//horizontal corridor
+		for (int32 X = FMath::Min(X1, X2); X <= FMath::Max(X1, X2); ++X)
+		{
+			//Make it a pathway
+			Grid[X][Y1] = false;
+		}
+
+		//vertical corridor
+		for (int32 Y = FMath::Min(Y1, Y2); Y <= FMath::Max(Y1, Y2); ++Y)
+		{
+			//Make it a pathway
+			Grid[X2][Y] = false;
+		}
+	}
+}*/
+#pragma endregion
+
+//asset spawning algorithm (Hybrid) 
+void ACellAuto::SpawnRandomAsset(FVector Location)
+{
+	if (!GetWorld() || AssetArray.Num() == 0) return;
+
+	int32 RandomIndex = FMath::RandRange(0, AssetArray.Num() - 1);
+	TSubclassOf<AActor> SelectedAsset = AssetArray[RandomIndex];
+
+	//ensure the selected asset is valid before spawning
+	if (SelectedAsset)
+	{
+		FRotator RandomRotation = FRotator(0.f, FMath::RandRange(0.f, 360.f), 0.f);
+		GetWorld()->SpawnActor<AActor>(SelectedAsset, Location, RandomRotation);
+	}
+}
+
+//NEW STUFFS
+#pragma region //new system for pathgen
+
 TArray<TArray<FIntPoint>> ACellAuto::FindRegions()
 {
 	TArray<TArray<FIntPoint>> Regions;
@@ -249,7 +340,7 @@ TArray<TArray<FIntPoint>> ACellAuto::FindRegions()
 		Visited[i].Init(false, Cols);
 	}
 
-	//function for flood fill?
+	//function for flood fill
 	auto FloodFill = [&](int32 StartX, int32 StartY) -> TArray<FIntPoint>
 	{
 		TArray<FIntPoint> Region;
@@ -296,55 +387,6 @@ TArray<TArray<FIntPoint>> ACellAuto::FindRegions()
 	}
 
 	return Regions;
-}
-
-void ACellAuto::ConnectRegions(const TArray<TArray<FIntPoint>>& Regions)
-{
-	//Already connected
-	if (Regions.Num() < 2) return;
-
-	for (int32 i = 1; i < Regions.Num(); ++i)
-	{
-		//Get first cell in each region
-		FIntPoint RegionA = Regions[i - 1][0];
-		FIntPoint RegionB = Regions[i][0];
-
-		//Create a corridor between the regions
-		int32 X1 = RegionA.X;
-		int32 Y1 = RegionA.Y;
-		int32 X2 = RegionB.X;
-		int32 Y2 = RegionB.Y;
-
-		//horizontal corridor
-		for (int32 X = FMath::Min(X1, X2); X <= FMath::Max(X1, X2); ++X)
-		{
-			//Make it a pathway
-			Grid[X][Y1] = false;
-		}
-
-		//vertical corridor
-		for (int32 Y = FMath::Min(Y1, Y2); Y <= FMath::Max(Y1, Y2); ++Y)
-		{
-			//Make it a pathway
-			Grid[X2][Y] = false;
-		}
-	}
-}
-
-//asset spawning algorithm (Hybrid) 
-void ACellAuto::SpawnRandomAsset(FVector Location)
-{
-	if (!GetWorld() || AssetArray.Num() == 0) return;
-
-	int32 RandomIndex = FMath::RandRange(0, AssetArray.Num() - 1);
-	TSubclassOf<AActor> SelectedAsset = AssetArray[RandomIndex];
-
-	//ensure the selected asset is valid before spawning
-	if (SelectedAsset)
-	{
-		FRotator RandomRotation = FRotator(0.f, FMath::RandRange(0.f, 360.f), 0.f);
-		GetWorld()->SpawnActor<AActor>(SelectedAsset, Location, RandomRotation);
-	}
 }
 
 void ACellAuto::NewConnectRegions(TArray<TArray<FIntPoint>>& Regions)
@@ -486,6 +528,203 @@ void ACellAuto::CreateCorridor(FIntPoint PointA, FIntPoint PointB)
 		{
 			err += dx;
 			y1 += sy;
+		}
+	}
+}
+#pragma endregion
+//Redundant system, didn't work the best but used what i learned for new system
+/*void ACellAuto::CarveRoom(const FIntPoint& TopLeft, int32 Width, int32 Height)
+{
+	
+    TArray<TArray<bool>> RoomGrid;
+    RoomGrid.SetNum(Width);
+    for (int32 i = 0; i < Width; ++i)
+    {
+       RoomGrid[i].Init(false, Height);
+    }
+
+    
+    for (int32 x = 0; x < Width; ++x)
+    {
+       for (int32 y = 0; y < Height; ++y)
+       {
+          
+          if (x == 0 || x == Width - 1 || y == 0 || y == Height - 1)
+          {
+              RoomGrid[x][y] = true;
+          }
+          else
+          {
+              RoomGrid[x][y] = FMath::FRand() < 0.45f;
+          }
+       }
+    }
+
+   
+    for (int s = 0; s < 3; ++s) 
+    {
+        TArray<TArray<bool>> NextRoomGrid = RoomGrid;
+        for (int32 x = 1; x < Width - 1; ++x)
+        {
+            for (int32 y = 1; y < Height - 1; ++y)
+            {
+                int32 AliveNeighbors = 0;
+                for (int32 i = -1; i <= 1; ++i)
+                {
+                    for (int32 j = -1; j <= 1; ++j)
+                    {
+                        if (i == 0 && j == 0) continue;
+                        AliveNeighbors += RoomGrid[x + i][y + j] ? 1 : 0;
+                    }
+                }
+                
+                
+                if (RoomGrid[x][y] && AliveNeighbors < WallDeathLimit) 
+                {
+                    NextRoomGrid[x][y] = false;
+                }
+                else if (!RoomGrid[x][y] && AliveNeighbors > WallBirthLimit)
+                {
+                    NextRoomGrid[x][y] = true;
+                }
+            }
+        }
+        RoomGrid = NextRoomGrid;
+    }
+	
+    for (int32 x = 0; x < Width; ++x)
+    {
+        for (int32 y = 0; y < Height; ++y)
+        {
+            if (IsInBounds(TopLeft.X + x, TopLeft.Y + y))
+            {
+                Grid[TopLeft.X + x][TopLeft.Y + y] = RoomGrid[x][y];
+            }
+        }
+    }
+}*/
+
+//finds the point in a given region that is farthest away from the start point for the end room, uses BFS (Breadth-first search) algorithm
+FIntPoint ACellAuto::FindFarthestPoint(const FIntPoint& Start, const TArray<FIntPoint>& Region)
+{
+	//TSets provide fast lookups to check if a tile is in our target region.
+	TSet<FIntPoint> RegionSet{Region};
+	TArray<FIntPoint> Queue;
+	TSet<FIntPoint> Visited;
+
+	FIntPoint FarthestPoint = Start;
+
+	if (RegionSet.Contains(Start))
+	{
+		Queue.Add(Start);
+		Visited.Add(Start);
+	}
+
+	int32 Head = 0;
+	while(Head < Queue.Num())
+	{
+		FIntPoint Current = Queue[Head++];
+		FarthestPoint = Current; //updated each time, ending on one of the last nodes found.
+
+		const FIntPoint Directions[] = { {0, 1}, {0, -1}, {1, 0}, {-1, 0} };
+		for (const FIntPoint& Dir : Directions)
+		{
+			FIntPoint Neighbor = Current + Dir;
+			//check if the neighbor is part of our main region and hasn't been visited yet.
+			if (RegionSet.Contains(Neighbor) && !Visited.Contains(Neighbor))
+			{
+				Visited.Add(Neighbor);
+				Queue.Add(Neighbor);
+			}
+		}
+	}
+
+	return FarthestPoint;
+}
+
+//kinda works but really needs refining
+void ACellAuto::PlaceStartAndEndRooms()
+{
+	//make sure we have prefabs to use.
+	if (RoomPrefabs.Num() == 0)
+	{
+		UE_LOG(LogTemp, Error, TEXT("No RoomPrefabs assigned! Cannot place start/end rooms."));
+		return;
+	}
+
+	TArray<TArray<FIntPoint>> AllFloorRegions = FindRegions();
+	if (AllFloorRegions.Num() == 0)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("No floor regions found to place rooms in."));
+		return;
+	}
+    
+	AllFloorRegions.Sort([](const TArray<FIntPoint>& A, const TArray<FIntPoint>& B)
+	{
+		return A.Num() > B.Num();
+	});
+
+	TArray<FIntPoint>& MainRegion = AllFloorRegions[0];
+
+	//find both anchor points before stamping any prefabs.
+	FIntPoint RandomPointInRegion = MainRegion[FMath::RandRange(0, MainRegion.Num() - 1)];
+	FIntPoint StartRoomAnchor = FindFarthestPoint(RandomPointInRegion, MainRegion);
+	FIntPoint EndRoomAnchor = FindFarthestPoint(StartRoomAnchor, MainRegion);
+	
+	//select first index of array for start room
+	const URoomPrefabDataAsset* StartPrefabData = RoomPrefabs[0];
+    if (!StartPrefabData) return; //failsafe
+	
+    const FRoomPrefab& StartPrefab = StartPrefabData->Prefab;
+    int32 StartRoomWidth = StartPrefab.GetWidth();
+    int32 StartRoomHeight = StartPrefab.GetHeight();
+
+    //calculate and clamp its position.
+    FIntPoint StartRoomTopLeft(StartRoomAnchor.X - StartRoomWidth - 2, StartRoomAnchor.Y - (StartRoomHeight / 2));
+    StartRoomTopLeft.X = FMath::Clamp(StartRoomTopLeft.X, 1, Rows - StartRoomWidth - 1);
+    StartRoomTopLeft.Y = FMath::Clamp(StartRoomTopLeft.Y, 1, Cols - StartRoomHeight - 1);
+    
+    //stamp it onto the grid and connect it.
+    StampPrefab(StartRoomTopLeft, StartPrefab);
+    StartPoint = FIntPoint(StartRoomTopLeft.X + StartRoomWidth / 2, StartRoomTopLeft.Y + StartRoomHeight / 2);
+    CreateCorridor(StartRoomAnchor, StartPoint);
+
+
+	//select second index of array for end room
+    const URoomPrefabDataAsset* EndPrefabData = RoomPrefabs[1];
+    if (!EndPrefabData) return; //failsafe
+	
+    const FRoomPrefab& EndPrefab = EndPrefabData->Prefab;
+    int32 EndRoomWidth = EndPrefab.GetWidth();
+    int32 EndRoomHeight = EndPrefab.GetHeight();
+    
+    //calculate and clamp its position.
+    FIntPoint EndRoomTopLeft(EndRoomAnchor.X + 2, EndRoomAnchor.Y - (EndRoomHeight / 2));
+    EndRoomTopLeft.X = FMath::Clamp(EndRoomTopLeft.X, 1, Rows - EndRoomWidth - 1);
+    EndRoomTopLeft.Y = FMath::Clamp(EndRoomTopLeft.Y, 1, Cols - EndRoomHeight - 1);
+    
+    //stamp it onto the grid and connect it.
+    StampPrefab(EndRoomTopLeft, EndPrefab);
+    EndPoint = FIntPoint(EndRoomTopLeft.X + EndRoomWidth / 2, EndRoomTopLeft.Y + EndRoomHeight / 2);
+    CreateCorridor(EndRoomAnchor, EndPoint);
+}
+
+void ACellAuto::StampPrefab(const FIntPoint& TopLeft, const FRoomPrefab& Prefab)
+{
+	int32 PrefabHeight = Prefab.GetHeight();
+	int32 PrefabWidth = Prefab.GetWidth();
+
+	for (int32 y = 0; y < PrefabHeight; ++y)
+	{
+		const FString& RowString = Prefab.Rows[y];
+		for (int32 x = 0; x < PrefabWidth; ++x)
+		{
+			if (IsInBounds(TopLeft.X + x, TopLeft.Y + y))
+			{
+				//read the characters from the string. 1 = wall, anything else = floor.
+				bool bIsWall = (RowString[x] == '1');
+				Grid[TopLeft.X + x][TopLeft.Y + y] = bIsWall;
+			}
 		}
 	}
 }
