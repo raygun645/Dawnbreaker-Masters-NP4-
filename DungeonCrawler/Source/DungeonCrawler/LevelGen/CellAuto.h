@@ -99,7 +99,7 @@ protected:
 	//start and end rooms for the generation
 	FIntPoint StartPoint;
 	FIntPoint EndPoint;
-	void CarveRoom(const FIntPoint& TopLeft, int32 Width, int32 Height); //maybe replacing
+	//void CarveRoom(const FIntPoint& TopLeft, int32 Width, int32 Height); //maybe replacing
 	FIntPoint FindFarthestPoint(const FIntPoint& Start, const TArray<FIntPoint>& Region);
 	void PlaceStartAndEndRooms();
 
@@ -107,14 +107,20 @@ protected:
 	void StampPrefab(const FIntPoint& TopLeft, const FRoomPrefab& Prefab);
 
 	//settings for start/end rooms
-	UPROPERTY(EditAnywhere,BlueprintReadWrite,Category = "RoomGeneration")
+	UPROPERTY(EditAnywhere,BlueprintReadWrite,Category = "Level Generation")
 	TSubclassOf<AActor> PlayerStartActor;
-	UPROPERTY(EditAnywhere,BlueprintReadWrite,Category = "RoomGeneration")
+	UPROPERTY(EditAnywhere,BlueprintReadWrite,Category = "Level Generation")
 	TSubclassOf<AActor> EndGoalActor;
 
 	//prefabs
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level Generation")
 	TArray<class URoomPrefabDataAsset*> RoomPrefabs;
+
+	//function to add outer wall to generations to avoid out of bounds scenarios
+	void CreateOuterWall();
+
+	UPROPERTY(EditAnywhere,BlueprintReadWrite,Category = "Level Generation", meta = (ToolTip = "Seeding for levels, 0 = random seed"))
+	int32 Seed = 0;
 
 };
 

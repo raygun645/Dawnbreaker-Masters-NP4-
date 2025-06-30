@@ -61,6 +61,15 @@ void ACellAuto::GenerateMap()
 		}
 	}
 
+	//Seed the generation
+	FRandomStream RandomStream;
+	if (Seed == 0)
+	{
+		Seed = FMath::Rand();
+	}
+	RandomStream.Initialize(Seed);
+	UE_LOG(LogTemp, Warning, TEXT("Random Seed: %i"), Seed);
+
 	//Perform cellular automaton steps
 	for (int32 i = 0; i < SimulationSteps; ++i)
 	{
@@ -77,6 +86,9 @@ void ACellAuto::GenerateMap()
 
 	//place start and end rooms 
 	PlaceStartAndEndRooms();
+
+	//create outer wall
+	CreateOuterWall();
 }
 
 void ACellAuto::DisplayMap()
@@ -724,6 +736,21 @@ void ACellAuto::StampPrefab(const FIntPoint& TopLeft, const FRoomPrefab& Prefab)
 				//read the characters from the string. 1 = wall, anything else = floor.
 				bool bIsWall = (RowString[x] == '1');
 				Grid[TopLeft.X + x][TopLeft.Y + y] = bIsWall;
+			}
+		}
+	}
+}
+
+void ACellAuto::CreateOuterWall()
+{
+	for (int32 i = 0; i < Rows; ++i)
+	{
+		for (int32 j = 0; j < Cols; ++j)
+		{
+			//check if the cell is on any of the four borders.
+			if (i == 0 || i == Rows - 1 || j == 0 || j == Cols - 1)
+			{
+				Grid[i][j] = true; //set to wall.
 			}
 		}
 	}
