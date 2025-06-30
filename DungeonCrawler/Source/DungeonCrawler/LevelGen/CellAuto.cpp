@@ -11,13 +11,13 @@
 /*
  * This is the final algorithm chosen for the game level, it contains:
  *	[NEEDS UPDATE]
- *   * Cellular automata level generator w/ DFS for path carving
+ *   * Cellular automata level generator w/ Bresenham's Line Algorithm for path carving
  *   * Hybrid Random placement algorithm for in-game assets
  *   * Fix from NP3 for ensuring that the level is navigable by both AI agents and the player
+ *   * There is always and entrance and an exit to the level and they can be navigated to
  *
  *   TODO:
  *   * Test each asset within the level to ensure that they all work both independantly and together [DONE]
- *   * Add code to ensure there is always and entrance and an exit to the level and they can be navigated to [kinda done]
  *   
  */
 
@@ -75,9 +75,6 @@ void ACellAuto::GenerateMap()
 	{
 		SimulateAutomaton();
 	}
-
-	// Add pathways 
-	//Pathgen();
 
 	TArray<TArray<FIntPoint>> Regions = FindRegions();
 
@@ -145,10 +142,7 @@ void ACellAuto::DisplayMap()
 				}
 			}
 		}
-
-		FActorSpawnParameters ActorSpawnParams;
-		ActorSpawnParams.Owner = this;
-
+		
 		//same fix as above but for rooms 
 		FVector RoomMeshSize = FVector(100.f, 100.f, 0.f);
 		if (WallMesh)
@@ -496,6 +490,7 @@ TArray<FIntPoint> ACellAuto::FindClosestPoints(const TArray<TArray<FIntPoint>>& 
 	return Result;
 }
 
+//carves corridors using Bresenham's Line Algorithm.
 void ACellAuto::CreateCorridor(FIntPoint PointA, FIntPoint PointB)
 {
 	int32 x1 = PointA.X;
@@ -509,7 +504,7 @@ void ACellAuto::CreateCorridor(FIntPoint PointA, FIntPoint PointB)
 	int32 sy = (y1 < y2) ? 1 : -1;
 	int32 err = dx + dy;
     
-	int32 CorridorRadius = 1; //change this this value for thicker tunnels
+	int32 CorridorRadius = 1; //change this this value for thicker tunnels (Make this variable)
 
 	while (true)
 	{
@@ -544,77 +539,6 @@ void ACellAuto::CreateCorridor(FIntPoint PointA, FIntPoint PointB)
 	}
 }
 #pragma endregion
-//Redundant system, didn't work the best but used what i learned for new system
-/*void ACellAuto::CarveRoom(const FIntPoint& TopLeft, int32 Width, int32 Height)
-{
-	
-    TArray<TArray<bool>> RoomGrid;
-    RoomGrid.SetNum(Width);
-    for (int32 i = 0; i < Width; ++i)
-    {
-       RoomGrid[i].Init(false, Height);
-    }
-
-    
-    for (int32 x = 0; x < Width; ++x)
-    {
-       for (int32 y = 0; y < Height; ++y)
-       {
-          
-          if (x == 0 || x == Width - 1 || y == 0 || y == Height - 1)
-          {
-              RoomGrid[x][y] = true;
-          }
-          else
-          {
-              RoomGrid[x][y] = FMath::FRand() < 0.45f;
-          }
-       }
-    }
-
-   
-    for (int s = 0; s < 3; ++s) 
-    {
-        TArray<TArray<bool>> NextRoomGrid = RoomGrid;
-        for (int32 x = 1; x < Width - 1; ++x)
-        {
-            for (int32 y = 1; y < Height - 1; ++y)
-            {
-                int32 AliveNeighbors = 0;
-                for (int32 i = -1; i <= 1; ++i)
-                {
-                    for (int32 j = -1; j <= 1; ++j)
-                    {
-                        if (i == 0 && j == 0) continue;
-                        AliveNeighbors += RoomGrid[x + i][y + j] ? 1 : 0;
-                    }
-                }
-                
-                
-                if (RoomGrid[x][y] && AliveNeighbors < WallDeathLimit) 
-                {
-                    NextRoomGrid[x][y] = false;
-                }
-                else if (!RoomGrid[x][y] && AliveNeighbors > WallBirthLimit)
-                {
-                    NextRoomGrid[x][y] = true;
-                }
-            }
-        }
-        RoomGrid = NextRoomGrid;
-    }
-	
-    for (int32 x = 0; x < Width; ++x)
-    {
-        for (int32 y = 0; y < Height; ++y)
-        {
-            if (IsInBounds(TopLeft.X + x, TopLeft.Y + y))
-            {
-                Grid[TopLeft.X + x][TopLeft.Y + y] = RoomGrid[x][y];
-            }
-        }
-    }
-}*/
 
 //finds the point in a given region that is farthest away from the start point for the end room, uses BFS (Breadth-first search) algorithm
 FIntPoint ACellAuto::FindFarthestPoint(const FIntPoint& Start, const TArray<FIntPoint>& Region)
