@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "GameFramework/Character.h"
 #include "EnemyGenerator.generated.h"
 
 USTRUCT (BlueprintType)
@@ -30,7 +31,7 @@ struct FEnimStats
 };
 
 UCLASS()
-class DUNGEONCRAWLER_API AEnemyGenerator : public AActor
+class DUNGEONCRAWLER_API AEnemyGenerator : public APawn
 {
 	GENERATED_BODY()
 
@@ -44,7 +45,12 @@ protected:
 
 	virtual void OnConstruction(const FTransform& Transform) override;
 
+	//detection for overlapping
+	void NotifyActorBeginOverlap(AActor* OtherActor) override;
+	void NotifyActorEndOverlap(AActor* OtherActor) override;
+
 private:
+	//mesh/enemy generation
 	void GenerateEnemyMesh();
 
 	UPROPERTY(EditAnywhere)

@@ -2,7 +2,8 @@
 
 
 #include "EnemyGenerator.h"
-
+#include "AIController.h"
+#include "BehaviorTree/BlackboardComponent.h"
 
 // Sets default values
 AEnemyGenerator::AEnemyGenerator()
@@ -11,10 +12,10 @@ AEnemyGenerator::AEnemyGenerator()
 	PrimaryActorTick.bCanEverTick = false;
 
 	//generic root
-	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
-
+	//RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
+	
 	EnemyMeshComponent = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("EnemyMesh"));
-	EnemyMeshComponent->SetupAttachment(RootComponent);
+	//EnemyMeshComponent->SetupAttachment(RootComponent);
 }
 
 // Called when the game starts or when spawned
@@ -29,6 +30,35 @@ void AEnemyGenerator::OnConstruction(const FTransform& Transform)
 	Super::OnConstruction(Transform);
 
 	GenerateEnemyMesh();
+}
+
+void AEnemyGenerator::NotifyActorBeginOverlap(AActor* OtherActor)
+{
+	Super::NotifyActorBeginOverlap(OtherActor);
+
+	if (OtherActor->ActorHasTag("Player"))
+	{
+		if (AAIController* AICon = Cast<AAIController>(GetController()))
+		{
+			if (UBlackboardComponent* BB = AICon->GetBlackboardComponent())
+			{
+				BB->SetValueAsBool("ShouldFlee?", true);
+			}
+		}
+	}
+}
+
+void AEnemyGenerator::NotifyActorEndOverlap(AActor* OtherActor)
+{
+	Super::NotifyActorEndOverlap(OtherActor);
+
+	if (AAIController* AICon = Cast<AAIController>(GetController()))
+	{
+		if (UBlackboardComponent* BB = AICon->GetBlackboardComponent())
+		{
+			BB->SetValueAsBool("ShouldFlee?", false);
+		}
+	}
 }
 
 void AEnemyGenerator::GenerateEnemyMesh()
