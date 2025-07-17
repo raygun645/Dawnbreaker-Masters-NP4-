@@ -40,6 +40,9 @@ public:
 	// Sets default values for this actor's properties
 	AWeaponGenerator();
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Stats")
+	FWeaponStats Stats;
+
 protected:
 	// Called to construct the actor before spawn
 	virtual void OnConstruction(const FTransform& Transform) override;

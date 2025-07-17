@@ -87,23 +87,35 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Inventory)
 	UInventorySystem* InventorySystem;
 
+	//attack and attack action
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
+	UInputAction* AttackAction;
+
+	UFUNCTION(BlueprintCallable, Category = Combat)
+	void Attack();
+
+	//interact function and input
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
+	UInputAction* InteractAction;
+
+	void Interact();
+
+	//Weapon equip and input
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Combat)
 	AWeaponGenerator* CurrentWeapon;
 
 	UFUNCTION(BlueprintCallable, Category = Combat)
 	void EquipWeapon(AWeaponGenerator* WepToEquip);
 
-	UFUNCTION(BlueprintCallable, Category = Combat)
-	void Attack();
-
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
-	UInputAction* InteractAction;
+	UInputAction* EquipAction;
 
-	void Interact();
-	
+	void EquipSlot1();
 
 	
 #pragma  endregion
 	
 };
+
+
 

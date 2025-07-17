@@ -100,6 +100,12 @@ void ADungeonCrawlerCharacter::SetupPlayerInputComponent(UInputComponent* Player
 
 		//interact
 		EnhancedInputComponent->BindAction(InteractAction, ETriggerEvent::Triggered, this, &ADungeonCrawlerCharacter::Interact);
+
+		//equip
+		EnhancedInputComponent->BindAction(EquipAction, ETriggerEvent::Triggered, this, &ADungeonCrawlerCharacter::EquipSlot1);
+
+		//attack
+		EnhancedInputComponent->BindAction(AttackAction, ETriggerEvent::Triggered, this, &ADungeonCrawlerCharacter::Attack);
 	}
 	else
 	{
@@ -152,16 +158,26 @@ void ADungeonCrawlerCharacter::EquipWeapon(AWeaponGenerator* WepToEquip)
 	//add attachement logic here
 }
 
+void ADungeonCrawlerCharacter::EquipSlot1()
+{
+	if (InventorySystem && InventorySystem->Weapons.IsValidIndex(0))
+	{
+		AWeaponGenerator* WepToEquip = InventorySystem->Weapons[0];
+		EquipWeapon(WepToEquip);
+	}
+}
+
 void ADungeonCrawlerCharacter::Attack()
 {
 	if (CurrentWeapon)
 	{
-		//nothing yet but animation + damage
-		UE_LOG(LogTemp, Warning, TEXT("Attacking with ..."))
+		//nothing yet but animation
+		float AttackDamage = CurrentWeapon->Stats.Damage;
+		UE_LOG(LogTemp, Warning, TEXT("Attacking with weapon for %.1f damage!"), AttackDamage);
 	}
 	else
 	{
-		
+		UE_LOG(LogTemp, Warning, TEXT("Punching with fists (No weapon equipped)"));
 	}
 }
 
