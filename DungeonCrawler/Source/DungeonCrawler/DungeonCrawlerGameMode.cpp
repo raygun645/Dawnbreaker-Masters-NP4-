@@ -1,7 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "DungeonCrawlerGameMode.h"
-#include "DungeonCrawlerCharacter.h"
+#include "PlayerCharacter/DungeonCrawlerCharacter.h"
 #include "UObject/ConstructorHelpers.h"
 
 ADungeonCrawlerGameMode::ADungeonCrawlerGameMode()

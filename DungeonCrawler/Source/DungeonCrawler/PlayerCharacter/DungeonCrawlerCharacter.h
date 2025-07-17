@@ -13,11 +13,15 @@ class UInputMappingContext;
 class UInputAction;
 struct FInputActionValue;
 
+class UInventorySystem;
+class AWeaponGenerator;
+
 DECLARE_LOG_CATEGORY_EXTERN(LogTemplateCharacter, Log, All);
 
 UCLASS(config=Game)
 class ADungeonCrawlerCharacter : public ACharacter
 {
+#pragma region //BaseUECharacterSettings
 	GENERATED_BODY()
 
 	/** Camera boom positioning the camera behind the character */
@@ -55,10 +59,7 @@ protected:
 
 	/** Called for looking input */
 	void Look(const FInputActionValue& Value);
-			
-
-protected:
-
+	
 	virtual void NotifyControllerChanged() override;
 
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
@@ -68,5 +69,41 @@ public:
 	FORCEINLINE class USpringArmComponent* GetCameraBoom() const { return CameraBoom; }
 	/** Returns FollowCamera subobject **/
 	FORCEINLINE class UCameraComponent* GetFollowCamera() const { return FollowCamera; }
+#pragma endregion
+#pragma region //Added stuff for the game
+	//Stats
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = PlayerStats)
+	float Health;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = PlayerStats)
+	float MaxHealth;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = PlayerStats)
+	float Stamina;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = PlayerStats)
+	float MaxStamina;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Inventory)
+	UInventorySystem* InventorySystem;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Combat)
+	AWeaponGenerator* CurrentWeapon;
+
+	UFUNCTION(BlueprintCallable, Category = Combat)
+	void EquipWeapon(AWeaponGenerator* WepToEquip);
+
+	UFUNCTION(BlueprintCallable, Category = Combat)
+	void Attack();
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
+	UInputAction* InteractAction;
+
+	void Interact();
+	
+
+	
+#pragma  endregion
+	
 };
 

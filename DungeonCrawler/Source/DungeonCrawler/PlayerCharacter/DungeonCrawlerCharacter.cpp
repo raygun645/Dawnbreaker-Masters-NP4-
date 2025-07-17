@@ -10,6 +10,8 @@
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "InputActionValue.h"
+#include "InventorySystem.h"
+#include "DungeonCrawler/AssetGen/WeaponGenerator.h"
 
 DEFINE_LOG_CATEGORY(LogTemplateCharacter);
 
@@ -52,6 +54,16 @@ ADungeonCrawlerCharacter::ADungeonCrawlerCharacter()
 
 	// Note: The skeletal mesh and anim blueprint references on the Mesh component (inherited from Character) 
 	// are set in the derived blueprint asset named ThirdPersonCharacter (to avoid direct content references in C++)
+
+	//setting stat values
+	MaxHealth = 100.f;
+	Health = MaxHealth;
+	MaxStamina = 100.f;
+	Stamina = MaxStamina;
+
+	//setting up inventory and weapon
+	InventorySystem = CreateDefaultSubobject<UInventorySystem>(TEXT("InventorySystem"));
+	CurrentWeapon = nullptr;
 }
 
 //////////////////////////////////////////////////////////////////////////
@@ -85,6 +97,9 @@ void ADungeonCrawlerCharacter::SetupPlayerInputComponent(UInputComponent* Player
 
 		// Looking
 		EnhancedInputComponent->BindAction(LookAction, ETriggerEvent::Triggered, this, &ADungeonCrawlerCharacter::Look);
+
+		//interact
+		EnhancedInputComponent->BindAction(InteractAction, ETriggerEvent::Triggered, this, &ADungeonCrawlerCharacter::Interact);
 	}
 	else
 	{
@@ -127,3 +142,54 @@ void ADungeonCrawlerCharacter::Look(const FInputActionValue& Value)
 		AddControllerPitchInput(LookAxisVector.Y);
 	}
 }
+
+void ADungeonCrawlerCharacter::EquipWeapon(AWeaponGenerator* WepToEquip)
+{
+	if (!WepToEquip) return;
+
+	CurrentWeapon = WepToEquip;
+
+	//add attachement logic here
+}
+
+void ADungeonCrawlerCharacter::Attack()
+{
+	if (CurrentWeapon)
+	{
+		//nothing yet but animation + damage
+		UE_LOG(LogTemp, Warning, TEXT("Attacking with ..."))
+	}
+	else
+	{
+		
+	}
+}
+
+void ADungeonCrawlerCharacter::Interact()
+{
+	FVector StartPoint;
+	FRotator Rotation;
+	GetController()->GetPlayerViewPoint(StartPoint, Rotation); //gets cam location
+
+	FVector EndPoint = StartPoint + Rotation.Vector() * 800.f; //trace 800cm fowards
+	FHitResult HitResult;
+	FCollisionQueryParams Params;
+	Params.AddIgnoredActor(this);
+	
+	//do the sphere trace
+	bool InteractTrace = GetWorld()->LineTraceSingleByChannel(HitResult, StartPoint, EndPoint, ECollisionChannel::ECC_Visibility, Params);
+	DrawDebugLine(GetWorld(), StartPoint, EndPoint, FColor::Emerald, false, 2.0f); //debug line for trace
+
+	if (InteractTrace)
+	{
+		AWeaponGenerator* HitWeapon = Cast<AWeaponGenerator>(HitResult.GetActor());
+		if (HitWeapon)
+		{
+			if (InventorySystem)
+			{
+				InventorySystem->AddWeapon(HitWeapon);
+			}
+		}
+	}
+}
+
