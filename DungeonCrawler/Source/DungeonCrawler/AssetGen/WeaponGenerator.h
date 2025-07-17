@@ -43,6 +43,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Stats")
 	FWeaponStats Stats;
 
+	//gets the weapon stats
+	UFUNCTION(BlueprintCallable, Category = Weapon)
+	FWeaponStats GetWepStats() const;
+
 protected:
 	// Called to construct the actor before spawn
 	virtual void OnConstruction(const FTransform& Transform) override;
@@ -96,8 +100,6 @@ private:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Weapon", meta = (AllowPrivateAccess = "true"))
 	TMap<USkeletalMesh*, FWeaponStats> StockStatsMap;
 
-	//gets the weapon stats
-	UFUNCTION(BlueprintCallable, Category = Weapon)
-	FWeaponStats GetWepStats() const;
+	
 	
 };

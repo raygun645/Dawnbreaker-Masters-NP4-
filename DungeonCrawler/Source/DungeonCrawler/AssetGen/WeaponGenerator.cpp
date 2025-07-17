@@ -28,6 +28,9 @@ void AWeaponGenerator::OnConstruction(const FTransform& Transform)
 	GenerateGripMesh();
 	GenerateMagMesh();
 	GenerateStockMesh();
+	FWeaponStats CombinedStats = GetWepStats();
+	Stats = CombinedStats;
+	
 }
 
 void AWeaponGenerator::GenerateWeaponMesh()
