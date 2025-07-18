@@ -30,6 +30,9 @@ void AItemGenerator::OnConstruction(const FTransform& Transform)
 	Super::OnConstruction(Transform);
 
 	GenerateItemMesh();
+
+	FItemStats combinedStats = GetItemStats();
+	Stats = combinedStats;
 }
 
 void AItemGenerator::GenerateItemMesh()

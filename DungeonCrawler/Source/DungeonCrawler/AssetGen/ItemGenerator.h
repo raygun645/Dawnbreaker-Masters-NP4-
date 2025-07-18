@@ -32,9 +32,13 @@ class DUNGEONCRAWLER_API AItemGenerator : public AActor
 {
 	GENERATED_BODY()
 
+
 public:
 	// Sets default values for this actor's properties
 	AItemGenerator();
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Stats")
+	FItemStats Stats;
 
 protected:
 	// Called when the game starts or when spawned

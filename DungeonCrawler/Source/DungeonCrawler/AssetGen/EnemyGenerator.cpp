@@ -30,6 +30,8 @@ void AEnemyGenerator::OnConstruction(const FTransform& Transform)
 	Super::OnConstruction(Transform);
 
 	GenerateEnemyMesh();
+	FEnimStats combinedStats = GetEnemyStats();
+	Stats = combinedStats;
 }
 
 void AEnemyGenerator::NotifyActorBeginOverlap(AActor* OtherActor)

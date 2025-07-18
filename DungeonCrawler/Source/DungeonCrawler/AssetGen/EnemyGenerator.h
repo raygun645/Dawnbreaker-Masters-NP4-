@@ -39,6 +39,9 @@ public:
 	// Sets default values for this actor's properties
 	AEnemyGenerator();
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Stats")
+	FEnimStats Stats;
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
