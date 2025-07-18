@@ -84,14 +84,27 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = PlayerStats)
 	float MaxStamina;
 
+	//inventory + UI
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Inventory)
 	UInventorySystem* InventorySystem;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
+	UInputAction* InventoryAction;
+
+	void AccessInventory();
+
+	bool IsInventoryOpen;
+
+	UPROPERTY(EditDefaultsOnly, Category = UI)
+	TSubclassOf<UUserWidget> InventoryWidgetClass;
+
+	UPROPERTY()
+	UUserWidget* InventoryWidget;
 
 	//attack and attack action
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
 	UInputAction* AttackAction;
-
-	UFUNCTION(BlueprintCallable, Category = Combat)
+	
 	void Attack();
 
 	//interact function and input

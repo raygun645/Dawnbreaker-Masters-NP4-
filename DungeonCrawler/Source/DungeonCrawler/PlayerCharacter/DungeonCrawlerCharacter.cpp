@@ -11,6 +11,7 @@
 #include "EnhancedInputSubsystems.h"
 #include "InputActionValue.h"
 #include "InventorySystem.h"
+#include "Blueprint/UserWidget.h"
 #include "DungeonCrawler/AssetGen/WeaponGenerator.h"
 
 DEFINE_LOG_CATEGORY(LogTemplateCharacter);
@@ -64,6 +65,8 @@ ADungeonCrawlerCharacter::ADungeonCrawlerCharacter()
 	//setting up inventory and weapon
 	InventorySystem = CreateDefaultSubobject<UInventorySystem>(TEXT("InventorySystem"));
 	CurrentWeapon = nullptr;
+
+	IsInventoryOpen = false;
 }
 
 //////////////////////////////////////////////////////////////////////////
@@ -106,6 +109,9 @@ void ADungeonCrawlerCharacter::SetupPlayerInputComponent(UInputComponent* Player
 
 		//attack
 		EnhancedInputComponent->BindAction(AttackAction, ETriggerEvent::Triggered, this, &ADungeonCrawlerCharacter::Attack);
+
+		//inventory
+		EnhancedInputComponent->BindAction(InventoryAction, ETriggerEvent::Triggered, this, &ADungeonCrawlerCharacter::AccessInventory);
 	}
 	else
 	{
@@ -164,6 +170,35 @@ void ADungeonCrawlerCharacter::EquipSlot1()
 	{
 		AWeaponGenerator* WepToEquip = InventorySystem->Weapons[0];
 		EquipWeapon(WepToEquip);
+	}
+}
+
+void ADungeonCrawlerCharacter::AccessInventory()
+{
+	if (IsInventoryOpen == false)
+	{
+		UE_LOG(LogTemp, Display, TEXT("Inventory System Accessed"));
+		if (InventoryWidgetClass)
+		{
+			InventoryWidget = CreateWidget(GetController<APlayerController>(), InventoryWidgetClass);
+			if (InventoryWidget)
+			{
+				InventoryWidget->AddToViewport();
+				IsInventoryOpen = true;
+			}
+		}
+	}
+	else
+	{
+		UE_LOG(LogTemp, Display, TEXT("Inventory System Closed"));
+		if (InventoryWidgetClass)
+		{
+			if (InventoryWidget)
+			{
+				InventoryWidget->RemoveFromParent();
+				IsInventoryOpen = false;
+			}
+		}
 	}
 }
 
