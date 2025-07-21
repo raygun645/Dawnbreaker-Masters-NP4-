@@ -197,16 +197,44 @@ void ADungeonCrawlerCharacter::ApplyHealthChange(float Value)
 
 	//for the UI
 	OnHealthChanged.Broadcast(Health, MaxHealth);
+
 }
 
 void ADungeonCrawlerCharacter::ApplyStaminaChange(float Value)
 {
-	// -= here means value is subtracted from stamina 
+	// -= here means value is subtracted from stamina
 	Stamina -= Value;
 	Stamina = FMath::Clamp(Stamina, 0, MaxStamina);
-
 	//for the UI
-	OnStaminaChanged.Broadcast(Stamina, MaxStamina);
+	OnStaminaChanged.Broadcast(Stamina,MaxStamina);
+
+	if (!GetWorld()->GetTimerManager().IsTimerActive(StaminaRegenTimerHandle))
+	{
+		GetWorld()->GetTimerManager().SetTimer(
+			StaminaRegenTimerHandle,
+			this,
+			&ADungeonCrawlerCharacter::StaminaRegen,
+			StaminaRegenInterval,
+			true
+			);
+		
+	}
+		
+}
+
+void ADungeonCrawlerCharacter::StaminaRegen()
+{
+	//add stamina back with a consistent rate
+	Stamina += StaminaRegenRate * StaminaRegenInterval;
+	Stamina = FMath::Clamp(Stamina, 0, MaxStamina);
+
+	OnStaminaChanged.Broadcast(Stamina,MaxStamina);
+
+	if (Stamina >= MaxStamina)
+	{
+		//clear timer if stamina is max
+		GetWorld()->GetTimerManager().ClearTimer(StaminaRegenTimerHandle);
+	}
 }
 
 void ADungeonCrawlerCharacter::AccessInventory()

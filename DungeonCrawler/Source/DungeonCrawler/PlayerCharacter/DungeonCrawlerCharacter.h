@@ -77,6 +77,7 @@ public:
 
 #pragma region //Added stuff for the game
 	//Stats + UI
+	//HP
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = PlayerStats)
 	float Health;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = PlayerStats)
@@ -87,7 +88,7 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = PlayerStats)
 	FOnHealthChanged OnHealthChanged;
 
-
+	//Stamina
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = PlayerStats)
 	float Stamina;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = PlayerStats)
@@ -97,6 +98,12 @@ public:
 	void ApplyStaminaChange(float Value); //used for damage, can be called by enemies
 	UPROPERTY(BlueprintAssignable, Category = PlayerStats)
 	FOnHealthChanged OnStaminaChanged;
+
+	//stamina regeneration
+	FTimerHandle StaminaRegenTimerHandle;
+	void StaminaRegen();
+	float StaminaRegenRate = 5.0f; //amount of stamina to add
+	float StaminaRegenInterval = 0.1f; //How often to add stamina
 
 	
 	UPROPERTY(EditDefaultsOnly, Category = UI)
