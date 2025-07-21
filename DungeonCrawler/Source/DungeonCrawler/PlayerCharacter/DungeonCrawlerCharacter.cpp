@@ -185,6 +185,16 @@ void ADungeonCrawlerCharacter::AccessInventory()
 			{
 				InventoryWidget->AddToViewport();
 				IsInventoryOpen = true;
+
+				for (int32 i = 0; i < InventorySystem->Weapons.Num(); ++i)
+				{
+					AWeaponGenerator* Weapon = InventorySystem->Weapons[i];
+					if (Weapon)
+					{
+						float AttackDamage = Weapon->Stats.Damage;
+						UE_LOG(LogTemp, Display, TEXT("A weapon with %.1f damage!"), AttackDamage);
+					}
+				}
 			}
 		}
 	}
