@@ -17,6 +17,7 @@ class UInventorySystem;
 class AWeaponGenerator;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnHealthChanged, float, CurrentHealth, float, MaxHealth);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnStaminaChanged, float, CurrentStam, float, MaxStam);
 
 DECLARE_LOG_CATEGORY_EXTERN(LogTemplateCharacter, Log, All);
 
@@ -78,22 +79,26 @@ public:
 	//Stats + UI
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = PlayerStats)
 	float Health;
-
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = PlayerStats)
 	float MaxHealth;
 
+	UFUNCTION(BlueprintCallable, Category = PlayerStats)
+	void ApplyHealthChange(float Value); //used for damage, can be called by enemies
+	UPROPERTY(BlueprintAssignable, Category = PlayerStats)
+	FOnHealthChanged OnHealthChanged;
+
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = PlayerStats)
 	float Stamina;
-
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = PlayerStats)
 	float MaxStamina;
 
 	UFUNCTION(BlueprintCallable, Category = PlayerStats)
-	void ApplyHealthChange(float Value); //used for damage, can be called by enemies
-
+	void ApplyStaminaChange(float Value); //used for damage, can be called by enemies
 	UPROPERTY(BlueprintAssignable, Category = PlayerStats)
-	FOnHealthChanged OnHealthChanged;
+	FOnHealthChanged OnStaminaChanged;
 
+	
 	UPROPERTY(EditDefaultsOnly, Category = UI)
 	TSubclassOf<UUserWidget> PlayerStatsWidgetClass;
 	UPROPERTY()

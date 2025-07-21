@@ -189,14 +189,24 @@ void ADungeonCrawlerCharacter::EquipSlot1()
 	}
 }
 
-void ADungeonCrawlerCharacter::ApplyHealthChange(float value)
+void ADungeonCrawlerCharacter::ApplyHealthChange(float Value)
 {
-	// negetive value = damage / positive value = healing
-	Health += value;
+	//negative value = damage / positive value = healing
+	Health += Value;
 	Health = FMath::Clamp(Health, 0, MaxHealth);
 
 	//for the UI
 	OnHealthChanged.Broadcast(Health, MaxHealth);
+}
+
+void ADungeonCrawlerCharacter::ApplyStaminaChange(float Value)
+{
+	// -= here means value is subtracted from stamina 
+	Stamina -= Value;
+	Stamina = FMath::Clamp(Stamina, 0, MaxStamina);
+
+	//for the UI
+	OnStaminaChanged.Broadcast(Stamina, MaxStamina);
 }
 
 void ADungeonCrawlerCharacter::AccessInventory()
@@ -244,8 +254,20 @@ void ADungeonCrawlerCharacter::Attack()
 	{
 		//nothing yet but animation
 		float AttackDamage = CurrentWeapon->Stats.Damage;
-		UE_LOG(LogTemp, Warning, TEXT("Attacking with weapon for %.1f damage!"), AttackDamage);
-		ApplyHealthChange(-AttackDamage);
+		float StaminaCost = CurrentWeapon->Stats.StaminaCost;
+
+		if (StaminaCost > Stamina)
+		{
+			UE_LOG(LogTemp, Warning, TEXT("Naw dude you cant swing that"));
+		}
+		else
+		{
+			UE_LOG(LogTemp, Warning, TEXT("Attacking with weapon for %.1f damage and costs %.1f to swing"), AttackDamage, StaminaCost);
+		
+			ApplyHealthChange(-AttackDamage);
+			ApplyStaminaChange(StaminaCost);
+		}
+		
 	}
 	else
 	{
