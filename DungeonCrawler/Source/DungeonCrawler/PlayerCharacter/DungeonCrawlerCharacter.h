@@ -16,6 +16,8 @@ struct FInputActionValue;
 class UInventorySystem;
 class AWeaponGenerator;
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnHealthChanged, float, CurrentHealth, float, MaxHealth);
+
 DECLARE_LOG_CATEGORY_EXTERN(LogTemplateCharacter, Log, All);
 
 UCLASS(config=Game)
@@ -50,7 +52,8 @@ class ADungeonCrawlerCharacter : public ACharacter
 
 public:
 	ADungeonCrawlerCharacter();
-	
+
+	void BeginPlay() override;
 
 protected:
 
@@ -70,8 +73,9 @@ public:
 	/** Returns FollowCamera subobject **/
 	FORCEINLINE class UCameraComponent* GetFollowCamera() const { return FollowCamera; }
 #pragma endregion
+
 #pragma region //Added stuff for the game
-	//Stats
+	//Stats + UI
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = PlayerStats)
 	float Health;
 
@@ -83,6 +87,17 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = PlayerStats)
 	float MaxStamina;
+
+	UFUNCTION(BlueprintCallable, Category = PlayerStats)
+	void ApplyHealthChange(float Value); //used for damage, can be called by enemies
+
+	UPROPERTY(BlueprintAssignable, Category = PlayerStats)
+	FOnHealthChanged OnHealthChanged;
+
+	UPROPERTY(EditDefaultsOnly, Category = UI)
+	TSubclassOf<UUserWidget> PlayerStatsWidgetClass;
+	UPROPERTY()
+	UUserWidget* PlayerStatsWidget;
 
 	//inventory + UI
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Inventory)
@@ -97,7 +112,6 @@ public:
 
 	UPROPERTY(EditDefaultsOnly, Category = UI)
 	TSubclassOf<UUserWidget> InventoryWidgetClass;
-
 	UPROPERTY()
 	UUserWidget* InventoryWidget;
 

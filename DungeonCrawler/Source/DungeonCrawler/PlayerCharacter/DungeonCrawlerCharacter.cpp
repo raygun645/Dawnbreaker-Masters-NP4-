@@ -69,6 +69,21 @@ ADungeonCrawlerCharacter::ADungeonCrawlerCharacter()
 	IsInventoryOpen = false;
 }
 
+void ADungeonCrawlerCharacter::BeginPlay()
+{
+	Super::BeginPlay();
+
+	//setup logic for player UI
+	if (PlayerStatsWidgetClass)
+	{
+		PlayerStatsWidget = CreateWidget(GetController<APlayerController>(), PlayerStatsWidgetClass);
+		if (PlayerStatsWidget)
+		{
+			PlayerStatsWidget->AddToViewport();
+		}
+	}
+}
+
 //////////////////////////////////////////////////////////////////////////
 // Input
 
@@ -166,11 +181,22 @@ void ADungeonCrawlerCharacter::EquipWeapon(AWeaponGenerator* WepToEquip)
 
 void ADungeonCrawlerCharacter::EquipSlot1()
 {
+	//for testing
 	if (InventorySystem && InventorySystem->Weapons.IsValidIndex(0))
 	{
 		AWeaponGenerator* WepToEquip = InventorySystem->Weapons[0];
 		EquipWeapon(WepToEquip);
 	}
+}
+
+void ADungeonCrawlerCharacter::ApplyHealthChange(float value)
+{
+	// negetive value = damage / positive value = healing
+	Health += value;
+	Health = FMath::Clamp(Health, 0, MaxHealth);
+
+	//for the UI
+	OnHealthChanged.Broadcast(Health, MaxHealth);
 }
 
 void ADungeonCrawlerCharacter::AccessInventory()
@@ -219,6 +245,7 @@ void ADungeonCrawlerCharacter::Attack()
 		//nothing yet but animation
 		float AttackDamage = CurrentWeapon->Stats.Damage;
 		UE_LOG(LogTemp, Warning, TEXT("Attacking with weapon for %.1f damage!"), AttackDamage);
+		ApplyHealthChange(-AttackDamage);
 	}
 	else
 	{
