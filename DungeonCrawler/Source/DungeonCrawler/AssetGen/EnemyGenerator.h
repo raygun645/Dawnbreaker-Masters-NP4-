@@ -33,6 +33,8 @@ struct FEnimStats
 	}
 };
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnEnemyHealthChanged, float, CurrentHealth, float, MaxHealth);
+
 UCLASS()
 class DUNGEONCRAWLER_API AEnemyGenerator : public APawn
 {
@@ -45,9 +47,12 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Stats")
 	FEnimStats Stats;
 
-	UFUNCTION(BlueprintCallable, Category = PlayerStats)
+	UFUNCTION(BlueprintCallable, Category = EnemyStats)
 	void ApplyEnemyHealthChange(float Value); //used for damage, can be called by player
 
+	UPROPERTY(BlueprintAssignable, Category = EnemyStats)
+	FOnEnemyHealthChanged HealthChanged;
+	
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;

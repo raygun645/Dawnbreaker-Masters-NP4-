@@ -24,6 +24,8 @@ void AEnemyGenerator::ApplyEnemyHealthChange(float Value)
 	Stats.Health += Value;
 	Stats.Health = FMath::Clamp(Stats.Health, 0, Stats.MaxHealth);
 
+	HealthChanged.Broadcast(Stats.Health, Stats.MaxHealth);
+
 	if (Stats.Health <= 0)
 	{
 		UE_LOG(LogTemp, Warning, TEXT("EnemyDead!!!"));
