@@ -12,7 +12,9 @@
 #include "InputActionValue.h"
 #include "InventorySystem.h"
 #include "Blueprint/UserWidget.h"
+#include "DungeonCrawler/AssetGen/EnemyGenerator.h"
 #include "DungeonCrawler/AssetGen/WeaponGenerator.h"
+#include "Kismet/KismetSystemLibrary.h"
 
 DEFINE_LOG_CATEGORY(LogTemplateCharacter);
 
@@ -189,9 +191,9 @@ void ADungeonCrawlerCharacter::EquipSlot1()
 	}
 }
 
-void ADungeonCrawlerCharacter::ApplyHealthChange(float Value)
+void ADungeonCrawlerCharacter::ApplyPlayerHealthChange(float Value)
 {
-	//negative value = damage / positive value = healing
+	//negative value = damage / positive value = healing (In case needed)
 	Health += Value;
 	Health = FMath::Clamp(Health, 0, MaxHealth);
 
@@ -280,22 +282,49 @@ void ADungeonCrawlerCharacter::Attack()
 {
 	if (CurrentWeapon)
 	{
-		//nothing yet but animation
-		float AttackDamage = CurrentWeapon->Stats.Damage;
 		float StaminaCost = CurrentWeapon->Stats.StaminaCost;
-
-		if (StaminaCost > Stamina)
+		
+		if (StaminaCost < Stamina)
 		{
-			UE_LOG(LogTemp, Warning, TEXT("Naw dude you cant swing that"));
+			//Trace and trace params
+			FVector Start = GetActorLocation();
+			FVector End = Start + (GetActorForwardVector() * 200.f); //trace forward 200m
+			float Radius = 50.f; //radius of sphere
+			TArray<AActor*> IgnoringActors;
+			IgnoringActors.Add(this);
+
+			FHitResult HitResult;
+
+			bool AttackTrace = UKismetSystemLibrary::SphereTraceSingle(
+				GetWorld(),
+				Start,
+				End,
+				Radius,
+				UEngineTypes::ConvertToTraceType(ECC_Pawn),
+				false,
+				IgnoringActors,
+				EDrawDebugTrace::ForDuration,
+				HitResult,
+				true
+				);
+
+			//stamina cost for attack (regardless of hit)
+			ApplyStaminaChange(StaminaCost);
+
+			if (AttackTrace)
+			{
+				AEnemyGenerator* HitEnemy = Cast<AEnemyGenerator>(HitResult.GetActor());
+				if (HitEnemy)
+				{
+					float AttackDamage = CurrentWeapon->Stats.Damage;
+					HitEnemy->ApplyEnemyHealthChange(-AttackDamage);
+				}
+			}
 		}
 		else
 		{
-			UE_LOG(LogTemp, Warning, TEXT("Attacking with weapon for %.1f damage and costs %.1f to swing"), AttackDamage, StaminaCost);
-		
-			ApplyHealthChange(-AttackDamage);
-			ApplyStaminaChange(StaminaCost);
+			UE_LOG(LogTemp, Warning, TEXT("Naw dude you cant swing that"));
 		}
-		
 	}
 	else
 	{

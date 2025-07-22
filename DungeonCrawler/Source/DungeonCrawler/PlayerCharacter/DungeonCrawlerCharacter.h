@@ -16,8 +16,8 @@ struct FInputActionValue;
 class UInventorySystem;
 class AWeaponGenerator;
 
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnHealthChanged, float, CurrentHealth, float, MaxHealth);
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnStaminaChanged, float, CurrentStam, float, MaxStam);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnPlayerHealthChanged, float, CurrentHealth, float, MaxHealth);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnPlayerStaminaChanged, float, CurrentStam, float, MaxStam);
 
 DECLARE_LOG_CATEGORY_EXTERN(LogTemplateCharacter, Log, All);
 
@@ -84,26 +84,28 @@ public:
 	float MaxHealth;
 
 	UFUNCTION(BlueprintCallable, Category = PlayerStats)
-	void ApplyHealthChange(float Value); //used for damage, can be called by enemies
+	void ApplyPlayerHealthChange(float Value); //used for damage, can be called by enemies
 	UPROPERTY(BlueprintAssignable, Category = PlayerStats)
-	FOnHealthChanged OnHealthChanged;
+	FOnPlayerHealthChanged OnHealthChanged;
 
 	//Stamina
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = PlayerStats)
 	float Stamina;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = PlayerStats)
 	float MaxStamina;
-
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = PlayerStats)
+	float StaminaRegenRate = 5.0f; //amount of stamina to add
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = PlayerStats)
+	float StaminaRegenInterval = 0.1f; //How often to add stamina
+	
 	UFUNCTION(BlueprintCallable, Category = PlayerStats)
 	void ApplyStaminaChange(float Value); //used for damage, can be called by enemies
 	UPROPERTY(BlueprintAssignable, Category = PlayerStats)
-	FOnHealthChanged OnStaminaChanged;
+	FOnPlayerStaminaChanged OnStaminaChanged;
 
 	//stamina regeneration
 	FTimerHandle StaminaRegenTimerHandle;
 	void StaminaRegen();
-	float StaminaRegenRate = 5.0f; //amount of stamina to add
-	float StaminaRegenInterval = 0.1f; //How often to add stamina
 
 	
 	UPROPERTY(EditDefaultsOnly, Category = UI)

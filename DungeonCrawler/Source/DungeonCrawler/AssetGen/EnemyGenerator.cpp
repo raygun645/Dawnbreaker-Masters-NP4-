@@ -18,6 +18,18 @@ AEnemyGenerator::AEnemyGenerator()
 	//EnemyMeshComponent->SetupAttachment(RootComponent);
 }
 
+void AEnemyGenerator::ApplyEnemyHealthChange(float Value)
+{
+	//same as the player function (-Value = dmg / +value = heal)
+	Stats.Health += Value;
+	Stats.Health = FMath::Clamp(Stats.Health, 0, Stats.MaxHealth);
+
+	if (Stats.Health <= 0)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("EnemyDead!!!"));
+	}
+}
+
 // Called when the game starts or when spawned
 void AEnemyGenerator::BeginPlay()
 {
@@ -32,6 +44,7 @@ void AEnemyGenerator::OnConstruction(const FTransform& Transform)
 	GenerateEnemyMesh();
 	FEnimStats combinedStats = GetEnemyStats();
 	Stats = combinedStats;
+	Stats.Health = Stats.MaxHealth;
 }
 
 void AEnemyGenerator::NotifyActorBeginOverlap(AActor* OtherActor)

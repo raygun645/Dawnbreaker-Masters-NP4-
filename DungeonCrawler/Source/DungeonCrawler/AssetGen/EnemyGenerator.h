@@ -16,8 +16,10 @@ struct FEnimStats
 	float Damage;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	float Health;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	float MaxHealth;
 
-	FEnimStats() : Damage(0), Health(0) {}
+	FEnimStats() : Damage(0), Health(0), MaxHealth(0) {}
 
 	//never used this ether, used to add all stats together
 	//afternote - still don't really get what this does but its essentially a function? (I'm not even sure im using it (I checked, i am))
@@ -26,6 +28,7 @@ struct FEnimStats
 		FEnimStats result;
 		result.Damage = Damage + Other.Damage;
 		result.Health = Health + Other.Health;
+		result.MaxHealth = MaxHealth + Other.MaxHealth;
 		return result;
 	}
 };
@@ -41,6 +44,9 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Stats")
 	FEnimStats Stats;
+
+	UFUNCTION(BlueprintCallable, Category = PlayerStats)
+	void ApplyEnemyHealthChange(float Value); //used for damage, can be called by player
 
 protected:
 	// Called when the game starts or when spawned
