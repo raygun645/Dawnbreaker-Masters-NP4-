@@ -34,6 +34,7 @@ struct FEnimStats
 };
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnEnemyHealthChanged, float, CurrentHealth, float, MaxHealth);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnEnemyDeath, bool, IsDead);
 
 UCLASS()
 class DUNGEONCRAWLER_API AEnemyGenerator : public APawn
@@ -78,5 +79,9 @@ private:
 
 	UFUNCTION(BlueprintCallable, Category = "Stats")
 	FEnimStats GetEnemyStats() const;
+
+	//Death call
+	UPROPERTY(BlueprintAssignable)
+	FOnEnemyDeath EnemyDeath;
 	
 };
