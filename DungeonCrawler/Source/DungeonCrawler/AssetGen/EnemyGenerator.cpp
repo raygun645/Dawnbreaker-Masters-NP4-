@@ -29,7 +29,7 @@ void AEnemyGenerator::ApplyEnemyHealthChange(float Value)
 	if (Stats.Health <= 0)
 	{
 		UE_LOG(LogTemp, Warning, TEXT("EnemyDead!!!"));
-		EnemyDeath.Broadcast(true);
+		EnemyDeath.Broadcast();
 	}
 }
 

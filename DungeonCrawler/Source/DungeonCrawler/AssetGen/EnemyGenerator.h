@@ -34,7 +34,7 @@ struct FEnimStats
 };
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnEnemyHealthChanged, float, CurrentHealth, float, MaxHealth);
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnEnemyDeath, bool, IsDead);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnEnemyDeath);
 
 UCLASS()
 class DUNGEONCRAWLER_API AEnemyGenerator : public APawn
@@ -68,7 +68,7 @@ private:
 	//mesh/enemy generation
 	void GenerateEnemyMesh();
 
-	UPROPERTY(EditAnywhere)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Meta = (AllowPrivateAccess = true))
 	USkeletalMeshComponent* EnemyMeshComponent;
 
 	UPROPERTY(EditAnywhere)
