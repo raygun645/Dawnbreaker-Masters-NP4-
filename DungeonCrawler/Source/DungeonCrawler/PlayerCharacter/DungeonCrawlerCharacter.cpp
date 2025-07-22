@@ -338,16 +338,29 @@ void ADungeonCrawlerCharacter::Interact()
 	FRotator Rotation;
 	GetController()->GetPlayerViewPoint(StartPoint, Rotation); //gets cam location
 
-	FVector EndPoint = StartPoint + Rotation.Vector() * 800.f; //trace 800cm fowards
+	FVector EndPoint = StartPoint + Rotation.Vector() * 500.f; //trace 500cm fowards
 	FHitResult HitResult;
-	FCollisionQueryParams Params;
-	Params.AddIgnoredActor(this);
+
+	TArray<AActor*> IgnoringActors;
+	IgnoringActors.Add(this);
+	float Radius = 50.f; //radius of sphere
 	
 	//do the sphere trace
-	bool InteractTrace = GetWorld()->LineTraceSingleByChannel(HitResult, StartPoint, EndPoint, ECollisionChannel::ECC_Visibility, Params);
-	DrawDebugLine(GetWorld(), StartPoint, EndPoint, FColor::Emerald, false, 2.0f); //debug line for trace
-
-	if (InteractTrace)
+	
+	bool NewInteractTrace = UKismetSystemLibrary::SphereTraceSingle(
+		GetWorld(),
+		StartPoint,
+		EndPoint,
+		Radius,
+		UEngineTypes::ConvertToTraceType(ECollisionChannel::ECC_Visibility),
+		false,
+		IgnoringActors,
+		EDrawDebugTrace::ForDuration,
+		HitResult,
+		true
+		);
+	
+	if (NewInteractTrace)
 	{
 		AWeaponGenerator* HitWeapon = Cast<AWeaponGenerator>(HitResult.GetActor());
 		if (HitWeapon)
