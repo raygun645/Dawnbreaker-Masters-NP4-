@@ -16,6 +16,8 @@ AWeaponGenerator::AWeaponGenerator()
 	WeaponMeshComponent = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("WeaponMesh"));
 	WeaponMeshComponent->SetupAttachment(RootComponent);
 	SetActorEnableCollision(true);
+	
+	Tags.Add(FName("Weapon"));
 }
 
 void AWeaponGenerator::OnConstruction(const FTransform& Transform)

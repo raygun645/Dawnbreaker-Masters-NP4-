@@ -18,6 +18,7 @@ class AWeaponGenerator;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnPlayerHealthChanged, float, CurrentHealth, float, MaxHealth);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnPlayerStaminaChanged, float, CurrentStam, float, MaxStam);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnPlayerMoneyChanged, float, CurrentMoney);
 
 DECLARE_LOG_CATEGORY_EXTERN(LogTemplateCharacter, Log, All);
 
@@ -106,6 +107,12 @@ public:
 	//stamina regeneration
 	FTimerHandle StaminaRegenTimerHandle;
 	void StaminaRegen();
+
+	//score/money
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = PlayerStats)
+	float Money;
+	UPROPERTY(BlueprintAssignable, Category = PlayerStats)
+	FOnPlayerMoneyChanged OnMoneyChanged;
 
 	
 	UPROPERTY(EditDefaultsOnly, Category = UI)

@@ -14,7 +14,6 @@ struct FItemStats
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	float Value;
 	
-
 	FItemStats() : Value(0) {}
 
 	//never used this ether, used to add all stats together

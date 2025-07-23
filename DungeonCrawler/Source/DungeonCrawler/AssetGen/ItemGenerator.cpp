@@ -15,7 +15,9 @@ AItemGenerator::AItemGenerator()
     
 	ItemMeshComponent = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("ItemMesh"));
 	ItemMeshComponent->SetupAttachment(RootComponent);
+	SetActorEnableCollision(true);
 
+	Tags.Add(TEXT("Item"));
 }
 
 // Called when the game starts or when spawned

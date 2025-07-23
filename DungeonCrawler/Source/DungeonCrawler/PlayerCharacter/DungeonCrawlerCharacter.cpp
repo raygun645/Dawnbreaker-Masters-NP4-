@@ -13,6 +13,7 @@
 #include "InventorySystem.h"
 #include "Blueprint/UserWidget.h"
 #include "DungeonCrawler/AssetGen/EnemyGenerator.h"
+#include "DungeonCrawler/AssetGen/ItemGenerator.h"
 #include "DungeonCrawler/AssetGen/WeaponGenerator.h"
 #include "Kismet/KismetSystemLibrary.h"
 
@@ -63,6 +64,7 @@ ADungeonCrawlerCharacter::ADungeonCrawlerCharacter()
 	Health = MaxHealth;
 	MaxStamina = 100.f;
 	Stamina = MaxStamina;
+	Money = 0.f;
 
 	//setting up inventory and weapon
 	InventorySystem = CreateDefaultSubobject<UInventorySystem>(TEXT("InventorySystem"));
@@ -362,14 +364,39 @@ void ADungeonCrawlerCharacter::Interact()
 	
 	if (NewInteractTrace)
 	{
-		AWeaponGenerator* HitWeapon = Cast<AWeaponGenerator>(HitResult.GetActor());
-		if (HitWeapon)
+		AActor* TraceHit = HitResult.GetActor();
+		
+		if (TraceHit)
 		{
-			if (InventorySystem)
+			if (TraceHit->ActorHasTag(FName("Weapon")))
 			{
-				InventorySystem->AddWeapon(HitWeapon);
+				AWeaponGenerator* HitWeapon = Cast<AWeaponGenerator>(TraceHit);
+			
+				if (InventorySystem && HitWeapon)
+				{
+					InventorySystem->AddWeapon(HitWeapon);
+				}
 			}
+			if (TraceHit->ActorHasTag(FName("Item")))
+			{
+				AItemGenerator* HitItem = Cast<AItemGenerator>(TraceHit);
+
+				if (HitItem)
+				{
+					float ValueToAdd = HitItem->Stats.Value;
+					Money += ValueToAdd;
+					HitItem->Destroy(false);
+					
+					OnMoneyChanged.Broadcast(Money);
+				}
+			}
+			else
+			{
+				UE_LOG(LogTemp, Warning, TEXT("Nothing to collect"));
+			}
+			
 		}
+		
 	}
 }
 
