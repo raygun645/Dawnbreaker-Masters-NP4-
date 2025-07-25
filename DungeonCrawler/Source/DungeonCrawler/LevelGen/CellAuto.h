@@ -36,8 +36,7 @@ protected:
 	//number of columns
 	UPROPERTY(EditAnywhere,BlueprintReadWrite, Category = "Map Generation")
 	int32 Cols = 50;
-
-	//TODO: Add limiters to these variables
+	
 
 	//the probability of each cell being a wall 
 	UPROPERTY(EditAnywhere,BlueprintReadWrite, Category = "Map Generation")

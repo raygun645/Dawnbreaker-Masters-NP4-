@@ -4,8 +4,10 @@
 #include "CellAuto.h"
 
 #include "VREditorBaseActor.h"
+#include "DungeonCrawler/PlayerCharacter/DungeonCrawlerCharacter.h"
 #include "UObject/ConstructorHelpers.h"
 #include "Engine/StaticMesh.h"
+#include "Kismet/GameplayStatics.h"
 #include "Runtime/VerseCompiler/Public/uLang/Parser/VerseGrammar.h"
 
 /*
@@ -160,7 +162,7 @@ void ACellAuto::DisplayMap()
 		//calculate world location for the start point
 		if (StartPoint != FIntPoint::ZeroValue && PlayerStartActor)
 		{
-			FVector StartSpawnLocation = FVector(StartPoint.X * RoomMeshSize.X, StartPoint.Y * RoomMeshSize.Y, 0.f); //spawn slightly above, testing
+			FVector StartSpawnLocation = FVector(StartPoint.X * RoomMeshSize.X, StartPoint.Y * RoomMeshSize.Y, 100.f); //spawn slightly above, testing
 			World->SpawnActor<AActor>(PlayerStartActor, StartSpawnLocation, FRotator::ZeroRotator, SpawnParams);
 		}
 
@@ -679,4 +681,5 @@ void ACellAuto::CreateOuterWall()
 		}
 	}
 }
+
 
