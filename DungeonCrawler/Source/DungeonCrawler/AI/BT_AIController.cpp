@@ -3,6 +3,8 @@
 
 #include "BT_AIController.h"
 
+#include "DungeonCrawler/DungeonCrawler.h"
+
 //Perception stuff, never used it in C++ before but it functions
 ABT_AIController::ABT_AIController()
 {
@@ -20,14 +22,21 @@ ABT_AIController::ABT_AIController()
 
 		//detection params 
 		SightConfig->DetectionByAffiliation.bDetectEnemies = true;
-		SightConfig->DetectionByAffiliation.bDetectFriendlies = true;
-		SightConfig->DetectionByAffiliation.bDetectNeutrals = true;
+		SightConfig->DetectionByAffiliation.bDetectFriendlies = false;
+		SightConfig->DetectionByAffiliation.bDetectNeutrals = false;
 
 		AIPerceptionComp->ConfigureSense(*SightConfig);
 		AIPerceptionComp->SetDominantSense(SightConfig->GetSenseImplementation());
 	}
 
 	SetPerceptionComponent(*AIPerceptionComp);
+
+	TeamId = AITeamId;
+}
+
+FGenericTeamId ABT_AIController::GetGenericTeamId() const
+{
+	return TeamId;
 }
 
 void ABT_AIController::BeginPlay()

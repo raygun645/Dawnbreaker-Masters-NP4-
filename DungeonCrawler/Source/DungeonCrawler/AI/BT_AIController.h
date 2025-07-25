@@ -18,6 +18,9 @@ class DUNGEONCRAWLER_API ABT_AIController : public AAIController
 	GENERATED_BODY()
 public:
 	ABT_AIController();
+
+	virtual FGenericTeamId GetGenericTeamId() const override
+	;
 	
 protected:
 	UPROPERTY(EditAnywhere,BlueprintReadOnly ,Category = "BT Controller")
@@ -35,4 +38,7 @@ protected:
 
 	UFUNCTION()
 	void OnTargetPerceptionUpdated(AActor* Actor, FAIStimulus Stimulus);
+
+private:
+	FGenericTeamId TeamId;
 };

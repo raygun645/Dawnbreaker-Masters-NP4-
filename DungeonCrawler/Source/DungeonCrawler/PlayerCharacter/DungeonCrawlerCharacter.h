@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "GenericTeamAgentInterface.h"
 #include "GameFramework/Character.h"
 #include "Logging/LogMacros.h"
 #include "DungeonCrawlerCharacter.generated.h"
@@ -23,7 +24,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnPlayerMoneyChanged, float, Curren
 DECLARE_LOG_CATEGORY_EXTERN(LogTemplateCharacter, Log, All);
 
 UCLASS(config=Game)
-class ADungeonCrawlerCharacter : public ACharacter
+class ADungeonCrawlerCharacter : public ACharacter, public IGenericTeamAgentInterface
 {
 #pragma region //BaseUECharacterSettings
 	GENERATED_BODY()
@@ -56,6 +57,8 @@ public:
 	ADungeonCrawlerCharacter();
 
 	void BeginPlay() override;
+
+	virtual FGenericTeamId GetGenericTeamId() const override;
 
 protected:
 
@@ -159,6 +162,9 @@ public:
 	UInputAction* EquipAction;
 
 	void EquipSlot1();
+
+private:
+	FGenericTeamId TeamId;
 
 	
 #pragma  endregion

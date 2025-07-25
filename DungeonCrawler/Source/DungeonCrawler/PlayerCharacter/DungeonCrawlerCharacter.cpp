@@ -12,6 +12,7 @@
 #include "InputActionValue.h"
 #include "InventorySystem.h"
 #include "Blueprint/UserWidget.h"
+#include "DungeonCrawler/DungeonCrawler.h"
 #include "DungeonCrawler/AssetGen/EnemyGenerator.h"
 #include "DungeonCrawler/AssetGen/ItemGenerator.h"
 #include "DungeonCrawler/AssetGen/WeaponGenerator.h"
@@ -71,6 +72,8 @@ ADungeonCrawlerCharacter::ADungeonCrawlerCharacter()
 	CurrentWeapon = nullptr;
 
 	IsInventoryOpen = false;
+
+	TeamId = PlayerTeamId;
 }
 
 void ADungeonCrawlerCharacter::BeginPlay()
@@ -78,7 +81,7 @@ void ADungeonCrawlerCharacter::BeginPlay()
 	Super::BeginPlay();
 
 	//setup logic for player UI
-	if (PlayerStatsWidgetClass)
+	if (IsLocallyControlled() && PlayerStatsWidgetClass)
 	{
 		PlayerStatsWidget = CreateWidget(GetController<APlayerController>(), PlayerStatsWidgetClass);
 		if (PlayerStatsWidget)
@@ -86,6 +89,11 @@ void ADungeonCrawlerCharacter::BeginPlay()
 			PlayerStatsWidget->AddToViewport();
 		}
 	}
+}
+
+FGenericTeamId ADungeonCrawlerCharacter::GetGenericTeamId() const
+{
+	return TeamId;
 }
 
 //////////////////////////////////////////////////////////////////////////
