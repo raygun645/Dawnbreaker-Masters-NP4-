@@ -163,7 +163,7 @@ void ACellAuto::DisplayMap()
 		if (StartPoint != FIntPoint::ZeroValue && PlayerStartActor)
 		{
 			FVector StartSpawnLocation = FVector(StartPoint.X * RoomMeshSize.X, StartPoint.Y * RoomMeshSize.Y, 100.f); //spawn slightly above, testing
-			World->SpawnActor<AActor>(PlayerStartActor, StartSpawnLocation, FRotator::ZeroRotator, SpawnParams);
+			PlayerSpawnTransform = FTransform(FRotator::ZeroRotator, StartSpawnLocation);
 		}
 
 		//calculate world location for the end point
@@ -172,6 +172,8 @@ void ACellAuto::DisplayMap()
 			FVector EndSpawnLocation = FVector(EndPoint.X * RoomMeshSize.X, EndPoint.Y * RoomMeshSize.Y, 0.f); //spawn slightly above floor, testing
 			World->SpawnActor<AActor>(EndGoalActor, EndSpawnLocation, FRotator::ZeroRotator, SpawnParams);
 		}
+
+		OnLevelReady.Broadcast();
 	}
 }
 

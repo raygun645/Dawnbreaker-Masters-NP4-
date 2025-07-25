@@ -18,6 +18,8 @@ struct FRoomPrefab
 	int32 GetHeight() const { return Rows.Num(); }
 };
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnLevelReady); //for player spawning
+
 UCLASS()
 class DUNGEONCRAWLER_API ACellAuto : public AActor
 {
@@ -27,6 +29,13 @@ public:
 
 	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaTime) override;
+
+	UPROPERTY(BlueprintAssignable, Category = "Level Generation")
+	FOnLevelReady OnLevelReady; //event for when level is ready
+
+	//for getting the transform of the player for delegate
+	UFUNCTION(BlueprintPure, Category = "Level Generation")
+	FTransform GetPlayerSpawnTransform() const { return PlayerSpawnTransform; }
 
 protected:
 	//Number of rows
@@ -122,6 +131,10 @@ protected:
 
 	//function to add outer wall to generations to avoid out of bounds scenarios
 	void CreateOuterWall();
+	
+private:
+	//players transform
+	FTransform PlayerSpawnTransform;
 
 };
 
