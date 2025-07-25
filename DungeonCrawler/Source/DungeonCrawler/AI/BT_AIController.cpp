@@ -43,8 +43,7 @@ void ABT_AIController::BeginPlay()
 void ABT_AIController::OnTargetPerceptionUpdated(AActor* Actor, FAIStimulus Stimulus)
 {
 	if (!GetBlackboardComponent()) return;
-
-	//this will change once integrated into the full game, right now there is only one actor to detect so it isnt an issue 
+	
 	if (Stimulus.WasSuccessfullySensed())
 	{
 		//player seen = Set target
@@ -52,8 +51,14 @@ void ABT_AIController::OnTargetPerceptionUpdated(AActor* Actor, FAIStimulus Stim
 	}
 	else
 	{
-		//lost sight = Clear target
-		GetBlackboardComponent()->ClearValue("TargetActor");
+		//get the actor that is currently set as the target
+		AActor* CurrentTarget = Cast<AActor>(GetBlackboardComponent()->GetValueAsObject("TargetActor"));
+
+		// If the actor we just lost is our current target, then clear it
+		if (Actor == CurrentTarget)
+		{
+			GetBlackboardComponent()->ClearValue("TargetActor");
+		}
 	}
 }
 

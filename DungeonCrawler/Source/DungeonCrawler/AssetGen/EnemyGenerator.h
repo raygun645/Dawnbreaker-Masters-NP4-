@@ -45,6 +45,8 @@ public:
 	// Sets default values for this actor's properties
 	AEnemyGenerator();
 
+	virtual void Tick(float DeltaTime) override;
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Stats")
 	FEnimStats Stats;
 
@@ -63,6 +65,9 @@ protected:
 	//detection for overlapping
 	void NotifyActorBeginOverlap(AActor* OtherActor) override;
 	void NotifyActorEndOverlap(AActor* OtherActor) override;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Movement")
+	float TurnSpeed = 10.0f; //turning for directional movement
 
 private:
 	//mesh/enemy generation

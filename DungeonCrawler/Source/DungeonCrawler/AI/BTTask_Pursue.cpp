@@ -21,7 +21,7 @@ EBTNodeResult::Type UBTTask_Pursue::ExecuteTask(UBehaviorTreeComponent& OwnerCom
 	//Not valid?, Fail
 	if (!AICon || !TargetActor) return EBTNodeResult::Failed;
 
-	AICon->MoveToActor(TargetActor, 100.f);
+	AICon->MoveToActor(TargetActor, AcceptanceRadius);
 
 	return EBTNodeResult::Succeeded;
 }

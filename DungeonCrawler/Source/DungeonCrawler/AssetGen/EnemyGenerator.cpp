@@ -9,13 +9,35 @@
 AEnemyGenerator::AEnemyGenerator()
 {
 	// Set this character to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
-	PrimaryActorTick.bCanEverTick = false;
+	PrimaryActorTick.bCanEverTick = true;
 
 	//generic root
 	//RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 	
 	EnemyMeshComponent = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("EnemyMesh"));
 	//EnemyMeshComponent->SetupAttachment(RootComponent);
+}
+
+void AEnemyGenerator::Tick(float DeltaTime)
+{
+	//i dont like it but need to because using ACharacter base doesnt work for this
+	Super::Tick(DeltaTime);
+
+	//get the pawn's velocity
+	const FVector Velocity = GetVelocity();
+
+	//only rotate if the pawn is moving
+	if (!Velocity.IsNearlyZero())
+	{
+		//find the rotation that points in the direction of velocity
+		const FRotator TargetRotation = Velocity.Rotation();
+
+		//interpolate from the current rotation to the target rotation
+		FRotator NewRotation = FMath::RInterpTo(GetActorRotation(), TargetRotation, DeltaTime, TurnSpeed);
+
+		//apply the new rotation to the actor
+		SetActorRotation(NewRotation);
+	}
 }
 
 void AEnemyGenerator::ApplyEnemyHealthChange(float Value)
