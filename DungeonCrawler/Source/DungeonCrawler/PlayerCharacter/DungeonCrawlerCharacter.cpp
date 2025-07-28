@@ -13,6 +13,7 @@
 #include "InventorySystem.h"
 #include "Blueprint/UserWidget.h"
 #include "DungeonCrawler/DungeonCrawler.h"
+#include "DungeonCrawler/DungeonCrawlerGameState.h"
 #include "DungeonCrawler/AssetGen/EnemyGenerator.h"
 #include "DungeonCrawler/AssetGen/ItemGenerator.h"
 #include "DungeonCrawler/AssetGen/WeaponGenerator.h"
@@ -74,6 +75,8 @@ ADungeonCrawlerCharacter::ADungeonCrawlerCharacter()
 	IsInventoryOpen = false;
 
 	TeamId = PlayerTeamId;
+
+	EnemiesKilled = 0;
 }
 
 void ADungeonCrawlerCharacter::BeginPlay()
@@ -88,6 +91,12 @@ void ADungeonCrawlerCharacter::BeginPlay()
 		{
 			PlayerStatsWidget->AddToViewport();
 		}
+	}
+
+	ADungeonCrawlerGameState* GameState = GetWorld()->GetGameState<ADungeonCrawlerGameState>();
+	if (GameState)
+	{
+		GameState->OnEnemyKilled.AddDynamic(this, &ADungeonCrawlerCharacter::OnEnemyDeath);
 	}
 }
 
@@ -209,6 +218,11 @@ void ADungeonCrawlerCharacter::ApplyPlayerHealthChange(float Value)
 
 	//for the UI
 	OnHealthChanged.Broadcast(Health, MaxHealth);
+
+	if (Health <= 0)
+	{
+		OnPlayerDeath.Broadcast();
+	}
 
 }
 
@@ -340,6 +354,11 @@ void ADungeonCrawlerCharacter::Attack()
 	{
 		UE_LOG(LogTemp, Warning, TEXT("Punching with fists (No weapon equipped)"));
 	}
+}
+
+void ADungeonCrawlerCharacter::OnEnemyDeath()
+{
+	EnemiesKilled ++;
 }
 
 void ADungeonCrawlerCharacter::Interact()

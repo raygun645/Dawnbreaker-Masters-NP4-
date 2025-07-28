@@ -4,6 +4,7 @@
 #include "EnemyGenerator.h"
 #include "AIController.h"
 #include "BehaviorTree/BlackboardComponent.h"
+#include "DungeonCrawler/DungeonCrawlerGameState.h"
 
 // Sets default values
 AEnemyGenerator::AEnemyGenerator()
@@ -51,7 +52,13 @@ void AEnemyGenerator::ApplyEnemyHealthChange(float Value)
 	if (Stats.Health <= 0)
 	{
 		UE_LOG(LogTemp, Warning, TEXT("EnemyDead!!!"));
-		EnemyDeath.Broadcast();
+		EnemyDeath.Broadcast(); //For the UI
+
+		ADungeonCrawlerGameState* GameState = GetWorld()->GetGameState<ADungeonCrawlerGameState>();
+		if (GameState)
+		{
+			GameState->OnEnemyKilled.Broadcast(); //For the player
+		}
 	}
 }
 

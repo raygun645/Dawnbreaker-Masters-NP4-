@@ -20,6 +20,7 @@ class AWeaponGenerator;
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnPlayerHealthChanged, float, CurrentHealth, float, MaxHealth);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnPlayerStaminaChanged, float, CurrentStam, float, MaxStam);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnPlayerMoneyChanged, float, CurrentMoney);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnPlayerDeath);
 
 DECLARE_LOG_CATEGORY_EXTERN(LogTemplateCharacter, Log, All);
 
@@ -92,6 +93,9 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = PlayerStats)
 	FOnPlayerHealthChanged OnHealthChanged;
 
+	UPROPERTY(BlueprintAssignable, Category = PlayerStats)
+	FOnPlayerDeath OnPlayerDeath;
+
 	//Stamina
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = PlayerStats)
 	float Stamina;
@@ -144,6 +148,13 @@ public:
 	UInputAction* AttackAction;
 	
 	void Attack();
+
+	//enemies killed
+	UPROPERTY(EditAnywhere, BlueprintreadWrite)
+	float EnemiesKilled;
+
+	UFUNCTION()
+	void OnEnemyDeath();
 
 	//interact function and input
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
