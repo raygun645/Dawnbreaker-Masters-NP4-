@@ -17,6 +17,7 @@
 #include "DungeonCrawler/AssetGen/EnemyGenerator.h"
 #include "DungeonCrawler/AssetGen/ItemGenerator.h"
 #include "DungeonCrawler/AssetGen/WeaponGenerator.h"
+#include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetSystemLibrary.h"
 
 DEFINE_LOG_CATEGORY(LogTemplateCharacter);
@@ -93,11 +94,11 @@ void ADungeonCrawlerCharacter::BeginPlay()
 		}
 	}
 
-	ADungeonCrawlerGameState* GameState = GetWorld()->GetGameState<ADungeonCrawlerGameState>();
+	/*ADungeonCrawlerGameState* GameState = GetWorld()->GetGameState<ADungeonCrawlerGameState>();
 	if (GameState)
 	{
 		GameState->OnEnemyKilled.AddDynamic(this, &ADungeonCrawlerCharacter::OnEnemyDeath);
-	}
+	}*/
 }
 
 FGenericTeamId ADungeonCrawlerCharacter::GetGenericTeamId() const
@@ -341,7 +342,14 @@ void ADungeonCrawlerCharacter::Attack()
 				if (HitEnemy)
 				{
 					float AttackDamage = CurrentWeapon->Stats.Damage;
+					
+					if (HitEnemy->Stats.Health <= AttackDamage && !HitEnemy->IsDead) //enemy is going to die
+					{
+						EnemiesKilled ++;
+					}
+
 					HitEnemy->ApplyEnemyHealthChange(-AttackDamage);
+					
 				}
 			}
 		}
@@ -372,6 +380,11 @@ void ADungeonCrawlerCharacter::Interact()
 
 	TArray<AActor*> IgnoringActors;
 	IgnoringActors.Add(this);
+	
+	//TArray<AActor*> EnemyActors;
+	//UGameplayStatics::GetAllActorsOfClass(GetWorld(), AEnemyGenerator::StaticClass(), EnemyActors);
+	//IgnoringActors.Append(EnemyActors);
+	
 	float Radius = 50.f; //radius of sphere
 	
 	//do the sphere trace
@@ -381,7 +394,7 @@ void ADungeonCrawlerCharacter::Interact()
 		StartPoint,
 		EndPoint,
 		Radius,
-		UEngineTypes::ConvertToTraceType(ECollisionChannel::ECC_Visibility),
+		UEngineTypes::ConvertToTraceType(ECollisionChannel::ECC_Visibility), //Custom "Interactable" method
 		false,
 		IgnoringActors,
 		EDrawDebugTrace::ForDuration,

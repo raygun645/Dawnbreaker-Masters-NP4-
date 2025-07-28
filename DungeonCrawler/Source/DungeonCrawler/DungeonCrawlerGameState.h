@@ -18,7 +18,7 @@ class DUNGEONCRAWLER_API ADungeonCrawlerGameState : public AGameStateBase
 	GENERATED_BODY()
 
 public:
-	UPROPERTY(VisibleAnywhere,Category = GameEvents)
+	UPROPERTY(VisibleAnywhere, BlueprintInternalUseOnly ,Category = GameEvents)
 	FOnEnemyKilled OnEnemyKilled;
 	
 };

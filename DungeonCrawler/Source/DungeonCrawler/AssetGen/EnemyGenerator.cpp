@@ -17,6 +17,8 @@ AEnemyGenerator::AEnemyGenerator()
 	
 	EnemyMeshComponent = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("EnemyMesh"));
 	//EnemyMeshComponent->SetupAttachment(RootComponent);
+
+	IsDead = false;
 }
 
 void AEnemyGenerator::Tick(float DeltaTime)
@@ -51,9 +53,11 @@ void AEnemyGenerator::ApplyEnemyHealthChange(float Value)
 
 	if (Stats.Health <= 0)
 	{
+		
 		UE_LOG(LogTemp, Warning, TEXT("EnemyDead!!!"));
-		EnemyDeath.Broadcast(); //For the UI
+		EnemyDeath.Broadcast();//For the UI
 
+		IsDead = true;
 		ADungeonCrawlerGameState* GameState = GetWorld()->GetGameState<ADungeonCrawlerGameState>();
 		if (GameState)
 		{

@@ -55,6 +55,8 @@ public:
 
 	UPROPERTY(BlueprintAssignable, Category = EnemyStats)
 	FOnEnemyHealthChanged HealthChanged;
+
+	bool IsDead;
 	
 protected:
 	// Called when the game starts or when spawned
