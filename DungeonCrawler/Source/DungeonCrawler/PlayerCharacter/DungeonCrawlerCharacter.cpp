@@ -93,12 +93,7 @@ void ADungeonCrawlerCharacter::BeginPlay()
 			PlayerStatsWidget->AddToViewport();
 		}
 	}
-
-	/*ADungeonCrawlerGameState* GameState = GetWorld()->GetGameState<ADungeonCrawlerGameState>();
-	if (GameState)
-	{
-		GameState->OnEnemyKilled.AddDynamic(this, &ADungeonCrawlerCharacter::OnEnemyDeath);
-	}*/
+	
 }
 
 FGenericTeamId ADungeonCrawlerCharacter::GetGenericTeamId() const
@@ -364,10 +359,6 @@ void ADungeonCrawlerCharacter::Attack()
 	}
 }
 
-void ADungeonCrawlerCharacter::OnEnemyDeath()
-{
-	EnemiesKilled ++;
-}
 
 void ADungeonCrawlerCharacter::Interact()
 {

@@ -58,11 +58,7 @@ void AEnemyGenerator::ApplyEnemyHealthChange(float Value)
 		EnemyDeath.Broadcast();//For the UI
 
 		IsDead = true;
-		ADungeonCrawlerGameState* GameState = GetWorld()->GetGameState<ADungeonCrawlerGameState>();
-		if (GameState)
-		{
-			GameState->OnEnemyKilled.Broadcast(); //For the player
-		}
+		
 	}
 }
 

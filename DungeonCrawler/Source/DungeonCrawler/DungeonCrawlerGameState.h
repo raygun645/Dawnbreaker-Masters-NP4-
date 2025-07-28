@@ -10,15 +10,9 @@
  * 
  */
 
-DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnEnemyKilled);
-
 UCLASS()
 class DUNGEONCRAWLER_API ADungeonCrawlerGameState : public AGameStateBase
 {
 	GENERATED_BODY()
-
-public:
-	UPROPERTY(VisibleAnywhere, BlueprintInternalUseOnly ,Category = GameEvents)
-	FOnEnemyKilled OnEnemyKilled;
 	
 };
