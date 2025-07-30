@@ -13,7 +13,6 @@
 #include "InventorySystem.h"
 #include "Blueprint/UserWidget.h"
 #include "DungeonCrawler/DungeonCrawler.h"
-#include "DungeonCrawler/DungeonCrawlerGameState.h"
 #include "DungeonCrawler/AssetGen/EnemyGenerator.h"
 #include "DungeonCrawler/AssetGen/ItemGenerator.h"
 #include "DungeonCrawler/AssetGen/WeaponGenerator.h"
@@ -144,6 +143,9 @@ void ADungeonCrawlerCharacter::SetupPlayerInputComponent(UInputComponent* Player
 
 		//inventory
 		EnhancedInputComponent->BindAction(InventoryAction, ETriggerEvent::Triggered, this, &ADungeonCrawlerCharacter::AccessInventory);
+
+		//pause
+		EnhancedInputComponent->BindAction(PauseAction, ETriggerEvent::Triggered, this, &ADungeonCrawlerCharacter::PauseGame);
 	}
 	else
 	{
@@ -204,6 +206,29 @@ void ADungeonCrawlerCharacter::EquipSlot1()
 		AWeaponGenerator* WepToEquip = InventorySystem->Weapons[0];
 		EquipWeapon(WepToEquip);
 	}
+}
+
+void ADungeonCrawlerCharacter::PauseGame()
+{
+	
+	APlayerController* PlayerController = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+	
+		UGameplayStatics::SetGamePaused(this,true);
+
+		if (PauseWidgetClass)
+		{
+			PauseWidget = CreateWidget<UUserWidget>(PlayerController, PauseWidgetClass);
+			if (PauseWidget)
+			{
+				PauseWidget->AddToViewport();
+
+				FInputModeGameAndUI InputModeData;
+				PlayerController->SetInputMode(InputModeData);
+				PlayerController->SetShowMouseCursor(true);
+			}
+		}
+		
+	//tried unpause, didnt work
 }
 
 void ADungeonCrawlerCharacter::ApplyPlayerHealthChange(float Value)

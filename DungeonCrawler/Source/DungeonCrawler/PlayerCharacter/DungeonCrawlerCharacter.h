@@ -152,10 +152,7 @@ public:
 	//enemies killed
 	UPROPERTY(EditAnywhere, BlueprintreadWrite)
 	float EnemiesKilled;
-
-	UFUNCTION()
-	void OnEnemyDeath();
-
+	
 	//interact function and input
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
 	UInputAction* InteractAction;
@@ -173,6 +170,17 @@ public:
 	UInputAction* EquipAction;
 
 	void EquipSlot1();
+
+	//pause menu and input
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
+	UInputAction* PauseAction;
+
+	void PauseGame();
+
+	UPROPERTY(EditDefaultsOnly, Category = UI)
+	TSubclassOf<UUserWidget> PauseWidgetClass;
+	UPROPERTY()
+	UUserWidget* PauseWidget;
 
 private:
 	FGenericTeamId TeamId;
