@@ -228,7 +228,7 @@ void ADungeonCrawlerCharacter::PauseGame()
 			}
 		}
 		
-	//tried unpause, didnt work
+	//tried unpause here, didnt work (added button in pause menu)
 }
 
 void ADungeonCrawlerCharacter::ApplyPlayerHealthChange(float Value)
