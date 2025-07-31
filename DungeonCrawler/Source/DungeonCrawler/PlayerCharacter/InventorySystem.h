@@ -9,6 +9,8 @@
 class AWeaponGenerator;
 //struct FWeaponStats;
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnWeaponAdded);
+
 UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
 class DUNGEONCRAWLER_API UInventorySystem : public UActorComponent
 {
@@ -18,11 +20,14 @@ public:
 	// Sets default values for this component's properties
 	UInventorySystem();
 
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, category="Inventory")
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, category="Inventory")
 	TArray<AWeaponGenerator*> Weapons;
 
 	UFUNCTION(BlueprintCallable, Category="Inventory")
-	bool AddWeapon(AWeaponGenerator* WeaponToAdd);
+	void AddWeapon(AWeaponGenerator* WeaponToAdd);
+
+	UPROPERTY(blueprintAssignable, Category="Inventory")
+	FOnWeaponAdded OnWeaponAdded;
 
 		
 };

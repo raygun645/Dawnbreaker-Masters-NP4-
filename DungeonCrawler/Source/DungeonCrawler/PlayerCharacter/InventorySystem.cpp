@@ -12,25 +12,25 @@ UInventorySystem::UInventorySystem()
 	PrimaryComponentTick.bCanEverTick = true;
 
 	// ...
+	
 }
 
-bool UInventorySystem::AddWeapon(AWeaponGenerator* WeaponToAdd)
+void UInventorySystem::AddWeapon(AWeaponGenerator* WeaponToAdd)
 {
 	//adds weapon then sets that weapons colliders to false and disappears it
 	if (!WeaponToAdd)
 	{
-		return false;
+		return;
 	}
 
 	Weapons.Add(WeaponToAdd);
+	OnWeaponAdded.Broadcast();
 
 	WeaponToAdd->SetActorHiddenInGame(true);
 	WeaponToAdd->SetActorEnableCollision(false);
 	WeaponToAdd->SetActorTickEnabled(false);
 
 	UE_LOG(LogTemp, Warning, TEXT("Picked up %s. Inventory now has %d items."), *WeaponToAdd->GetName(), Weapons.Num());
-
-	return true;
 }
 
 

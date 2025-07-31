@@ -71,6 +71,7 @@ ADungeonCrawlerCharacter::ADungeonCrawlerCharacter()
 	//setting up inventory and weapon
 	InventorySystem = CreateDefaultSubobject<UInventorySystem>(TEXT("InventorySystem"));
 	CurrentWeapon = nullptr;
+	
 
 	IsInventoryOpen = false;
 
@@ -82,6 +83,8 @@ ADungeonCrawlerCharacter::ADungeonCrawlerCharacter()
 void ADungeonCrawlerCharacter::BeginPlay()
 {
 	Super::BeginPlay();
+
+	InventorySystem->Weapons.Empty();
 
 	//setup logic for player UI
 	if (IsLocallyControlled() && PlayerStatsWidgetClass)
@@ -303,7 +306,7 @@ void ADungeonCrawlerCharacter::AccessInventory()
 					if (Weapon)
 					{
 						float AttackDamage = Weapon->Stats.Damage;
-						UE_LOG(LogTemp, Display, TEXT("A weapon with %.1f damage!"), AttackDamage);
+						UE_LOG(LogTemp, Warning, TEXT("A weapon with %.1f damage!"), AttackDamage);
 					}
 				}
 			}
@@ -431,6 +434,7 @@ void ADungeonCrawlerCharacter::Interact()
 				if (InventorySystem && HitWeapon)
 				{
 					InventorySystem->AddWeapon(HitWeapon);
+					
 				}
 			}
 			if (TraceHit->ActorHasTag(FName("Item")))
