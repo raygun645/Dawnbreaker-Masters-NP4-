@@ -203,7 +203,7 @@ void ADungeonCrawlerCharacter::EquipWeapon(AWeaponGenerator* WepToEquip)
 
 void ADungeonCrawlerCharacter::EquipSlot1()
 {
-	//for testing
+	
 	if (InventorySystem && InventorySystem->Weapons.IsValidIndex(0))
 	{
 		AWeaponGenerator* WepToEquip = InventorySystem->Weapons[0];
@@ -289,7 +289,10 @@ void ADungeonCrawlerCharacter::StaminaRegen()
 
 void ADungeonCrawlerCharacter::AccessInventory()
 {
-	if (IsInventoryOpen == false)
+
+	InventorySystem->PrintInventoryToScreen(); //test
+	
+	/*if (IsInventoryOpen == false)
 	{
 		UE_LOG(LogTemp, Display, TEXT("Inventory System Accessed"));
 		if (InventoryWidgetClass)
@@ -299,6 +302,8 @@ void ADungeonCrawlerCharacter::AccessInventory()
 			{
 				InventoryWidget->AddToViewport();
 				IsInventoryOpen = true;
+
+				
 
 				for (int32 i = 0; i < InventorySystem->Weapons.Num(); ++i)
 				{
@@ -323,7 +328,7 @@ void ADungeonCrawlerCharacter::AccessInventory()
 				IsInventoryOpen = false;
 			}
 		}
-	}
+	}*/
 }
 
 void ADungeonCrawlerCharacter::Attack()

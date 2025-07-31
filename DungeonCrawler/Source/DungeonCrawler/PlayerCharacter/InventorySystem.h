@@ -20,6 +20,9 @@ public:
 	// Sets default values for this component's properties
 	UInventorySystem();
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Inventory")
+	int32 MaxInventorySlots = 5;
+
 	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, category="Inventory")
 	TArray<AWeaponGenerator*> Weapons;
 
@@ -28,6 +31,9 @@ public:
 
 	UPROPERTY(blueprintAssignable, Category="Inventory")
 	FOnWeaponAdded OnWeaponAdded;
+
+	UFUNCTION(BlueprintCallable, Category="Inventory")
+	void PrintInventoryToScreen();
 
 		
 };

@@ -17,20 +17,60 @@ UInventorySystem::UInventorySystem()
 
 void UInventorySystem::AddWeapon(AWeaponGenerator* WeaponToAdd)
 {
-	//adds weapon then sets that weapons colliders to false and disappears it
-	if (!WeaponToAdd)
+	if (Weapons.Num() < MaxInventorySlots)
+	{
+		//adds weapon then sets that weapons colliders to false and disappears it
+		if (!WeaponToAdd)
+		{
+			return;
+		}
+
+		Weapons.Add(WeaponToAdd);
+		OnWeaponAdded.Broadcast();
+
+		WeaponToAdd->SetActorHiddenInGame(true);
+		WeaponToAdd->SetActorEnableCollision(false);
+		WeaponToAdd->SetActorTickEnabled(false);
+
+		UE_LOG(LogTemp, Warning, TEXT("Picked up %s. Inventory now has %d items."), *WeaponToAdd->GetName(), Weapons.Num());
+	}
+	else
+	{
+		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, TEXT("Inventory FULL"));
+	}
+	
+}
+
+void UInventorySystem::PrintInventoryToScreen()
+{
+	//check to ensure GEngine is available
+	if (!GEngine)
 	{
 		return;
 	}
 
-	Weapons.Add(WeaponToAdd);
-	OnWeaponAdded.Broadcast();
+	//loop through the weapons and print each one
+	for (int32 i = 0; i < Weapons.Num(); ++i)
+	{
+		if (Weapons[i])
+		{
+			FString WeaponName = Weapons[i]->GetName();
+			float WeaponDamage = Weapons[i]->Stats.Damage;
+			float WeaponStamCost = Weapons[i]->Stats.StaminaCost;
+			
+			FString DebugMessage = FString::Printf(TEXT("Slot %d: %s | Damage - %f | Stamina cost - %f")
+				, i + 1, *WeaponName, WeaponDamage, WeaponStamCost);
+			GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Green, DebugMessage, false);
+		}
+		else
+		{
+			FString DebugMessage = FString::Printf(TEXT("Slot %d: NULL"), i);
+			GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, DebugMessage);
+		}
+	}
 
-	WeaponToAdd->SetActorHiddenInGame(true);
-	WeaponToAdd->SetActorEnableCollision(false);
-	WeaponToAdd->SetActorTickEnabled(false);
-
-	UE_LOG(LogTemp, Warning, TEXT("Picked up %s. Inventory now has %d items."), *WeaponToAdd->GetName(), Weapons.Num());
+	//title for the debug info
+	GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Green, TEXT("___ INVENTORY ___"));
 }
 
 
