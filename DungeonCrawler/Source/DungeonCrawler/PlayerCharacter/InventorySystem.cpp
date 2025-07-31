@@ -60,7 +60,7 @@ void UInventorySystem::PrintInventoryToScreen()
 			
 			FString DebugMessage = FString::Printf(TEXT("Slot %d: %s | Damage - %f | Stamina cost - %f")
 				, i + 1, *WeaponName, WeaponDamage, WeaponStamCost);
-			GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Green, DebugMessage, false);
+			GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Emerald, DebugMessage, false);
 		}
 		else
 		{
