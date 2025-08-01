@@ -166,10 +166,25 @@ public:
 	UFUNCTION(BlueprintCallable, Category = Combat)
 	void EquipWeapon(AWeaponGenerator* WepToEquip);
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
-	UInputAction* EquipAction;
+	//not good practice but until i figure out inventory systems it'll have to do
 
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
+	UInputAction* EquipWeaponSlot1;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
+	UInputAction* EquipWeaponSlot2;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
+	UInputAction* EquipWeaponSlot3;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
+	UInputAction* EquipWeaponSlot4;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
+	UInputAction* EquipWeaponSlot5;
+
+	
 	void EquipSlot1();
+	void EquipSlot2();
+	void EquipSlot3();
+	void EquipSlot4();
+	void EquipSlot5();
 
 	//pause menu and input
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))

@@ -138,8 +138,12 @@ void ADungeonCrawlerCharacter::SetupPlayerInputComponent(UInputComponent* Player
 		//interact
 		EnhancedInputComponent->BindAction(InteractAction, ETriggerEvent::Triggered, this, &ADungeonCrawlerCharacter::Interact);
 
-		//equip
-		EnhancedInputComponent->BindAction(EquipAction, ETriggerEvent::Triggered, this, &ADungeonCrawlerCharacter::EquipSlot1);
+		//equip weapon slots
+		EnhancedInputComponent->BindAction(EquipWeaponSlot1, ETriggerEvent::Triggered, this, &ADungeonCrawlerCharacter::EquipSlot1);
+		EnhancedInputComponent->BindAction(EquipWeaponSlot2, ETriggerEvent::Triggered, this, &ADungeonCrawlerCharacter::EquipSlot2);
+		EnhancedInputComponent->BindAction(EquipWeaponSlot3, ETriggerEvent::Triggered, this, &ADungeonCrawlerCharacter::EquipSlot3);
+		EnhancedInputComponent->BindAction(EquipWeaponSlot4, ETriggerEvent::Triggered, this, &ADungeonCrawlerCharacter::EquipSlot4);
+		EnhancedInputComponent->BindAction(EquipWeaponSlot5, ETriggerEvent::Triggered, this, &ADungeonCrawlerCharacter::EquipSlot5);
 
 		//attack
 		EnhancedInputComponent->BindAction(AttackAction, ETriggerEvent::Triggered, this, &ADungeonCrawlerCharacter::Attack);
@@ -207,6 +211,42 @@ void ADungeonCrawlerCharacter::EquipSlot1()
 	if (InventorySystem && InventorySystem->Weapons.IsValidIndex(0))
 	{
 		AWeaponGenerator* WepToEquip = InventorySystem->Weapons[0];
+		EquipWeapon(WepToEquip);
+	}
+}
+
+void ADungeonCrawlerCharacter::EquipSlot2()
+{
+	if (InventorySystem && InventorySystem->Weapons.IsValidIndex(1))
+	{
+		AWeaponGenerator* WepToEquip = InventorySystem->Weapons[1];
+		EquipWeapon(WepToEquip);
+	}
+}
+
+void ADungeonCrawlerCharacter::EquipSlot3()
+{
+	if (InventorySystem && InventorySystem->Weapons.IsValidIndex(2))
+	{
+		AWeaponGenerator* WepToEquip = InventorySystem->Weapons[2];
+		EquipWeapon(WepToEquip);
+	}
+}
+
+void ADungeonCrawlerCharacter::EquipSlot4()
+{
+	if (InventorySystem && InventorySystem->Weapons.IsValidIndex(3))
+	{
+		AWeaponGenerator* WepToEquip = InventorySystem->Weapons[3];
+		EquipWeapon(WepToEquip);
+	}
+}
+
+void ADungeonCrawlerCharacter::EquipSlot5()
+{
+	if (InventorySystem && InventorySystem->Weapons.IsValidIndex(4))
+	{
+		AWeaponGenerator* WepToEquip = InventorySystem->Weapons[4];
 		EquipWeapon(WepToEquip);
 	}
 }
