@@ -213,6 +213,7 @@ void ADungeonCrawlerCharacter::EquipSlot1()
 		AWeaponGenerator* WepToEquip = InventorySystem->Weapons[0];
 		EquipWeapon(WepToEquip);
 	}
+	
 }
 
 void ADungeonCrawlerCharacter::EquipSlot2()
