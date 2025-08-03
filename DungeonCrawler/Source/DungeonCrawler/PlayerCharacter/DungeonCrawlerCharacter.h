@@ -21,6 +21,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnPlayerHealthChanged, float, Curr
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnPlayerStaminaChanged, float, CurrentStam, float, MaxStam);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnPlayerMoneyChanged, float, CurrentMoney);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnPlayerDeath);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnWeaponChanged, float, WeaponSlot);
 
 DECLARE_LOG_CATEGORY_EXTERN(LogTemplateCharacter, Log, All);
 
@@ -166,6 +167,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = Combat)
 	void EquipWeapon(AWeaponGenerator* WepToEquip);
 
+	UPROPERTY(BlueprintAssignable, Category = Combat)
+	FOnWeaponChanged OnWeaponChanged;
+
 	//not good practice but until i figure out inventory systems it'll have to do
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
@@ -178,7 +182,6 @@ public:
 	UInputAction* EquipWeaponSlot4;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
 	UInputAction* EquipWeaponSlot5;
-
 	
 	void EquipSlot1();
 	void EquipSlot2();

@@ -212,8 +212,9 @@ void ADungeonCrawlerCharacter::EquipSlot1()
 	{
 		AWeaponGenerator* WepToEquip = InventorySystem->Weapons[0];
 		EquipWeapon(WepToEquip);
+		OnWeaponChanged.Broadcast(1);
 	}
-	
+
 }
 
 void ADungeonCrawlerCharacter::EquipSlot2()
@@ -222,7 +223,9 @@ void ADungeonCrawlerCharacter::EquipSlot2()
 	{
 		AWeaponGenerator* WepToEquip = InventorySystem->Weapons[1];
 		EquipWeapon(WepToEquip);
+		OnWeaponChanged.Broadcast(2);
 	}
+
 }
 
 void ADungeonCrawlerCharacter::EquipSlot3()
@@ -231,7 +234,9 @@ void ADungeonCrawlerCharacter::EquipSlot3()
 	{
 		AWeaponGenerator* WepToEquip = InventorySystem->Weapons[2];
 		EquipWeapon(WepToEquip);
+		OnWeaponChanged.Broadcast(3);
 	}
+
 }
 
 void ADungeonCrawlerCharacter::EquipSlot4()
@@ -240,7 +245,10 @@ void ADungeonCrawlerCharacter::EquipSlot4()
 	{
 		AWeaponGenerator* WepToEquip = InventorySystem->Weapons[3];
 		EquipWeapon(WepToEquip);
+		OnWeaponChanged.Broadcast(4);
+		
 	}
+
 }
 
 void ADungeonCrawlerCharacter::EquipSlot5()
@@ -249,7 +257,10 @@ void ADungeonCrawlerCharacter::EquipSlot5()
 	{
 		AWeaponGenerator* WepToEquip = InventorySystem->Weapons[4];
 		EquipWeapon(WepToEquip);
+		OnWeaponChanged.Broadcast(5);
+		
 	}
+	
 }
 
 void ADungeonCrawlerCharacter::PauseGame()
