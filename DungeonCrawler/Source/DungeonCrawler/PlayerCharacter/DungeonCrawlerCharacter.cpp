@@ -456,6 +456,7 @@ void ADungeonCrawlerCharacter::Interact()
 
 	TArray<AActor*> IgnoringActors;
 	IgnoringActors.Add(this);
+	//IgnoringActors.Add();
 	
 	//TArray<AActor*> EnemyActors;
 	//UGameplayStatics::GetAllActorsOfClass(GetWorld(), AEnemyGenerator::StaticClass(), EnemyActors);
@@ -470,7 +471,7 @@ void ADungeonCrawlerCharacter::Interact()
 		StartPoint,
 		EndPoint,
 		Radius,
-		UEngineTypes::ConvertToTraceType(ECollisionChannel::ECC_Visibility), //Custom "Interactable" method
+		UEngineTypes::ConvertToTraceType(ECollisionChannel::ECC_Visibility),
 		false,
 		IgnoringActors,
 		EDrawDebugTrace::ForDuration,

@@ -47,7 +47,7 @@ EBTNodeResult::Type UBTTask_Attack::ExecuteTask(UBehaviorTreeComponent& OwnerCom
 		Start,
 		End,
 		Radius,
-		UEngineTypes::ConvertToTraceType(ECC_Pawn),
+		UEngineTypes::ConvertToTraceType(ECC_Visibility),
 		false,
 		ActorsToIgnore,
 		EDrawDebugTrace::ForDuration,
