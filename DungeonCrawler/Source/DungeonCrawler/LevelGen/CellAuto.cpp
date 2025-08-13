@@ -2,26 +2,9 @@
 
 
 #include "CellAuto.h"
-
-#include "VREditorBaseActor.h"
-#include "DungeonCrawler/PlayerCharacter/DungeonCrawlerCharacter.h"
 #include "UObject/ConstructorHelpers.h"
 #include "Engine/StaticMesh.h"
-#include "Kismet/GameplayStatics.h"
-#include "Runtime/VerseCompiler/Public/uLang/Parser/VerseGrammar.h"
 
-/*
- * This is the final algorithm chosen for the game level, it contains:
- *	[NEEDS UPDATE]
- *   * Cellular automata level generator w/ Bresenham's Line Algorithm for path carving
- *   * Hybrid Random placement algorithm for in-game assets
- *   * Fix from NP3 for ensuring that the level is navigable by both AI agents and the player
- *   * There is always and entrance and an exit to the level and they can be navigated to
- *
- *   TODO:
- *   * Test each asset within the level to ensure that they all work both independantly and together [DONE]
- *   
- */
 
 ACellAuto::ACellAuto()
 {
