@@ -6,7 +6,6 @@
 #include "BehaviorTree/BlackboardComponent.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "DungeonCrawler/AssetGen/EnemyGenerator.h"
-#include "DungeonCrawler/AssetGen/NewEnemyGenerator.h"
 #include "DungeonCrawler/PlayerCharacter/DungeonCrawlerCharacter.h"
 
 UBTTask_Attack::UBTTask_Attack()
@@ -59,7 +58,7 @@ EBTNodeResult::Type UBTTask_Attack::ExecuteTask(UBehaviorTreeComponent& OwnerCom
 	if (AttackTrace)
 	{
 		ADungeonCrawlerCharacter* HitPlayer = Cast<ADungeonCrawlerCharacter>(HitResults.GetActor());
-		ANewEnemyGenerator* Enemy = Cast<ANewEnemyGenerator>(AIPawn);
+		AEnemyGenerator* Enemy = Cast<AEnemyGenerator>(AIPawn);
 		
 		if (Enemy)
 		{

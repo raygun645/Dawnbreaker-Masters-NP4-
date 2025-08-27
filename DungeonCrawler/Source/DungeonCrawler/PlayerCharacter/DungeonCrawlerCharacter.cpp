@@ -13,9 +13,8 @@
 #include "InventorySystem.h"
 #include "Blueprint/UserWidget.h"
 #include "DungeonCrawler/DungeonCrawler.h"
-#include "DungeonCrawler/AssetGen/EnemyGenerator.h"
 #include "DungeonCrawler/AssetGen/ItemGenerator.h"
-#include "DungeonCrawler/AssetGen/NewEnemyGenerator.h"
+#include "DungeonCrawler/AssetGen/EnemyGenerator.h"
 #include "DungeonCrawler/AssetGen/WeaponGenerator.h"
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetSystemLibrary.h"
@@ -419,7 +418,7 @@ void ADungeonCrawlerCharacter::Attack()
 
 			if (AttackTrace)
 			{
-				ANewEnemyGenerator* HitEnemy = Cast<ANewEnemyGenerator>(HitResult.GetActor());
+				AEnemyGenerator* HitEnemy = Cast<AEnemyGenerator>(HitResult.GetActor());
 				if (HitEnemy)
 				{
 					float AttackDamage = CurrentWeapon->Stats.Damage;
