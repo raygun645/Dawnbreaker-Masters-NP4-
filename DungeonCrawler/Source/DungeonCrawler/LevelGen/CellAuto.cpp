@@ -2,8 +2,11 @@
 
 
 #include "CellAuto.h"
+
+#include "Components/CapsuleComponent.h"
 #include "UObject/ConstructorHelpers.h"
 #include "Engine/StaticMesh.h"
+#include "GameFramework/Character.h"
 
 
 ACellAuto::ACellAuto()
@@ -145,7 +148,7 @@ void ACellAuto::DisplayMap()
 		//calculate world location for the start point
 		if (StartPoint != FIntPoint::ZeroValue && PlayerStartActor)
 		{
-			FVector StartSpawnLocation = FVector(StartPoint.X * RoomMeshSize.X, StartPoint.Y * RoomMeshSize.Y, 100.f); //spawn slightly above, testing
+			FVector StartSpawnLocation = FVector(StartPoint.X * RoomMeshSize.X, StartPoint.Y * RoomMeshSize.Y, 0); 
 			PlayerSpawnTransform = FTransform(FRotator::ZeroRotator, StartSpawnLocation);
 		}
 
@@ -314,8 +317,22 @@ void ACellAuto::SpawnRandomAsset(FVector Location)
 	//ensure the selected asset is valid before spawning
 	if (SelectedAsset)
 	{
+		FVector SpawnLocation = Location;
 		FRotator RandomRotation = FRotator(0.f, FMath::RandRange(0.f, 360.f), 0.f);
-		GetWorld()->SpawnActor<AActor>(SelectedAsset, Location, RandomRotation);
+
+		//fix for enemy offset
+		if (SelectedAsset->IsChildOf(ACharacter::StaticClass()))
+		{
+			//gets capsule half height and adjusts spawn
+			ACharacter* Character = Cast<ACharacter>(SelectedAsset.GetDefaultObject());
+			if (Character)
+			{
+				const float CapsuleHalfHeight = Character->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+				SpawnLocation.Z += CapsuleHalfHeight;
+			}
+		}
+		
+		GetWorld()->SpawnActor<AActor>(SelectedAsset, SpawnLocation, RandomRotation);
 	}
 }
 
