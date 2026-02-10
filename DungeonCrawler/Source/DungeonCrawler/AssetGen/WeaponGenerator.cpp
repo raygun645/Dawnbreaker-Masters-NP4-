@@ -10,9 +10,10 @@ AWeaponGenerator::AWeaponGenerator()
 	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = false;
 
-	//generic root
+	// Default root
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 
+	// Attach the core to the root
 	WeaponMeshComponent = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("WeaponMesh"));
 	WeaponMeshComponent->SetupAttachment(RootComponent);
 	SetActorEnableCollision(true);
@@ -24,14 +25,16 @@ void AWeaponGenerator::OnConstruction(const FTransform& Transform)
 {
 	Super::OnConstruction(Transform);
 
+	// generate meshes
 	GenerateWeaponMesh();
 	GenerateBarrelMesh();
 	GenerateScopeMesh();
 	GenerateGripMesh();
 	GenerateMagMesh();
 	GenerateStockMesh();
-	FWeaponStats CombinedStats = GetWepStats();
-	Stats = CombinedStats;
+
+	// Get the stats for each part and store 
+	Stats = GetWepStats();
 	
 }
 
@@ -158,7 +161,11 @@ void AWeaponGenerator::GenerateStockMesh()
 FWeaponStats AWeaponGenerator::GetWepStats() const
 {
 	FWeaponStats FinalStats;
-
+	
+	if (WeaponMeshComponent && WeaponMeshComponent->SkeletalMesh && WeaponStatsMap.Contains(WeaponMeshComponent->SkeletalMesh))
+	{
+		FinalStats = FinalStats + WeaponStatsMap[WeaponMeshComponent->SkeletalMesh];		
+	}
 	if (BarrelMeshComponent && BarrelMeshComponent->SkeletalMesh && BarrelStatsMap.Contains(BarrelMeshComponent->SkeletalMesh))
 	{
 		FinalStats = FinalStats + BarrelStatsMap[BarrelMeshComponent->SkeletalMesh];		

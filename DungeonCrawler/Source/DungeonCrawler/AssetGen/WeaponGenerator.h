@@ -90,6 +90,8 @@ private:
 
 	//Stat maps for parts
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Weapon", meta = (AllowPrivateAccess = "true"))
+	TMap<USkeletalMesh*, FWeaponStats> WeaponStatsMap;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Weapon", meta = (AllowPrivateAccess = "true"))
 	TMap<USkeletalMesh*, FWeaponStats> BarrelStatsMap;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Weapon", meta = (AllowPrivateAccess = "true"))
 	TMap<USkeletalMesh*, FWeaponStats> ScopeStatsMap;
