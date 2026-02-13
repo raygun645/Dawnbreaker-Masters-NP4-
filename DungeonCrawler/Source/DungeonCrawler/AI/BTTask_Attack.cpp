@@ -33,45 +33,49 @@ EBTNodeResult::Type UBTTask_Attack::ExecuteTask(UBehaviorTreeComponent& OwnerCom
 	{
 		return EBTNodeResult::Failed;
 	}
+	AEnemyGenerator* Enemy = Cast<AEnemyGenerator>(AIPawn);
 
-	//sphere trace for attack
-	FHitResult HitResults;
-	const FVector Start = AIPawn->GetActorLocation() + FVector(0, 0, 100.f); //raised to stop it colliding with ground
-	const FVector End = TargetActor->GetActorLocation();
-	float Radius = 50.f;
-	TArray<AActor*> ActorsToIgnore;
-	ActorsToIgnore.Add(AIPawn);
-
-	bool AttackTrace = UKismetSystemLibrary::SphereTraceSingle(
-		GetWorld(),
-		Start,
-		End,
-		Radius,
-		UEngineTypes::ConvertToTraceType(ECC_Visibility),
-		false,
-		ActorsToIgnore,
-		EDrawDebugTrace::ForDuration,
-		HitResults,
-		true
-		);
-
-	if (AttackTrace)
+	if (Enemy && Enemy->IsDead == false)
 	{
-		ADungeonCrawlerCharacter* HitPlayer = Cast<ADungeonCrawlerCharacter>(HitResults.GetActor());
-		AEnemyGenerator* Enemy = Cast<AEnemyGenerator>(AIPawn);
-		
-		if (Enemy)
+		//sphere trace for attack
+		FHitResult HitResults;
+		const FVector Start = AIPawn->GetActorLocation() + FVector(0, 0, 100.f); //raised to stop it colliding with ground
+		const FVector End = TargetActor->GetActorLocation();
+		float Radius = 50.f;
+		TArray<AActor*> ActorsToIgnore;
+		ActorsToIgnore.Add(AIPawn);
+
+		bool AttackTrace = UKismetSystemLibrary::SphereTraceSingle(
+			GetWorld(),
+			Start,
+			End,
+			Radius,
+			UEngineTypes::ConvertToTraceType(ECC_Visibility),
+			false,
+			ActorsToIgnore,
+			EDrawDebugTrace::ForDuration,
+			HitResults,
+			true
+			);
+
+		if (AttackTrace)
 		{
+			ADungeonCrawlerCharacter* HitPlayer = Cast<ADungeonCrawlerCharacter>(HitResults.GetActor());
+
 			if (HitPlayer)
 			{
 				float DamageToDeal = Enemy->Stats.Damage;
 				HitPlayer->ApplyPlayerHealthChange(-DamageToDeal); // - for damage
 				UE_LOG(LogTemp, Warning, TEXT("Enemy Attacking for %f"), DamageToDeal);
 			}
-			
-		}
 		
+		}
 	}
+	else
+	{
+		UE_LOG(LogTemp, Warning, TEXT("WA WA WE WO ENEMY DEAD"));
+	}
+	
 	
 	
 	UWorld* World = AIController->GetPawn()->GetWorld();
