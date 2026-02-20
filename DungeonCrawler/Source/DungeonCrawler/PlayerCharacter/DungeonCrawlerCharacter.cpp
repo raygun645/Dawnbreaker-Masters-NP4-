@@ -83,7 +83,7 @@ ADungeonCrawlerCharacter::ADungeonCrawlerCharacter()
 void ADungeonCrawlerCharacter::BeginPlay()
 {
 	Super::BeginPlay();
-
+	
 	InventorySystem->Weapons.Empty();
 
 	//setup logic for player UI
@@ -95,6 +95,10 @@ void ADungeonCrawlerCharacter::BeginPlay()
 			PlayerStatsWidget->AddToViewport();
 		}
 	}
+
+	//Inital broadcast to catch UI issues
+	OnHealthChanged.Broadcast(Health, MaxHealth);
+	OnStaminaChanged.Broadcast(Stamina,MaxStamina);
 	
 }
 
