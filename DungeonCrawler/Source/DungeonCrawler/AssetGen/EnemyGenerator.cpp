@@ -34,6 +34,8 @@ void AEnemyGenerator::ApplyEnemyHealthChange(float Value)
 void AEnemyGenerator::BeginPlay()
 {
 	Super::BeginPlay();
+
+	HealthChanged.Broadcast(Stats.Health, Stats.MaxHealth);
 	
 }
 
