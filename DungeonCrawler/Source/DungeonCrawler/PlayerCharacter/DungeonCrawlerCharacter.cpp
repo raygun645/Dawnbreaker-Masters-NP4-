@@ -402,20 +402,23 @@ void ADungeonCrawlerCharacter::Attack()
 			TArray<AActor*> IgnoringActors;
 			IgnoringActors.Add(this);
 
+			TArray<TEnumAsByte<EObjectTypeQuery>> ObjectType;
+			ObjectType.Add(UEngineTypes::ConvertToObjectType(ECC_GameTraceChannel3)); // Enemy channel
+
 			FHitResult HitResult;
 
-			bool AttackTrace = UKismetSystemLibrary::SphereTraceSingle(
-				GetWorld(),
-				Start,
-				End,
-				Radius,
-				UEngineTypes::ConvertToTraceType(ECC_Pawn),
-				false,
-				IgnoringActors,
-				EDrawDebugTrace::ForDuration,
-				HitResult,
-				true
-				);
+			bool AttackTrace = UKismetSystemLibrary::SphereTraceSingleForObjects(
+			GetWorld(),
+			Start,
+			End,
+			Radius,
+			ObjectType,
+			false,
+			IgnoringActors,
+			EDrawDebugTrace::ForDuration,
+			HitResult,
+			true
+			);
 
 			//stamina cost for attack (regardless of hit)
 			ApplyStaminaChange(StaminaCost);
@@ -451,12 +454,14 @@ void ADungeonCrawlerCharacter::Attack()
 
 void ADungeonCrawlerCharacter::Interact()
 {
-	FVector StartPoint;
-	FRotator Rotation;
-	GetController()->GetPlayerViewPoint(StartPoint, Rotation); //gets cam location
-
-	FVector EndPoint = StartPoint + Rotation.Vector() * 500.f; //trace 500cm fowards
+	FVector StartPoint = GetActorLocation();
+	FVector ForwardOffset = FollowCamera->GetForwardVector() * 100.f; //trace 500cm fowards
+	FVector EndPoint = StartPoint + ForwardOffset; 
 	FHitResult HitResult;
+
+	// Array for detecting specific trace types by object
+	TArray<TEnumAsByte<EObjectTypeQuery>> ObjectType;
+	ObjectType.Add(UEngineTypes::ConvertToObjectType(ECC_GameTraceChannel5)); //Interactable
 
 	TArray<AActor*> IgnoringActors;
 	IgnoringActors.Add(this);
@@ -470,12 +475,12 @@ void ADungeonCrawlerCharacter::Interact()
 	
 	//do the sphere trace
 	
-	bool NewInteractTrace = UKismetSystemLibrary::SphereTraceSingle(
+	bool ObjectTrace = UKismetSystemLibrary::SphereTraceSingleForObjects(
 		GetWorld(),
 		StartPoint,
 		EndPoint,
 		Radius,
-		UEngineTypes::ConvertToTraceType(ECollisionChannel::ECC_Visibility),
+		ObjectType,
 		false,
 		IgnoringActors,
 		EDrawDebugTrace::ForDuration,
@@ -483,7 +488,8 @@ void ADungeonCrawlerCharacter::Interact()
 		true
 		);
 	
-	if (NewInteractTrace)
+	
+	if (ObjectTrace)
 	{
 		AActor* TraceHit = HitResult.GetActor();
 		
