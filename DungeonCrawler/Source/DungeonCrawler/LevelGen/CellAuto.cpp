@@ -122,9 +122,18 @@ void ACellAuto::DisplayMap()
 				{
 					SpawnedActor = World->SpawnActor<AActor>(FloorMesh, GridSpawnLocation, GridSpawnRotation, SpawnParams);
 
-					// Randomly spawn objects on some floor tiles
-					if (FMath::FRand() < ObjectSpawnChance) 
+					//Check if is within the start room
+					if (StartRoomRect.Contains(FIntPoint(i, j)))
 					{
+						if (FMath::FRand() < ObjectSpawnChance)
+						{
+							// spawn weapons for the start room
+							SpawnStartRoomAssets(GridSpawnLocation);
+						}
+					}
+					else if (FMath::FRand() < ObjectSpawnChance) 
+					{
+						// Randomly spawn objects on some floor tiles (non start room)
 						SpawnRandomAsset(GridSpawnLocation);
 					}
 				}
@@ -309,10 +318,10 @@ void ACellAuto::ConnectRegions(const TArray<TArray<FIntPoint>>& Regions)
 //asset spawning algorithm (Hybrid) 
 void ACellAuto::SpawnRandomAsset(FVector Location)
 {
-	if (!GetWorld() || AssetArray.Num() == 0) return;
+	if (!GetWorld() || MainLevelAssetArray.Num() == 0) return;
 
-	int32 RandomIndex = FMath::RandRange(0, AssetArray.Num() - 1);
-	TSubclassOf<AActor> SelectedAsset = AssetArray[RandomIndex];
+	int32 RandomIndex = FMath::RandRange(0, MainLevelAssetArray.Num() - 1);
+	TSubclassOf<AActor> SelectedAsset = MainLevelAssetArray[RandomIndex];
 
 	//ensure the selected asset is valid before spawning
 	if (SelectedAsset)
@@ -336,7 +345,24 @@ void ACellAuto::SpawnRandomAsset(FVector Location)
 	}
 }
 
-//NEW STUFFS
+//asset spawner for start room (Exact same as above without offset for enemy spawn because no enemies in spawn)
+void ACellAuto::SpawnStartRoomAssets(FVector Location)
+{
+	if (!GetWorld() || StartRoomAssetArray.Num() == 0) return;
+
+	int32 RandomIndex = FMath::RandRange(0, StartRoomAssetArray.Num() - 1);
+	TSubclassOf<AActor> SelectedAsset = StartRoomAssetArray[RandomIndex];
+
+	//ensure the selected asset is valid before spawning
+	if (SelectedAsset)
+	{
+		FVector SpawnLocation = Location;
+		FRotator RandomRotation = FRotator(0.f, FMath::RandRange(0.f, 360.f), 0.f);
+		GetWorld()->SpawnActor<AActor>(SelectedAsset, SpawnLocation, RandomRotation);
+	}
+}
+
+
 #pragma region //new system for pathgen
 
 TArray<TArray<FIntPoint>> ACellAuto::FindRegions()
@@ -623,7 +649,10 @@ void ACellAuto::PlaceStartAndEndRooms()
     FIntPoint StartRoomTopLeft(StartRoomAnchor.X - StartRoomWidth - 2, StartRoomAnchor.Y - (StartRoomHeight / 2));
     StartRoomTopLeft.X = FMath::Clamp(StartRoomTopLeft.X, 1, Rows - StartRoomWidth - 1);
     StartRoomTopLeft.Y = FMath::Clamp(StartRoomTopLeft.Y, 1, Cols - StartRoomHeight - 1);
-    
+
+	//added lines for start room rect for enemy spawn fix (aka set the rectangle to be the room size)
+	StartRoomRect = FIntRect(StartRoomTopLeft.X, StartRoomTopLeft.Y, StartRoomTopLeft.X + StartRoomWidth, StartRoomTopLeft.Y + StartRoomHeight);
+	
     //stamp it onto the grid and connect it.
     StampPrefab(StartRoomTopLeft, StartPrefab);
     StartPoint = FIntPoint(StartRoomTopLeft.X + StartRoomWidth / 2, StartRoomTopLeft.Y + StartRoomHeight / 2);

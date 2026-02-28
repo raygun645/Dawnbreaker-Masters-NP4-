@@ -66,11 +66,10 @@ protected:
 	//mesh for the walls (used to be cells)
 	UPROPERTY(EditAnywhere, Category = "Map Generation")
 	TSubclassOf<AActor> WallMesh;
-
 	//added a floor mesh
 	UPROPERTY(EditAnywhere, Category = "Map Generation")
 	TSubclassOf<AActor> FloorMesh;
-
+	
 	TArray<TArray<bool>> Grid; //the grid for the level
 
 	UPROPERTY(EditAnywhere,BlueprintReadWrite,Category = "Map Generation", meta = (ToolTip = "Seeding for levels, 0 = random seed"))
@@ -102,7 +101,7 @@ protected:
 	
 	//procedural asset gen
 	UPROPERTY(EditAnywhere, Category = "Procedural Placement")
-	TArray<TSubclassOf<AActor>> AssetArray; //list of spawnable assets
+	TArray<TSubclassOf<AActor>> MainLevelAssetArray; //list of spawnable assets
 
 	UPROPERTY(EditAnywhere, Category = "Procedural Placement")
 	float ObjectSpawnChance = 0.2f; //20% chance to spawn an asset
@@ -115,6 +114,13 @@ protected:
 	//void CarveRoom(const FIntPoint& TopLeft, int32 Width, int32 Height); //maybe replacing
 	FIntPoint FindFarthestPoint(const FIntPoint& Start, const TArray<FIntPoint>& Region);
 	void PlaceStartAndEndRooms();
+
+	//fix for stopping enemies spawn in the start room
+	FIntRect StartRoomRect;
+	void SpawnStartRoomAssets(FVector Location);
+
+	UPROPERTY(EditAnywhere, Category = "Procedural Placement")
+	TArray<TSubclassOf<AActor>> StartRoomAssetArray; //assets for starting room
 
 	//prefab system for rooms since carving rooms isnt working
 	void StampPrefab(const FIntPoint& TopLeft, const FRoomPrefab& Prefab);
