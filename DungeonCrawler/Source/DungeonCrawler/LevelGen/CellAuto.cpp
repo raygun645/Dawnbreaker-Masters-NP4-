@@ -751,19 +751,22 @@ void ACellAuto::UpdateEnemyDormancy()
 			{
 				FActorSpawnParameters Params;
 				Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
-				EnemyData.EnemyLocation.Z += 50; // offset fix again
+				EnemyData.EnemyLocation.Z += 25; // offset fix again
 				
 				EnemyData.SpawnedInstance = GetWorld()->SpawnActor<AActor>(EnemyData.AssetClass, EnemyData.EnemyLocation, FRotator::ZeroRotator, Params);
 				EnemyData.bHasSpawned = true;
 			}
 		}
+
+		//Removed due to issues with dead enemies respawning
+		
 		// should be sleeping? (Despawn if player leaves, may change)
-		else if (EnemyData.bHasSpawned && EnemyData.SpawnedInstance)
-		{
-			EnemyData.SpawnedInstance->Destroy();
-			EnemyData.SpawnedInstance = nullptr;
-			EnemyData.bHasSpawned = false;
-		}
+		// else if (EnemyData.bHasSpawned && EnemyData.SpawnedInstance)
+		// {
+		// 	EnemyData.SpawnedInstance->Destroy();
+		// 	EnemyData.SpawnedInstance = nullptr;
+		// 	EnemyData.bHasSpawned = false;
+		// }
 	}
 }
 
