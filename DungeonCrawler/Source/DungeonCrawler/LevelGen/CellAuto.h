@@ -18,6 +18,17 @@ struct FRoomPrefab
 	int32 GetHeight() const { return Rows.Num(); }
 };
 
+//optimisation of enemy spawning
+USTRUCT()
+struct FEnemySpawnData
+{
+	GENERATED_BODY()
+	FVector EnemyLocation; 
+	TSubclassOf<AActor> AssetClass;
+	bool bHasSpawned = false;
+	AActor* SpawnedInstance = nullptr;
+};
+
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnLevelReady); //for player spawning
 
 UCLASS()
@@ -118,6 +129,12 @@ protected:
 	//fix for stopping enemies spawn in the start room
 	FIntRect StartRoomRect;
 	void SpawnStartRoomAssets(FVector Location);
+
+	//Optimisation for enemy spawning and lag
+	TArray<FEnemySpawnData> PendingEnemies;
+	UPROPERTY(EditAnywhere, Category = "Optimization")
+	float ActivationRadius = 2500.f; //Test for now
+	void UpdateEnemyDormancy();
 
 	UPROPERTY(EditAnywhere, Category = "Procedural Placement")
 	TArray<TSubclassOf<AActor>> StartRoomAssetArray; //assets for starting room

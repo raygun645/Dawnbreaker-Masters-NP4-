@@ -2,16 +2,17 @@
 
 
 #include "CellAuto.h"
-
 #include "Components/CapsuleComponent.h"
 #include "UObject/ConstructorHelpers.h"
 #include "Engine/StaticMesh.h"
 #include "GameFramework/Character.h"
 
 
+class UNavigationSystemV1;
+
 ACellAuto::ACellAuto()
 {
-	//PrimaryActorTick.bCanEverTick = false;
+	PrimaryActorTick.bCanEverTick = true;
 }
 
 void ACellAuto::BeginPlay()
@@ -26,6 +27,15 @@ void ACellAuto::BeginPlay()
 void ACellAuto::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+
+	static float Timer = 0.f;
+	Timer += DeltaTime;
+	if (Timer >= 0.5f)
+	{
+		// Update dormancy every half second
+		UpdateEnemyDormancy();
+		Timer = 0.f;
+	}
 }
 
 void ACellAuto::InitializeGrid()
@@ -329,19 +339,26 @@ void ACellAuto::SpawnRandomAsset(FVector Location)
 		FVector SpawnLocation = Location;
 		FRotator RandomRotation = FRotator(0.f, FMath::RandRange(0.f, 360.f), 0.f);
 
-		//fix for enemy offset
+		//Enemy check for offset fix adn spawning
 		if (SelectedAsset->IsChildOf(ACharacter::StaticClass()))
 		{
 			//gets capsule half height and adjusts spawn
-			ACharacter* Character = Cast<ACharacter>(SelectedAsset.GetDefaultObject());
-			if (Character)
+			ACharacter* Enemy = Cast<ACharacter>(SelectedAsset.GetDefaultObject());
+			if (Enemy)
 			{
-				const float CapsuleHalfHeight = Character->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
-				SpawnLocation.Z += CapsuleHalfHeight;
+
+				// test for enemy spawn optimisation
+				FEnemySpawnData NewEnemy;
+				NewEnemy.EnemyLocation = Location;
+				NewEnemy.AssetClass = SelectedAsset;
+				PendingEnemies.Add(NewEnemy);
 			}
 		}
+		else //this isnt an enemy so spawn
+		{
+			GetWorld()->SpawnActor<AActor>(SelectedAsset, SpawnLocation, RandomRotation);
+		}
 		
-		GetWorld()->SpawnActor<AActor>(SelectedAsset, SpawnLocation, RandomRotation);
 	}
 }
 
@@ -678,6 +695,7 @@ void ACellAuto::PlaceStartAndEndRooms()
     CreateCorridor(EndRoomAnchor, EndPoint);
 }
 
+
 void ACellAuto::StampPrefab(const FIntPoint& TopLeft, const FRoomPrefab& Prefab)
 {
 	int32 PrefabHeight = Prefab.GetHeight();
@@ -712,5 +730,43 @@ void ACellAuto::CreateOuterWall()
 		}
 	}
 }
+
+void ACellAuto::UpdateEnemyDormancy()
+{
+	// Get player
+	APawn* PlayerPawn = GetWorld()->GetFirstPlayerController()->GetPawn();
+	if (!PlayerPawn) return;
+
+	FVector PlayerLocation = PlayerPawn->GetActorLocation();
+
+	// for each pending enemy check the distance
+	for (FEnemySpawnData& EnemyData : PendingEnemies)
+	{
+		float DistSq = FVector::DistSquared(PlayerLocation, EnemyData.EnemyLocation);
+
+		// should be awake?
+		if (DistSq < FMath::Square(ActivationRadius))
+		{
+			if (!EnemyData.bHasSpawned)
+			{
+				FActorSpawnParameters Params;
+				Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
+				EnemyData.EnemyLocation.Z += 50; // offset fix again
+				
+				EnemyData.SpawnedInstance = GetWorld()->SpawnActor<AActor>(EnemyData.AssetClass, EnemyData.EnemyLocation, FRotator::ZeroRotator, Params);
+				EnemyData.bHasSpawned = true;
+			}
+		}
+		// should be sleeping? (Despawn if player leaves, may change)
+		else if (EnemyData.bHasSpawned && EnemyData.SpawnedInstance)
+		{
+			EnemyData.SpawnedInstance->Destroy();
+			EnemyData.SpawnedInstance = nullptr;
+			EnemyData.bHasSpawned = false;
+		}
+	}
+}
+
+
 
 
