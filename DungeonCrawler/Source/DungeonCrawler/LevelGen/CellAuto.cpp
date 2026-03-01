@@ -13,6 +13,13 @@ class UNavigationSystemV1;
 ACellAuto::ACellAuto()
 {
 	PrimaryActorTick.bCanEverTick = true;
+
+	//create HISM components
+	WallHISM = CreateDefaultSubobject<UHierarchicalInstancedStaticMeshComponent>(TEXT("WallHISM"));
+	WallHISM->SetupAttachment(RootComponent); 
+
+	FloorHISM = CreateDefaultSubobject<UHierarchicalInstancedStaticMeshComponent>(TEXT("FloorHISM"));
+	FloorHISM->SetupAttachment(RootComponent);
 }
 
 void ACellAuto::BeginPlay()
@@ -89,97 +96,90 @@ void ACellAuto::GenerateMap()
 void ACellAuto::DisplayMap()
 {
 	UWorld* World = GetWorld();
-	if (World)
+	if (!World) return;
+	
+	FVector TileSize = FVector(100.f, 100.f, 0.f);
+	
+	//fix for spacing
+	if (WallMesh)
 	{
-		//this fix was added in NP3 to allow the level to be navigable by an AI agent as well as a player
-		FVector WallMeshSize = FVector(100.f, 100.f, 0.f);
-
-		if (WallMesh)
+		// Spawn temp actor to measure
+		AActor* GridTempWall = World->SpawnActor<AActor>(WallMesh, FVector::ZeroVector, FRotator::ZeroRotator);
+		if (GridTempWall)
 		{
-			AActor* GridTempWall = World->SpawnActor<AActor>(WallMesh,FVector::ZeroVector,FRotator::ZeroRotator);
-			if (GridTempWall)
-			{
-				FVector Origin, BoxExtents;
-				GridTempWall->GetActorBounds(false, Origin, BoxExtents);
-				WallMeshSize = BoxExtents * 2.0f;
-				GridTempWall->Destroy();
-			}
+			FVector Origin, BoxExtents;
+			GridTempWall->GetActorBounds(false, Origin, BoxExtents
+			TileSize = BoxExtents * 2.0f;
+			GridTempWall->Destroy();
 		}
-		
-		FActorSpawnParameters SpawnParams;
-		SpawnParams.Owner = this;
-		SpawnParams.Instigator = GetInstigator();
+	}
 
-		FVector GridSpawnLocation;
-		FRotator GridSpawnRotation;
+	//clear instances to catch any extras
+	if (WallHISM) WallHISM->ClearInstances();
+	if (FloorHISM) FloorHISM->ClearInstances();
+
+	FVector GridSpawnLocation;
+	FRotator GridSpawnRotation = FRotator::ZeroRotator;
+	FVector InstanceScale = FVector(5.f, 5.f, 5.f); //using scale of the old walls
+	
 
 		for (int32 i = 0; i < Rows; ++i)
 		{
 			for (int32 j = 0; j < Cols; ++j)
 			{
-				// Adjust as needed since this is where it spawns in the world
-				GridSpawnLocation = FVector(i * WallMeshSize.X, j * WallMeshSize.Y, 0.f);
-                
-				GridSpawnRotation = FRotator::ZeroRotator;
-
-				AActor* SpawnedActor = nullptr;
+				GridSpawnLocation = FVector(i * TileSize.X, j * TileSize.Y, 0.f);
 
 				if (Grid[i][j])
 				{
-					SpawnedActor = World->SpawnActor<AActor>(WallMesh, GridSpawnLocation, GridSpawnRotation, SpawnParams);
+					//Wall instance
+					FTransform WallTransform(GridSpawnRotation, GridSpawnLocation, InstanceScale);
+					WallHISM->AddInstance(WallTransform);
 				}
 				else
 				{
-					SpawnedActor = World->SpawnActor<AActor>(FloorMesh, GridSpawnLocation, GridSpawnRotation, SpawnParams);
+					//floor instance + tested offset vector
+					FVector FloorMeshOffset = FVector(250.f,250.f,0.f);
+					FTransform FloorTransform(GridSpawnRotation, GridSpawnLocation + FloorMeshOffset, InstanceScale);
+					FloorHISM->AddInstance(FloorTransform);
 
-					//Check if is within the start room
+					//is the point in the start room
 					if (StartRoomRect.Contains(FIntPoint(i, j)))
 					{
 						if (FMath::FRand() < ObjectSpawnChance)
 						{
-							// spawn weapons for the start room
+							// spawn start room assets (aka just weapons and items)
 							SpawnStartRoomAssets(GridSpawnLocation);
 						}
 					}
 					else if (FMath::FRand() < ObjectSpawnChance) 
 					{
-						// Randomly spawn objects on some floor tiles (non start room)
+						// spawn items for every other room
 						SpawnRandomAsset(GridSpawnLocation);
 					}
 				}
 			}
 		}
-		
-		//same fix as above but for rooms 
-		FVector RoomMeshSize = FVector(100.f, 100.f, 0.f);
-		if (WallMesh)
-		{
-			AActor* RoomTempWall = World->SpawnActor<AActor>(WallMesh,FVector::ZeroVector,FRotator::ZeroRotator);
-			if (RoomTempWall)
-			{
-				FVector Origin, BoxExtents;
-				RoomTempWall->GetActorBounds(false, Origin, BoxExtents);
-				RoomMeshSize = BoxExtents * 2.0f;
-				RoomTempWall->Destroy();
-			}
-		}
+	
 
 		//calculate world location for the start point
 		if (StartPoint != FIntPoint::ZeroValue && PlayerStartActor)
 		{
-			FVector StartSpawnLocation = FVector(StartPoint.X * RoomMeshSize.X, StartPoint.Y * RoomMeshSize.Y, 0); 
+			FVector StartSpawnLocation = FVector(StartPoint.X * TileSize.X, StartPoint.Y * TileSize.Y, 0.f); 
 			PlayerSpawnTransform = FTransform(FRotator::ZeroRotator, StartSpawnLocation);
 		}
 
 		//calculate world location for the end point
 		if (EndPoint != FIntPoint::ZeroValue && EndGoalActor)
 		{
-			FVector EndSpawnLocation = FVector(EndPoint.X * RoomMeshSize.X, EndPoint.Y * RoomMeshSize.Y, 0.f); //spawn slightly above floor, testing
+			FActorSpawnParameters SpawnParams;
+			SpawnParams.Owner = this;
+			SpawnParams.Instigator = GetInstigator();
+			
+			FVector EndSpawnLocation = FVector(EndPoint.X * TileSize.X, EndPoint.Y * TileSize.Y, 0.f); 
 			World->SpawnActor<AActor>(EndGoalActor, EndSpawnLocation, FRotator::ZeroRotator, SpawnParams);
 		}
 
 		OnLevelReady.Broadcast();
-	}
 }
 
 void ACellAuto::SimulateAutomaton()
@@ -342,15 +342,16 @@ void ACellAuto::SpawnRandomAsset(FVector Location)
 		//Enemy check for offset fix adn spawning
 		if (SelectedAsset->IsChildOf(ACharacter::StaticClass()))
 		{
-			//gets capsule half height and adjusts spawn
 			ACharacter* Enemy = Cast<ACharacter>(SelectedAsset.GetDefaultObject());
 			if (Enemy)
 			{
-
 				// test for enemy spawn optimisation
 				FEnemySpawnData NewEnemy;
 				NewEnemy.EnemyLocation = Location;
 				NewEnemy.AssetClass = SelectedAsset;
+				// half height spawn fix
+				const float CapsuleHalfHeight = Enemy->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+				NewEnemy.EnemyLocation.Z += CapsuleHalfHeight;
 				PendingEnemies.Add(NewEnemy);
 			}
 		}
@@ -751,7 +752,7 @@ void ACellAuto::UpdateEnemyDormancy()
 			{
 				FActorSpawnParameters Params;
 				Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
-				EnemyData.EnemyLocation.Z += 25; // offset fix again
+				//EnemyData.EnemyLocation.Z += 25; // offset fix again
 				
 				EnemyData.SpawnedInstance = GetWorld()->SpawnActor<AActor>(EnemyData.AssetClass, EnemyData.EnemyLocation, FRotator::ZeroRotator, Params);
 				EnemyData.bHasSpawned = true;

@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "Components/HierarchicalInstancedStaticMeshComponent.h"
 #include "CellAuto.generated.h"
 
 USTRUCT(BlueprintType)
@@ -56,7 +57,6 @@ protected:
 	//number of columns
 	UPROPERTY(EditAnywhere,BlueprintReadWrite, Category = "Map Generation")
 	int32 Cols = 50;
-	
 
 	//the probability of each cell being a wall 
 	UPROPERTY(EditAnywhere,BlueprintReadWrite, Category = "Map Generation")
@@ -80,6 +80,12 @@ protected:
 	//added a floor mesh
 	UPROPERTY(EditAnywhere, Category = "Map Generation")
 	TSubclassOf<AActor> FloorMesh;
+
+	//optimsation of walls and floors to help draw load
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Map Generation")
+	UHierarchicalInstancedStaticMeshComponent* WallHISM;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Map Generation")
+	UHierarchicalInstancedStaticMeshComponent* FloorHISM;
 	
 	TArray<TArray<bool>> Grid; //the grid for the level
 
