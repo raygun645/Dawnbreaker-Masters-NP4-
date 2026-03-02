@@ -108,7 +108,7 @@ void ACellAuto::DisplayMap()
 		if (GridTempWall)
 		{
 			FVector Origin, BoxExtents;
-			GridTempWall->GetActorBounds(false, Origin, BoxExtents
+			GridTempWall->GetActorBounds(false, Origin, BoxExtents);
 			TileSize = BoxExtents * 2.0f;
 			GridTempWall->Destroy();
 		}
@@ -244,87 +244,6 @@ bool ACellAuto::IsInBounds(int32 X, int32 Y) const
 	return X >= 0 && X < Rows && Y >= 0 && Y < Cols;
 }
 
-
-#pragma region //old path gen method just in case
-/*void ACellAuto::Pathgen()
-{
-	TArray<TArray<bool>> Visited;
-	Visited.SetNum(Rows);
-	for (int32 i = 0; i < Rows; ++i)
-	{
-		Visited[i].Init(false, Cols);
-	}
-
-	//Start from a random point
-	int32 StartX = FMath::RandRange(0, Rows - 1);
-	int32 StartY = FMath::RandRange(0, Cols - 1);
-
-	CarvePath(StartX, StartY, Visited);
-}
-
-void ACellAuto::CarvePath(int32 X, int32 Y, TArray<TArray<bool>>& Visited)
-{
-	//Out of bounds or already visited
-	if (!IsInBounds(X, Y) || Visited[X][Y] || !Grid[X][Y])
-	{
-		return;
-	}
-
-	//Mark cell as visited and carve the path
-	Visited[X][Y] = true;
-	Grid[X][Y] = false; // Make this cell a pathway
-
-	//Randomize directions for more natural paths
-	TArray<FIntPoint> Directions = { FIntPoint(0, 1), FIntPoint(1, 0), FIntPoint(0, -1), FIntPoint(-1, 0) };
-	for (int32 i = 0; i < Directions.Num(); ++i)
-	{
-		int32 SwapIndex = FMath::RandRange(0, Directions.Num() - 1);
-		Directions.Swap(i, SwapIndex);
-	}
-
-	//Visit neighbors in random order
-	for (const FIntPoint& Dir : Directions)
-	{
-		CarvePath(X + Dir.X, Y + Dir.Y, Visited);
-	}
-}
-
-
-
-void ACellAuto::ConnectRegions(const TArray<TArray<FIntPoint>>& Regions)
-{
-	//Already connected
-	if (Regions.Num() < 2) return;
-
-	for (int32 i = 1; i < Regions.Num(); ++i)
-	{
-		//Get first cell in each region
-		FIntPoint RegionA = Regions[i - 1][0];
-		FIntPoint RegionB = Regions[i][0];
-
-		//Create a corridor between the regions
-		int32 X1 = RegionA.X;
-		int32 Y1 = RegionA.Y;
-		int32 X2 = RegionB.X;
-		int32 Y2 = RegionB.Y;
-
-		//horizontal corridor
-		for (int32 X = FMath::Min(X1, X2); X <= FMath::Max(X1, X2); ++X)
-		{
-			//Make it a pathway
-			Grid[X][Y1] = false;
-		}
-
-		//vertical corridor
-		for (int32 Y = FMath::Min(Y1, Y2); Y <= FMath::Max(Y1, Y2); ++Y)
-		{
-			//Make it a pathway
-			Grid[X2][Y] = false;
-		}
-	}
-}*/
-#pragma endregion
-
 //asset spawning algorithm (Hybrid) 
 void ACellAuto::SpawnRandomAsset(FVector Location)
 {
@@ -332,6 +251,9 @@ void ACellAuto::SpawnRandomAsset(FVector Location)
 
 	int32 RandomIndex = FMath::RandRange(0, MainLevelAssetArray.Num() - 1);
 	TSubclassOf<AActor> SelectedAsset = MainLevelAssetArray[RandomIndex];
+	FActorSpawnParameters SpawnParameters;
+	//added params to hopefully stop wall spawning
+	SpawnParameters.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButDontSpawnIfColliding;
 
 	//ensure the selected asset is valid before spawning
 	if (SelectedAsset)
@@ -357,7 +279,7 @@ void ACellAuto::SpawnRandomAsset(FVector Location)
 		}
 		else //this isnt an enemy so spawn
 		{
-			GetWorld()->SpawnActor<AActor>(SelectedAsset, SpawnLocation, RandomRotation);
+			GetWorld()->SpawnActor<AActor>(SelectedAsset, SpawnLocation, RandomRotation, SpawnParameters);
 		}
 		
 	}
@@ -770,6 +692,86 @@ void ACellAuto::UpdateEnemyDormancy()
 		// }
 	}
 }
+
+#pragma region //old path gen method just in case
+/*void ACellAuto::Pathgen()
+{
+	TArray<TArray<bool>> Visited;
+	Visited.SetNum(Rows);
+	for (int32 i = 0; i < Rows; ++i)
+	{
+		Visited[i].Init(false, Cols);
+	}
+
+	//Start from a random point
+	int32 StartX = FMath::RandRange(0, Rows - 1);
+	int32 StartY = FMath::RandRange(0, Cols - 1);
+
+	CarvePath(StartX, StartY, Visited);
+}
+
+void ACellAuto::CarvePath(int32 X, int32 Y, TArray<TArray<bool>>& Visited)
+{
+	//Out of bounds or already visited
+	if (!IsInBounds(X, Y) || Visited[X][Y] || !Grid[X][Y])
+	{
+		return;
+	}
+
+	//Mark cell as visited and carve the path
+	Visited[X][Y] = true;
+	Grid[X][Y] = false; // Make this cell a pathway
+
+	//Randomize directions for more natural paths
+	TArray<FIntPoint> Directions = { FIntPoint(0, 1), FIntPoint(1, 0), FIntPoint(0, -1), FIntPoint(-1, 0) };
+	for (int32 i = 0; i < Directions.Num(); ++i)
+	{
+		int32 SwapIndex = FMath::RandRange(0, Directions.Num() - 1);
+		Directions.Swap(i, SwapIndex);
+	}
+
+	//Visit neighbors in random order
+	for (const FIntPoint& Dir : Directions)
+	{
+		CarvePath(X + Dir.X, Y + Dir.Y, Visited);
+	}
+}
+
+
+
+void ACellAuto::ConnectRegions(const TArray<TArray<FIntPoint>>& Regions)
+{
+	//Already connected
+	if (Regions.Num() < 2) return;
+
+	for (int32 i = 1; i < Regions.Num(); ++i)
+	{
+		//Get first cell in each region
+		FIntPoint RegionA = Regions[i - 1][0];
+		FIntPoint RegionB = Regions[i][0];
+
+		//Create a corridor between the regions
+		int32 X1 = RegionA.X;
+		int32 Y1 = RegionA.Y;
+		int32 X2 = RegionB.X;
+		int32 Y2 = RegionB.Y;
+
+		//horizontal corridor
+		for (int32 X = FMath::Min(X1, X2); X <= FMath::Max(X1, X2); ++X)
+		{
+			//Make it a pathway
+			Grid[X][Y1] = false;
+		}
+
+		//vertical corridor
+		for (int32 Y = FMath::Min(Y1, Y2); Y <= FMath::Max(Y1, Y2); ++Y)
+		{
+			//Make it a pathway
+			Grid[X2][Y] = false;
+		}
+	}
+}*/
+#pragma endregion
 
 
 
