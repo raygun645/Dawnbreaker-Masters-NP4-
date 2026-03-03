@@ -91,37 +91,47 @@ public:
 #pragma region //Added stuff for the game
 	//Stats + UI
 	//HP
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = PlayerStats)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PlayerStats | Health")
 	float Health;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = PlayerStats)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PlayerStats | Health")
 	float MaxHealth;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PlayerStats | Health")
+	float HealthRegenRate = 1.0f; //amount of health to add
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PlayerStats | Health")
+	float HealthRegenInterval = 0.1f; //How often to add health
 
-	UFUNCTION(BlueprintCallable, Category = PlayerStats)
+	//stamina regeneration
+	FTimerHandle HealthRegenTimerHandle;
+	void HealthRegen();
+
+	UFUNCTION(BlueprintCallable, Category = "PlayerStats | Health")
 	void ApplyPlayerHealthChange(float Value); //used for damage, can be called by enemies
-	UPROPERTY(BlueprintAssignable, Category = PlayerStats)
+	UPROPERTY(BlueprintAssignable, Category = "PlayerStats | Health")
 	FOnPlayerHealthChanged OnHealthChanged;
+	
 
 	UPROPERTY(BlueprintAssignable, Category = PlayerStats)
 	FOnPlayerDeath OnPlayerDeath;
 
 	//Stamina
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = PlayerStats)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PlayerStats | Stamina")
 	float Stamina;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = PlayerStats)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PlayerStats | Stamina")
 	float MaxStamina;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = PlayerStats)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PlayerStats | Stamina")
 	float StaminaRegenRate = 5.0f; //amount of stamina to add
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = PlayerStats)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PlayerStats | Stamina")
 	float StaminaRegenInterval = 0.1f; //How often to add stamina
-	
-	UFUNCTION(BlueprintCallable, Category = PlayerStats)
-	void ApplyStaminaChange(float Value); //used for damage, can be called by enemies
-	UPROPERTY(BlueprintAssignable, Category = PlayerStats)
-	FOnPlayerStaminaChanged OnStaminaChanged;
 
 	//stamina regeneration
 	FTimerHandle StaminaRegenTimerHandle;
 	void StaminaRegen();
+	
+	UFUNCTION(BlueprintCallable, Category = "PlayerStats | Stamina")
+	void ApplyStaminaChange(float Value); //used for stamina, can be called by enemies
+	UPROPERTY(BlueprintAssignable, Category = "PlayerStats | Stamina")
+	FOnPlayerStaminaChanged OnStaminaChanged;
+	
 
 	//score/money
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = PlayerStats)

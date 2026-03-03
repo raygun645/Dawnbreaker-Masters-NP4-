@@ -321,6 +321,7 @@ void ADungeonCrawlerCharacter::PauseGame()
 	//tried unpause here, didnt work (added button in pause menu)
 }
 
+
 void ADungeonCrawlerCharacter::ApplyPlayerHealthChange(float Value)
 {
 	//negative value = damage / positive value = healing (In case needed)
@@ -330,11 +331,39 @@ void ADungeonCrawlerCharacter::ApplyPlayerHealthChange(float Value)
 	//for the UI
 	OnHealthChanged.Broadcast(Health, MaxHealth);
 
+	if (!GetWorld()->GetTimerManager().IsTimerActive(HealthRegenTimerHandle))
+	{
+		GetWorld()->GetTimerManager().SetTimer(
+			HealthRegenTimerHandle,
+			this,
+			&ADungeonCrawlerCharacter::HealthRegen,
+			HealthRegenInterval,
+			true
+			);
+	}
+
 	if (Health <= 0)
 	{
+		//clear timer if player is dead
+		GetWorld()->GetTimerManager().PauseTimer(HealthRegenTimerHandle);
 		OnPlayerDeath.Broadcast();
 	}
 
+}
+
+void ADungeonCrawlerCharacter::HealthRegen()
+{
+	//add health back with a consistent rate
+	Health += HealthRegenRate * HealthRegenInterval;
+	Health = FMath::Clamp(Health, 0, MaxHealth);
+
+	OnHealthChanged.Broadcast(Health,MaxHealth);
+
+	if (Health >= MaxHealth)
+	{
+		//clear timer if health is max
+		GetWorld()->GetTimerManager().ClearTimer(HealthRegenTimerHandle);
+	}
 }
 
 void ADungeonCrawlerCharacter::ApplyStaminaChange(float Value)
