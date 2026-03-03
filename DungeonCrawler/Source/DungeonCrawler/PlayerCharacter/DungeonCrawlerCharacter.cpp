@@ -344,8 +344,8 @@ void ADungeonCrawlerCharacter::ApplyPlayerHealthChange(float Value)
 
 	if (Health <= 0)
 	{
-		//clear timer if player is dead
-		GetWorld()->GetTimerManager().PauseTimer(HealthRegenTimerHandle);
+		//clear all timers if player is dead
+		GetWorld()->GetTimerManager().ClearAllTimersForObject(this);
 		OnPlayerDeath.Broadcast();
 	}
 
@@ -354,7 +354,7 @@ void ADungeonCrawlerCharacter::ApplyPlayerHealthChange(float Value)
 void ADungeonCrawlerCharacter::HealthRegen()
 {
 	//add health back with a consistent rate
-	Health += HealthRegenRate * HealthRegenInterval;
+	Health += HealthRegenRate * HealthRegenInterval; 
 	Health = FMath::Clamp(Health, 0, MaxHealth);
 
 	OnHealthChanged.Broadcast(Health,MaxHealth);

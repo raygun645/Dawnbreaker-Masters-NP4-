@@ -98,7 +98,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PlayerStats | Health")
 	float HealthRegenRate = 1.0f; //amount of health to add
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PlayerStats | Health")
-	float HealthRegenInterval = 0.1f; //How often to add health
+	float HealthRegenInterval = 1.0f; //How often to add health
 
 	//stamina regeneration
 	FTimerHandle HealthRegenTimerHandle;
