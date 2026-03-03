@@ -467,18 +467,7 @@ void ADungeonCrawlerCharacter::Attack()
 					}
 
 					HitEnemy->ApplyEnemyHealthChange(-AttackDamage);
-
-					//Knockback logic
-					//Settings 
-					FVector PlayerLocation = GetActorLocation();
-					FVector EnemyLocation = HitEnemy->GetActorLocation();
-					FVector KnockbackDirection = (EnemyLocation - PlayerLocation).GetSafeNormal();
-					float KnockbackPower = 1000.f; //test case for now
-					FVector KnockbackForce = KnockbackDirection * KnockbackPower;
-					KnockbackForce.Z += 50.f; // Upward knock
-
-					//Knockback enemy
-					HitEnemy->LaunchCharacter(KnockbackForce, true, true);
+					ApplyKnockbackToTarget(HitEnemy, 1000.f); // test number
 					
 				}
 			}
@@ -492,6 +481,19 @@ void ADungeonCrawlerCharacter::Attack()
 	{
 		UE_LOG(LogTemp, Warning, TEXT("Punching with fists (No weapon equipped)"));
 	}
+}
+
+void ADungeonCrawlerCharacter::ApplyKnockbackToTarget(AEnemyGenerator* EnemyToKnockback, float KnockbackPower)
+{
+	//Knockback logic
+	FVector PlayerLocation = GetActorLocation();
+	FVector EnemyLocation = EnemyToKnockback->GetActorLocation();
+	FVector KnockbackDirection = (EnemyLocation - PlayerLocation).GetSafeNormal();
+	FVector KnockbackForce = KnockbackDirection * KnockbackPower;
+	KnockbackForce.Z += 75.f; // Upward knock
+
+	//Knockback enemy
+	EnemyToKnockback->LaunchCharacter(KnockbackForce, true, true);
 }
 
 
@@ -618,7 +620,7 @@ void ADungeonCrawlerCharacter::LockOn()
 	}
 	else // You are already locked onto a target
 	{
-		//clear the target
+		//clear the target (Player movement handled by tick check)
 		LockOnTarget = nullptr;
 	}
 }

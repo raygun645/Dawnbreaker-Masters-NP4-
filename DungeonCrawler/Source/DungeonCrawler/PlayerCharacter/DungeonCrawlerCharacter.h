@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "GenericTeamAgentInterface.h"
+#include "DungeonCrawler/AssetGen/EnemyGenerator.h"
 #include "GameFramework/Character.h"
 #include "Logging/LogMacros.h"
 #include "DungeonCrawlerCharacter.generated.h"
@@ -153,8 +154,9 @@ public:
 	//attack and attack action
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
 	UInputAction* AttackAction;
-	
 	void Attack();
+
+	void ApplyKnockbackToTarget(AEnemyGenerator* EnemyToKnockback, float KnockbackPower);
 
 	//enemies killed
 	UPROPERTY(EditAnywhere, BlueprintreadWrite)
