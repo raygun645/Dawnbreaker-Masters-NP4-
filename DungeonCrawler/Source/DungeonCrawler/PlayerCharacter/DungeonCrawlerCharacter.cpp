@@ -17,6 +17,7 @@
 #include "DungeonCrawler/AssetGen/EnemyGenerator.h"
 #include "DungeonCrawler/AssetGen/WeaponGenerator.h"
 #include "Kismet/GameplayStatics.h"
+#include "Kismet/KismetMathLibrary.h"
 #include "Kismet/KismetSystemLibrary.h"
 
 DEFINE_LOG_CATEGORY(LogTemplateCharacter);
@@ -26,6 +27,8 @@ DEFINE_LOG_CATEGORY(LogTemplateCharacter);
 
 ADungeonCrawlerCharacter::ADungeonCrawlerCharacter()
 {
+	PrimaryActorTick.bCanEverTick = true;
+	
 	// Set size for collision capsule
 	GetCapsuleComponent()->InitCapsuleSize(42.f, 96.0f);
 		
@@ -106,6 +109,27 @@ void ADungeonCrawlerCharacter::BeginPlay()
 	
 }
 
+void ADungeonCrawlerCharacter::Tick(float DeltaTime)
+{
+	Super::Tick(DeltaTime);
+
+	if (LockOnTarget)
+	{
+		FVector ZOffset = FVector(0, 0, 150);
+		FRotator NewRotation = UKismetMathLibrary::FindLookAtRotation(GetActorLocation() + ZOffset,
+			LockOnTarget->GetActorLocation());
+
+		
+		GetController()->SetControlRotation(FMath::RInterpTo(GetControlRotation(),NewRotation,
+			GetWorld()->GetDeltaSeconds(), 5.0f));
+	}
+	else
+	{
+		GetCharacterMovement()->bOrientRotationToMovement = true;
+		bUseControllerRotationYaw = false;
+	}
+}
+
 FGenericTeamId ADungeonCrawlerCharacter::GetGenericTeamId() const
 {
 	return TeamId;
@@ -161,6 +185,9 @@ void ADungeonCrawlerCharacter::SetupPlayerInputComponent(UInputComponent* Player
 
 		//pause
 		EnhancedInputComponent->BindAction(PauseAction, ETriggerEvent::Triggered, this, &ADungeonCrawlerCharacter::PauseGame);
+
+		//lock-on
+		EnhancedInputComponent->BindAction(LockOnAction, ETriggerEvent::Triggered, this, &ADungeonCrawlerCharacter::LockOn);
 	}
 	else
 	{
@@ -210,7 +237,7 @@ void ADungeonCrawlerCharacter::EquipWeapon(AWeaponGenerator* WepToEquip)
 
 	CurrentWeapon = WepToEquip;
 
-	//add attachement logic here
+	//TODO: add attachement logic here
 }
 
 void ADungeonCrawlerCharacter::EquipSlot1()
@@ -541,6 +568,58 @@ void ADungeonCrawlerCharacter::Interact()
 			
 		}
 		
+	}
+}
+
+void ADungeonCrawlerCharacter::LockOn()
+{
+	// gets player movement for cam tracking
+	UCharacterMovementComponent* PlayerMovement = GetCharacterMovement();
+
+	//trace settings
+	FVector StartPoint = GetActorLocation();
+	FVector ForwardOffset = FollowCamera->GetForwardVector() * 500.f; //trace 500cm fowards
+	FVector EndPoint = StartPoint + ForwardOffset; 
+	FHitResult HitResult;
+
+	TArray<AActor*> IgnoringActors;
+	IgnoringActors.Add(this);
+
+	// Array for detecting specific trace types by object
+	TArray<TEnumAsByte<EObjectTypeQuery>> ObjectType;
+	ObjectType.Add(UEngineTypes::ConvertToObjectType(ECC_GameTraceChannel3)); //Enemy
+
+	if (!LockOnTarget) // if you have no lock-on target, perform a lock on trace
+	{
+		bool ObjectTrace = UKismetSystemLibrary::SphereTraceSingleForObjects(
+		GetWorld(),
+		StartPoint,
+		EndPoint,
+		125.0f,
+		ObjectType,
+		false,
+		IgnoringActors,
+		EDrawDebugTrace::ForDuration,
+		HitResult,
+		true
+		);
+
+		if (ObjectTrace)
+		{
+			AActor* TraceHit = HitResult.GetActor();
+			if (TraceHit)
+			{
+				//set the target and player movement
+				LockOnTarget = TraceHit;
+				PlayerMovement->bOrientRotationToMovement = false;
+				bUseControllerRotationYaw = true;
+			}
+		}
+	}
+	else // You are already locked onto a target
+	{
+		//clear the target
+		LockOnTarget = nullptr;
 	}
 }
 

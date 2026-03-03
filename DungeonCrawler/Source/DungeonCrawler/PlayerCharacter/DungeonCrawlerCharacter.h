@@ -64,6 +64,8 @@ public:
 
 	void BeginPlay() override;
 
+	void Tick(float DeltaTime) override;
+
 	virtual FGenericTeamId GetGenericTeamId() const override;
 
 protected:
@@ -126,7 +128,7 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = PlayerStats)
 	FOnPlayerMoneyChanged OnMoneyChanged;
 
-	
+	// Player UI
 	UPROPERTY(EditDefaultsOnly, Category = UI)
 	TSubclassOf<UUserWidget> PlayerStatsWidgetClass;
 	UPROPERTY()
@@ -203,6 +205,14 @@ public:
 	TSubclassOf<UUserWidget> PauseWidgetClass;
 	UPROPERTY()
 	UUserWidget* PauseWidget;
+
+	//Lock-on and input
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
+	UInputAction* LockOnAction;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = LockOnSettings)
+	AActor* LockOnTarget;
+	
+	void LockOn();
 
 private:
 	FGenericTeamId TeamId;
