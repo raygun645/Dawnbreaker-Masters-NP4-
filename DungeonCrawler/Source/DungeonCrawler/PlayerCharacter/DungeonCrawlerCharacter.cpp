@@ -644,13 +644,33 @@ void ADungeonCrawlerCharacter::LockOn()
 				LockOnTarget = TraceHit;
 				PlayerMovement->bOrientRotationToMovement = false;
 				bUseControllerRotationYaw = true;
+
+				//Spawning lock on ball
+				FVector TargetLocation = LockOnTarget->GetActorLocation();
+				FVector TargetOffset = FVector(0,0,20); //adding offset for test
+				FRotator TargetRotation = LockOnTarget->GetActorRotation();
+
+				FActorSpawnParameters SpawnParameters;
+				SpawnParameters.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+
+				FAttachmentTransformRules CustomRules(
+				EAttachmentRule::SnapToTarget, 
+				EAttachmentRule::SnapToTarget,    
+				EAttachmentRule::SnapToTarget, 
+				true                           
+				);
+
+				LockOnWidget = GetWorld()->SpawnActor<AActor>(LockOnWidgetActorClass, TargetLocation + TargetOffset, TargetRotation, SpawnParameters);
+				LockOnWidget->AttachToActor(LockOnTarget, CustomRules);
 			}
 		}
 	}
 	else // You are already locked onto a target
 	{
-		//clear the target (Player movement handled by tick check)
+		//clear the target and lock ball (Player movement handled by tick check)
 		LockOnTarget = nullptr;
+		LockOnWidget->Destroy();
+		LockOnWidget = nullptr;
 	}
 }
 

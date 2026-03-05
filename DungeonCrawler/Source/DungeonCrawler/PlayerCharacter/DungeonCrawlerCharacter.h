@@ -223,6 +223,10 @@ public:
 	UInputAction* LockOnAction;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = LockOnSettings)
 	AActor* LockOnTarget;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = LockOnSettings)
+	TSubclassOf<AActor> LockOnWidgetActorClass;
+	UPROPERTY()
+	AActor* LockOnWidget;
 	
 	void LockOn();
 
