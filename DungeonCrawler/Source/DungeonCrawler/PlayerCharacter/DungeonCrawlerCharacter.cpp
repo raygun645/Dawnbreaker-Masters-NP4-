@@ -647,7 +647,6 @@ void ADungeonCrawlerCharacter::LockOn()
 
 				//Spawning lock on ball
 				FVector TargetLocation = LockOnTarget->GetActorLocation();
-				FVector TargetOffset = FVector(0,0,20); //adding offset for test
 				FRotator TargetRotation = LockOnTarget->GetActorRotation();
 
 				FActorSpawnParameters SpawnParameters;
@@ -660,7 +659,7 @@ void ADungeonCrawlerCharacter::LockOn()
 				true                           
 				);
 
-				LockOnWidget = GetWorld()->SpawnActor<AActor>(LockOnWidgetActorClass, TargetLocation + TargetOffset, TargetRotation, SpawnParameters);
+				LockOnWidget = GetWorld()->SpawnActor<AActor>(LockOnWidgetActorClass, TargetLocation, TargetRotation, SpawnParameters);
 				LockOnWidget->AttachToActor(LockOnTarget, CustomRules);
 			}
 		}
