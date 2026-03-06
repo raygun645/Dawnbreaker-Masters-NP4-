@@ -23,6 +23,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnPlayerStaminaChanged, float, Cur
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnPlayerMoneyChanged, float, CurrentMoney);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnPlayerDeath);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnWeaponChanged, float, WeaponSlot);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnPlayerAttack, float, DamageToDeal);
 
 DECLARE_LOG_CATEGORY_EXTERN(LogTemplateCharacter, Log, All);
 
@@ -165,11 +166,15 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
 	UInputAction* AttackAction;
 	void Attack();
-
+	
+	UFUNCTION(BlueprintCallable, Category = Combat)
 	void ApplyKnockbackToTarget(AEnemyGenerator* EnemyToKnockback, float KnockbackPower);
 
+	UPROPERTY(BlueprintAssignable, Category = PlayerStats)
+	FOnPlayerAttack OnPlayerAttack;
+
 	//enemies killed
-	UPROPERTY(EditAnywhere, BlueprintreadWrite)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	float EnemiesKilled;
 	
 	//interact function and input
@@ -225,7 +230,7 @@ public:
 	AActor* LockOnTarget;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = LockOnSettings)
 	TSubclassOf<AActor> LockOnWidgetActorClass;
-	UPROPERTY()
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = LockOnSettings)
 	AActor* LockOnWidget;
 	
 	void LockOn();
