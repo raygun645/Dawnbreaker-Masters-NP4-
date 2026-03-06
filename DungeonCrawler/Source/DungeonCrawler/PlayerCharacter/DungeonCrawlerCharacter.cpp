@@ -127,6 +127,8 @@ void ADungeonCrawlerCharacter::Tick(float DeltaTime)
 	{
 		GetCharacterMovement()->bOrientRotationToMovement = true;
 		bUseControllerRotationYaw = false;
+		
+		
 	}
 }
 
@@ -455,51 +457,60 @@ void ADungeonCrawlerCharacter::Attack()
 		
 		if (StaminaCost < Stamina)
 		{
-			//Trace and trace params
-			FVector Start = GetActorLocation();
-			FVector End = Start + (GetActorForwardVector() * 200.f); //trace forward 200m
-			float Radius = 50.f; //radius of sphere
-			TArray<AActor*> IgnoringActors;
-			IgnoringActors.Add(this);
-
-			TArray<TEnumAsByte<EObjectTypeQuery>> ObjectType;
-			ObjectType.Add(UEngineTypes::ConvertToObjectType(ECC_GameTraceChannel3)); // Enemy channel
-
-			FHitResult HitResult;
-
-			bool AttackTrace = UKismetSystemLibrary::SphereTraceSingleForObjects(
-			GetWorld(),
-			Start,
-			End,
-			Radius,
-			ObjectType,
-			false,
-			IgnoringActors,
-			EDrawDebugTrace::ForDuration,
-			HitResult,
-			true
-			);
-
-			//stamina cost for attack (regardless of hit)
 			ApplyStaminaChange(StaminaCost);
+			float AttackDamage = CurrentWeapon->Stats.Damage;
+			//float KnockbackForce = CurrentWeapon->Stats.KnockForce // Future development
 
-			if (AttackTrace)
-			{
-				AEnemyGenerator* HitEnemy = Cast<AEnemyGenerator>(HitResult.GetActor());
-				if (HitEnemy)
-				{
-					float AttackDamage = CurrentWeapon->Stats.Damage;
-					
-					if (HitEnemy->Stats.Health <= AttackDamage && !HitEnemy->IsDead) //enemy is going to die
-					{
-						EnemiesKilled ++;
-					}
+			OnPlayerAttack.Broadcast(-AttackDamage); // new logic for animations
+			
+			#pragma region // old attack function
+			// //Trace and trace params
+			// FVector Start = GetActorLocation();
+			// FVector End = Start + (GetActorForwardVector() * 200.f); //trace forward 200m
+			// float Radius = 50.f; //radius of sphere
+			// TArray<AActor*> IgnoringActors;
+			// IgnoringActors.Add(this);
+			//
+			// TArray<TEnumAsByte<EObjectTypeQuery>> ObjectType;
+			// ObjectType.Add(UEngineTypes::ConvertToObjectType(ECC_GameTraceChannel3)); // Enemy channel
+			//
+			// FHitResult HitResult;
+			//
+			// bool AttackTrace = UKismetSystemLibrary::SphereTraceSingleForObjects(
+			// GetWorld(),
+			// Start,
+			// End,
+			// Radius,
+			// ObjectType,
+			// false,
+			// IgnoringActors,
+			// EDrawDebugTrace::ForDuration,
+			// HitResult,
+			// true
+			// );
+			//
+			// //stamina cost for attack (regardless of hit)
+			//
+			// if (AttackTrace)
+			// {
+			// 	AEnemyGenerator* HitEnemy = Cast<AEnemyGenerator>(HitResult.GetActor());
+			// 	if (HitEnemy)
+			// 	{
+			// 		
+			// 		
+			// 		if (HitEnemy->Stats.Health <= AttackDamage && !HitEnemy->IsDead) //enemy is going to die
+			// 		{
+			// 			EnemiesKilled ++;
+			// 		}
+			//
+			// 		HitEnemy->ApplyEnemyHealthChange(-AttackDamage);
+			// 		ApplyKnockbackToTarget(HitEnemy, 1000.f); // test number
+			// 		
+			// 	}
+			// }
+			#pragma endregion 
 
-					HitEnemy->ApplyEnemyHealthChange(-AttackDamage);
-					ApplyKnockbackToTarget(HitEnemy, 1000.f); // test number
-					
-				}
-			}
+			
 		}
 		else
 		{
@@ -670,6 +681,7 @@ void ADungeonCrawlerCharacter::LockOn()
 		LockOnTarget = nullptr;
 		LockOnWidget->Destroy();
 		LockOnWidget = nullptr;
+		
 	}
 }
 
