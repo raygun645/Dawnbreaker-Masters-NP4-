@@ -17,6 +17,14 @@ void AEnemyGenerator::ApplyEnemyHealthChange(float Value)
 	Stats.Health += Value;
 	Stats.Health = FMath::Clamp(Stats.Health, 0, Stats.MaxHealth);
 
+	if (Value < 0) //aka if its damage
+	{
+		if (HitReactionMontage)
+		{
+			PlayAnimMontage(HitReactionMontage, 1.0f);
+		}
+	}
+
 	HealthChanged.Broadcast(Stats.Health, Stats.MaxHealth);
 
 	if (Stats.Health <= 0)

@@ -173,6 +173,7 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = PlayerStats)
 	FOnPlayerAttack OnPlayerAttack;
 
+	//hit reaction
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Combat)
 	UAnimMontage* HitReactionMontage;
 

@@ -53,6 +53,10 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = EnemyStats)
 	FOnEnemyHealthChanged HealthChanged;
 
+	//hit reaction
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Combat)
+	UAnimMontage* HitReactionMontage;
+
 	bool IsDead;
 
 protected:
