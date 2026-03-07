@@ -330,6 +330,15 @@ void ADungeonCrawlerCharacter::ApplyPlayerHealthChange(float Value)
 	Health += Value;
 	Health = FMath::Clamp(Health, 0, MaxHealth);
 
+	if (Value < 0) //aka if its damage
+	{
+		if (HitReactionMontage)
+		{
+			PlayAnimMontage(HitReactionMontage, 1.0f);
+		}
+	}
+
+
 	//for the UI
 	OnHealthChanged.Broadcast(Health, MaxHealth);
 
