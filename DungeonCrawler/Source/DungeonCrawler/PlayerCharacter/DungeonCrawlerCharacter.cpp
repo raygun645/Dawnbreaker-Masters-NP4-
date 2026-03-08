@@ -199,6 +199,9 @@ void ADungeonCrawlerCharacter::SetupPlayerInputComponent(UInputComponent* Player
 
 		//dodge
 		EnhancedInputComponent->BindAction(DodgeAction, ETriggerEvent::Triggered, this, &ADungeonCrawlerCharacter::Dodge);
+
+		//sprint
+		EnhancedInputComponent->BindAction(SprintAction, ETriggerEvent::Triggered, this, &ADungeonCrawlerCharacter::Sprint);
 	}
 	else
 	{
@@ -625,6 +628,24 @@ EDodgeDirection ADungeonCrawlerCharacter::GetDodgeDirection()
 			return EDodgeDirection::Left;
 		}
 	}
+}
+
+void ADungeonCrawlerCharacter::Sprint()
+{
+	UCharacterMovementComponent* PlayerMovement = GetCharacterMovement();
+	if (isSprinting == false)
+	{
+		isSprinting = true;
+		PlayerMovement->MaxWalkSpeed *= 1.5;
+		UE_LOG(LogTemp, Warning, TEXT("Sprinting at %f"), PlayerMovement->MaxWalkSpeed);
+	}
+	else
+	{
+		PlayerMovement->MaxWalkSpeed /= 1.5;
+		UE_LOG(LogTemp, Warning, TEXT("Sprinting at %f"), PlayerMovement->MaxWalkSpeed);
+		isSprinting = false;
+	}
+	
 }
 
 

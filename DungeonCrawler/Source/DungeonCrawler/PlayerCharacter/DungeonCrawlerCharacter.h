@@ -110,7 +110,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PlayerStats | Health")
 	float HealthRegenInterval = 1.0f; //How often to add health
 
-	//stamina regeneration
+	//HP regeneration
 	FTimerHandle HealthRegenTimerHandle;
 	void HealthRegen();
 
@@ -119,7 +119,7 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "PlayerStats | Health")
 	FOnPlayerHealthChanged OnHealthChanged;
 	
-
+	//player death
 	UPROPERTY(BlueprintAssignable, Category = PlayerStats)
 	FOnPlayerDeath OnPlayerDeath;
 
@@ -149,7 +149,7 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = PlayerStats)
 	FOnPlayerMoneyChanged OnMoneyChanged;
 
-	// Player UI
+	//player UI
 	UPROPERTY(EditDefaultsOnly, Category = UI)
 	TSubclassOf<UUserWidget> PlayerStatsWidgetClass;
 	UPROPERTY()
@@ -158,12 +158,10 @@ public:
 	//inventory + UI
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Inventory)
 	UInventorySystem* InventorySystem;
-
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
 	UInputAction* InventoryAction;
 
 	void AccessInventory();
-
 	bool IsInventoryOpen;
 
 	UPROPERTY(EditDefaultsOnly, Category = UI)
@@ -175,7 +173,8 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
 	UInputAction* AttackAction;
 	void Attack();
-	
+
+	//knockback 
 	UFUNCTION(BlueprintCallable, Category = Combat)
 	void ApplyKnockbackToTarget(AEnemyGenerator* EnemyToKnockback, float KnockbackPower);
 
@@ -189,6 +188,13 @@ public:
 	void Dodge();
 	EDodgeDirection GetDodgeDirection();
 	bool isDodging;
+
+	//Sprint and sprint action
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
+	UInputAction* SprintAction;
+
+	void Sprint();
+	bool isSprinting;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Combat | Dodge")
 	UAnimMontage* DodgeForwardMontage;
