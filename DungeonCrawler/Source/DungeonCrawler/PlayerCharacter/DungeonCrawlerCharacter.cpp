@@ -559,6 +559,8 @@ void ADungeonCrawlerCharacter::Dodge()
 	if (isDodging == false)
 	{
 		isDodging = true;
+
+		GetMesh()->SetCollisionProfileName("DodgeProfile", true);
 		
 		EDodgeDirection DodgeDirection = GetDodgeDirection();
 		UAnimMontage* DodgeToUse = nullptr;
@@ -635,6 +637,7 @@ void ADungeonCrawlerCharacter::HandleMontageEnded(UAnimMontage* Montage, bool bI
 		Montage == DodgeRightMontage)
 	{
 		isDodging = false;
+		GetMesh()->SetCollisionProfileName("PlayerProfile", true);
 	}
 }
 
