@@ -189,12 +189,19 @@ public:
 	EDodgeDirection GetDodgeDirection();
 	bool isDodging;
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PlayerStats | Stamina")
+	float DodgeCost = 20.0f;
+
 	//Sprint and sprint action
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
 	UInputAction* SprintAction;
 
-	void Sprint();
+	void StartSprint();
+	void EndSprint();
 	bool isSprinting;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PlayerStats | Stamina")
+	float SprintUseRate = 10.0f;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Combat | Dodge")
 	UAnimMontage* DodgeForwardMontage;

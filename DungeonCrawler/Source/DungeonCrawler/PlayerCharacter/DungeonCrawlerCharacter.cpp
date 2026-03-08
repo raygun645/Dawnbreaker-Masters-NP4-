@@ -133,8 +133,18 @@ void ADungeonCrawlerCharacter::Tick(float DeltaTime)
 	{
 		GetCharacterMovement()->bOrientRotationToMovement = true;
 		bUseControllerRotationYaw = false;
-		
-		
+	}
+
+	if (isSprinting == true)
+	{
+		Stamina -= (SprintUseRate * DeltaTime);
+		Stamina = FMath::Clamp(Stamina, 0, MaxStamina);
+		OnStaminaChanged.Broadcast(Stamina,MaxStamina);
+
+		if (Stamina <= 0)
+		{
+			EndSprint();
+		}
 	}
 }
 
@@ -201,7 +211,8 @@ void ADungeonCrawlerCharacter::SetupPlayerInputComponent(UInputComponent* Player
 		EnhancedInputComponent->BindAction(DodgeAction, ETriggerEvent::Triggered, this, &ADungeonCrawlerCharacter::Dodge);
 
 		//sprint
-		EnhancedInputComponent->BindAction(SprintAction, ETriggerEvent::Triggered, this, &ADungeonCrawlerCharacter::Sprint);
+		EnhancedInputComponent->BindAction(SprintAction, ETriggerEvent::Started, this, &ADungeonCrawlerCharacter::StartSprint);
+		EnhancedInputComponent->BindAction(SprintAction, ETriggerEvent::Completed, this, &ADungeonCrawlerCharacter::EndSprint);
 	}
 	else
 	{
@@ -344,6 +355,7 @@ void ADungeonCrawlerCharacter::ApplyPlayerHealthChange(float Value)
 
 	if (Value < 0) //aka if its damage
 	{
+		EndSprint(); // stop sprinting if hit
 		if (HitReactionMontage)
 		{
 			PlayAnimMontage(HitReactionMontage, 1.0f);
@@ -391,8 +403,8 @@ void ADungeonCrawlerCharacter::HealthRegen()
 
 void ADungeonCrawlerCharacter::ApplyStaminaChange(float Value)
 {
-	// -= here means value is subtracted from stamina
-	Stamina -= Value;
+	//negative value = loss / positive value = gain (In case needed)
+	Stamina += Value;
 	Stamina = FMath::Clamp(Stamina, 0, MaxStamina);
 	//for the UI
 	OnStaminaChanged.Broadcast(Stamina,MaxStamina);
@@ -478,7 +490,7 @@ void ADungeonCrawlerCharacter::Attack()
 		
 		if (StaminaCost < Stamina)
 		{
-			ApplyStaminaChange(StaminaCost);
+			ApplyStaminaChange(-StaminaCost);
 			float AttackDamage = CurrentWeapon->Stats.Damage;
 			//float KnockbackForce = CurrentWeapon->Stats.KnockForce // Future development
 
@@ -559,9 +571,11 @@ void ADungeonCrawlerCharacter::ApplyKnockbackToTarget(AEnemyGenerator* EnemyToKn
 
 void ADungeonCrawlerCharacter::Dodge()
 {
-	if (isDodging == false)
+	if (isDodging == false && Stamina >= DodgeCost)
 	{
 		isDodging = true;
+
+		ApplyStaminaChange(-DodgeCost);
 
 		GetMesh()->SetCollisionProfileName("DodgeProfile", true);
 		
@@ -630,7 +644,7 @@ EDodgeDirection ADungeonCrawlerCharacter::GetDodgeDirection()
 	}
 }
 
-void ADungeonCrawlerCharacter::Sprint()
+void ADungeonCrawlerCharacter::StartSprint()
 {
 	UCharacterMovementComponent* PlayerMovement = GetCharacterMovement();
 	if (isSprinting == false)
@@ -638,12 +652,24 @@ void ADungeonCrawlerCharacter::Sprint()
 		isSprinting = true;
 		PlayerMovement->MaxWalkSpeed *= 1.5;
 		UE_LOG(LogTemp, Warning, TEXT("Sprinting at %f"), PlayerMovement->MaxWalkSpeed);
+
+		//if regening stamina, stop 
+		if (GetWorld()->GetTimerManager().IsTimerActive(StaminaRegenTimerHandle)) 
+		{
+			GetWorld()->GetTimerManager().ClearTimer(StaminaRegenTimerHandle);
+		}
 	}
-	else
+}
+
+void ADungeonCrawlerCharacter::EndSprint()
+{
+	UCharacterMovementComponent* PlayerMovement = GetCharacterMovement();
+	if (isSprinting == true)
 	{
 		PlayerMovement->MaxWalkSpeed /= 1.5;
 		UE_LOG(LogTemp, Warning, TEXT("Sprinting at %f"), PlayerMovement->MaxWalkSpeed);
 		isSprinting = false;
+		ApplyStaminaChange(0.1f); //kickstart stamina recovery
 	}
 	
 }
