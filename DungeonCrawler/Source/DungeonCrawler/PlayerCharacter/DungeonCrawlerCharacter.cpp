@@ -103,6 +103,12 @@ void ADungeonCrawlerCharacter::BeginPlay()
 		}
 	}
 
+	// this should fire every time a montage ends
+	if (UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance())
+	{
+		AnimInstance->OnMontageEnded.AddDynamic(this, &ADungeonCrawlerCharacter::HandleMontageEnded);
+	}
+
 	//Inital broadcast to catch UI issues
 	OnHealthChanged.Broadcast(Health, MaxHealth);
 	OnStaminaChanged.Broadcast(Stamina,MaxStamina);
@@ -190,6 +196,9 @@ void ADungeonCrawlerCharacter::SetupPlayerInputComponent(UInputComponent* Player
 
 		//lock-on
 		EnhancedInputComponent->BindAction(LockOnAction, ETriggerEvent::Triggered, this, &ADungeonCrawlerCharacter::LockOn);
+
+		//dodge
+		EnhancedInputComponent->BindAction(DodgeAction, ETriggerEvent::Triggered, this, &ADungeonCrawlerCharacter::Dodge);
 	}
 	else
 	{
@@ -545,6 +554,89 @@ void ADungeonCrawlerCharacter::ApplyKnockbackToTarget(AEnemyGenerator* EnemyToKn
 	EnemyToKnockback->LaunchCharacter(KnockbackForce, true, true);
 }
 
+void ADungeonCrawlerCharacter::Dodge()
+{
+	if (isDodging == false)
+	{
+		isDodging = true;
+		
+		EDodgeDirection DodgeDirection = GetDodgeDirection();
+		UAnimMontage* DodgeToUse = nullptr;
+
+		switch (DodgeDirection)
+		{
+		case EDodgeDirection::Forward:
+			DodgeToUse = DodgeForwardMontage;
+			break;
+		case EDodgeDirection::Backward:
+			DodgeToUse = DodgeBackwardMontage;
+			break;
+		case EDodgeDirection::Right:
+			DodgeToUse = DodgeRightMontage;
+			break;
+		case EDodgeDirection::Left:
+			DodgeToUse = DodgeLeftMontage;
+			break;
+		}
+
+		if (DodgeToUse)
+		{
+			PlayAnimMontage(DodgeToUse, 1.0f);
+		}
+	}
+}
+
+EDodgeDirection ADungeonCrawlerCharacter::GetDodgeDirection()
+{
+	// get the last movement direction
+	FVector Input = GetLastMovementInputVector();
+
+	if (Input.IsNearlyZero()) // if not moving. dodge back
+	{
+		return EDodgeDirection::Backward;
+	}
+
+	// dot products based on where the player is facing
+	Input.Normalize();
+	float ForwardDot = FVector::DotProduct(Input, GetActorForwardVector());
+	float RightDot = FVector::DotProduct(Input, GetActorRightVector());
+
+	if (FMath::Abs(ForwardDot) > FMath::Abs(RightDot)) // forward or back
+	{
+		if (ForwardDot > 0.0f)
+		{
+			return EDodgeDirection::Forward;
+		}
+		else
+		{
+			return EDodgeDirection::Backward;
+		}
+	}
+	else // left or  right
+	{
+		if (RightDot > 0.0f)
+		{
+			return EDodgeDirection::Right;
+		}
+		else
+		{
+			return EDodgeDirection::Left;
+		}
+	}
+}
+
+
+void ADungeonCrawlerCharacter::HandleMontageEnded(UAnimMontage* Montage, bool bInterupted)
+{
+	// if the montage ending is any of our dodges, we're not dodging anymore
+	if (Montage == DodgeForwardMontage || 
+		Montage == DodgeBackwardMontage || 
+		Montage == DodgeLeftMontage || 
+		Montage == DodgeRightMontage)
+	{
+		isDodging = false;
+	}
+}
 
 void ADungeonCrawlerCharacter::Interact()
 {

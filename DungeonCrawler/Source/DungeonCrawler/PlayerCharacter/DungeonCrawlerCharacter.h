@@ -27,6 +27,15 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnPlayerAttack, float, DamageToDeal
 
 DECLARE_LOG_CATEGORY_EXTERN(LogTemplateCharacter, Log, All);
 
+UENUM(BlueprintType) 
+enum class EDodgeDirection : uint8
+{
+	Forward,
+	Backward,
+	Left,
+	Right,
+};
+
 UCLASS(config=Game)
 class ADungeonCrawlerCharacter : public ACharacter, public IGenericTeamAgentInterface
 {
@@ -172,6 +181,26 @@ public:
 
 	UPROPERTY(BlueprintAssignable, Category = PlayerStats)
 	FOnPlayerAttack OnPlayerAttack;
+
+	//Dodge and dodge action
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
+	UInputAction* DodgeAction;
+
+	void Dodge();
+	EDodgeDirection GetDodgeDirection();
+	bool isDodging;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Combat | Dodge")
+	UAnimMontage* DodgeForwardMontage;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Combat | Dodge")
+	UAnimMontage* DodgeBackwardMontage;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Combat | Dodge")
+	UAnimMontage* DodgeLeftMontage;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Combat | Dodge")
+	UAnimMontage* DodgeRightMontage;
+
+	UFUNCTION() // for handling a dodge end
+	void HandleMontageEnded(UAnimMontage* Montage, bool bInterupted);
 
 	//hit reaction
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Combat)
