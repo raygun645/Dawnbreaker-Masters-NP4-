@@ -279,6 +279,7 @@ void ACellAuto::SpawnRandomAsset(FVector Location)
 		}
 		else //this isnt an enemy so spawn
 		{
+			SpawnLocation.Z += 50;
 			GetWorld()->SpawnActor<AActor>(SelectedAsset, SpawnLocation, RandomRotation, SpawnParameters);
 		}
 		
@@ -297,6 +298,7 @@ void ACellAuto::SpawnStartRoomAssets(FVector Location)
 	if (SelectedAsset)
 	{
 		FVector SpawnLocation = Location;
+		SpawnLocation.Z += 50;
 		FRotator RandomRotation = FRotator(0.f, FMath::RandRange(0.f, 360.f), 0.f);
 		GetWorld()->SpawnActor<AActor>(SelectedAsset, SpawnLocation, RandomRotation);
 	}
