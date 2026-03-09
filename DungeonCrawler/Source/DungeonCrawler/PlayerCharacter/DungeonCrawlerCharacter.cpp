@@ -258,13 +258,27 @@ void ADungeonCrawlerCharacter::Look(const FInputActionValue& Value)
 
 void ADungeonCrawlerCharacter::EquipWeapon(AWeaponGenerator* WepToEquip)
 {
-	if (!WepToEquip) return;
+	if (!WepToEquip) // no weapon to equip
+	{
+		return;
+	}
 
-	CurrentWeapon = WepToEquip;
+	if (CurrentWeapon) // if we already have a current weapon
+	{
+		// hide then swap to the new weapon
+		CurrentWeapon->SetWeaponActive(false);
+		CurrentWeapon = WepToEquip;
+		CurrentWeapon->SetWeaponActive(true);
+	}
+	else // if this is our first weapon
+	{
+		CurrentWeapon = WepToEquip;
+		CurrentWeapon->SetWeaponActive(true);
+	}
+
+	FAttachmentTransformRules AttachmentRules(EAttachmentRule::SnapToTarget, true);
+	CurrentWeapon->AttachToComponent(GetMesh(), AttachmentRules, FName("Hand_R_Sword"));
 	
-	// check is current wep is valid, if yes hide current, set new then show new
-	// otherwise just show new
-
 	// oh and make sure to an offset to weapon spawns now cuz they'll be in the floor otherwise dude
 
 	//TODO: add attachement logic here
@@ -736,6 +750,7 @@ void ADungeonCrawlerCharacter::Interact()
 		
 		if (TraceHit)
 		{
+			// if its a weapon
 			if (TraceHit->ActorHasTag(FName("Weapon")))
 			{
 				AWeaponGenerator* HitWeapon = Cast<AWeaponGenerator>(TraceHit);
@@ -743,9 +758,15 @@ void ADungeonCrawlerCharacter::Interact()
 				if (InventorySystem && HitWeapon)
 				{
 					InventorySystem->AddWeapon(HitWeapon);
+					if (InventorySystem->Weapons.Num() == 1) // is this our first weapon
+					{
+						EquipWeapon(HitWeapon);
+						OnWeaponChanged.Broadcast(1);
+					}
 					
 				}
 			}
+			// if its an item
 			if (TraceHit->ActorHasTag(FName("Item")))
 			{
 				AItemGenerator* HitItem = Cast<AItemGenerator>(TraceHit);

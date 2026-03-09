@@ -47,6 +47,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = Weapon)
 	FWeaponStats GetWepStats() const;
 
+	// for hiding and showing weapons
+	void SetWeaponActive(bool IsActive);
+
 protected:
 	// Called to construct the actor before spawn
 	virtual void OnConstruction(const FTransform& Transform) override;

@@ -190,5 +190,11 @@ FWeaponStats AWeaponGenerator::GetWepStats() const
 	return FinalStats;
 }
 
+void AWeaponGenerator::SetWeaponActive(bool IsActive)
+{
+	SetActorHiddenInGame(!IsActive);
+	// basic for now but if i add effects to each weapon i need to turn them off and on here
+}
+
 
 
