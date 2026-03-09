@@ -261,6 +261,11 @@ void ADungeonCrawlerCharacter::EquipWeapon(AWeaponGenerator* WepToEquip)
 	if (!WepToEquip) return;
 
 	CurrentWeapon = WepToEquip;
+	
+	// check is current wep is valid, if yes hide current, set new then show new
+	// otherwise just show new
+
+	// oh and make sure to an offset to weapon spawns now cuz they'll be in the floor otherwise dude
 
 	//TODO: add attachement logic here
 }
