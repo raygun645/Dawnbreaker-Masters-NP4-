@@ -37,6 +37,7 @@ EBTNodeResult::Type UBTTask_Attack::ExecuteTask(UBehaviorTreeComponent& OwnerCom
 
 	if (Enemy && Enemy->IsDead == false)
 	{
+		OLD ATTACK TRACE LOGIC
 		//sphere trace for attack
 		FHitResult HitResults;
 		const FVector Start = AIPawn->GetActorLocation() + FVector(0, 0, 100.f); //raised to stop it colliding with ground
@@ -44,7 +45,7 @@ EBTNodeResult::Type UBTTask_Attack::ExecuteTask(UBehaviorTreeComponent& OwnerCom
 		float Radius = 50.f;
 		TArray<AActor*> ActorsToIgnore;
 		ActorsToIgnore.Add(AIPawn);
-
+		
 		bool AttackTrace = UKismetSystemLibrary::SphereTraceSingle(
 			GetWorld(),
 			Start,
@@ -57,11 +58,11 @@ EBTNodeResult::Type UBTTask_Attack::ExecuteTask(UBehaviorTreeComponent& OwnerCom
 			HitResults,
 			true
 			);
-
+		
 		if (AttackTrace)
 		{
 			ADungeonCrawlerCharacter* HitPlayer = Cast<ADungeonCrawlerCharacter>(HitResults.GetActor());
-
+		
 			if (HitPlayer)
 			{
 				float DamageToDeal = Enemy->Stats.Damage;

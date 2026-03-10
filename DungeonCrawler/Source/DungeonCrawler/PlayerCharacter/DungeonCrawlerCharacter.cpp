@@ -278,10 +278,6 @@ void ADungeonCrawlerCharacter::EquipWeapon(AWeaponGenerator* WepToEquip)
 
 	FAttachmentTransformRules AttachmentRules(EAttachmentRule::SnapToTarget, true);
 	CurrentWeapon->AttachToComponent(GetMesh(), AttachmentRules, FName("Hand_R_Sword"));
-	
-	// oh and make sure to an offset to weapon spawns now cuz they'll be in the floor otherwise dude
-
-	//TODO: add attachement logic here
 }
 
 void ADungeonCrawlerCharacter::EquipSlot1()
