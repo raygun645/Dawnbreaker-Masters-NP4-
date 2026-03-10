@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "DungeonCrawler/AI/Components/EnemySwordTrace.h"
 #include "GameFramework/Character.h"
 #include "EnemyGenerator.generated.h"
 
@@ -34,9 +35,10 @@ struct FEnemyStats
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnEnemyHealthChanged, float, CurrentHealth, float, MaxHealth);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnEnemyDeath);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnEnemyAttack, float, DamageToDeal);
 
 UCLASS()
-class DUNGEONCRAWLER_API AEnemyGenerator : public ACharacter
+class DUNGEONCRAWLER_API AEnemyGenerator : public ACharacter, public IEnemySwordTrace
 {
 	GENERATED_BODY()
 
@@ -59,6 +61,8 @@ public:
 
 	bool IsDead;
 
+	void SwordTrace() override;
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
@@ -78,5 +82,8 @@ protected:
 
 	UPROPERTY(BlueprintAssignable)
 	FOnEnemyDeath EnemyDeath;
+
+	UPROPERTY(BlueprintAssignable)
+	FOnEnemyAttack EnemyAttack;
 	
 };

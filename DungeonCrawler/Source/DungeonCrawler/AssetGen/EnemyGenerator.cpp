@@ -38,6 +38,11 @@ void AEnemyGenerator::ApplyEnemyHealthChange(float Value)
 	}
 }
 
+void AEnemyGenerator::SwordTrace()
+{
+	EnemyAttack.Broadcast(Stats.Damage);
+}
+
 // Called when the game starts or when spawned
 void AEnemyGenerator::BeginPlay()
 {
