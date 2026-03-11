@@ -40,7 +40,12 @@ void AEnemyGenerator::ApplyEnemyHealthChange(float Value)
 
 void AEnemyGenerator::SwordTrace()
 {
-	EnemyAttack.Broadcast(Stats.Damage);
+	if (AttackMontages.Num() > 0)
+	{
+		int32 RandomIndex = FMath::RandRange(0, AttackMontages.Num() - 1);
+		UAnimMontage* MontageToUse = AttackMontages[RandomIndex];
+		EnemyAttack.Broadcast(Stats.Damage, MontageToUse);
+	}
 }
 
 // Called when the game starts or when spawned

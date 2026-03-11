@@ -35,7 +35,7 @@ struct FEnemyStats
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnEnemyHealthChanged, float, CurrentHealth, float, MaxHealth);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnEnemyDeath);
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnEnemyAttack, float, DamageToDeal);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnEnemyAttack, float, DamageToDeal, UAnimMontage*, AttackMontage);
 
 UCLASS()
 class DUNGEONCRAWLER_API AEnemyGenerator : public ACharacter, public IEnemySwordTrace
@@ -85,5 +85,8 @@ protected:
 
 	UPROPERTY(BlueprintAssignable)
 	FOnEnemyAttack EnemyAttack;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = EnemyMesh)
+	TArray<UAnimMontage*> AttackMontages;
 	
 };
