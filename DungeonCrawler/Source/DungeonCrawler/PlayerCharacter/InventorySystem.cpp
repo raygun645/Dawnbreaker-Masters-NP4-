@@ -56,10 +56,11 @@ void UInventorySystem::PrintInventoryToScreen()
 		{
 			FString WeaponName = Weapons[i]->GetName();
 			float WeaponDamage = Weapons[i]->Stats.Damage;
+			float WeaponKBForce = Weapons[i]->Stats.KnockbackForce;
 			float WeaponStamCost = Weapons[i]->Stats.StaminaCost;
 			
-			FString DebugMessage = FString::Printf(TEXT("Slot %d: %s | Damage - %f | Stamina cost - %f")
-				, i + 1, *WeaponName, WeaponDamage, WeaponStamCost);
+			FString DebugMessage = FString::Printf(TEXT("Slot %d: %s | Damage - %f | Knockback - %f | Stamina cost - %f")
+				, i + 1, *WeaponName, WeaponDamage, WeaponKBForce ,WeaponStamCost);
 			GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Emerald, DebugMessage, false);
 		}
 		else

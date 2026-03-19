@@ -23,7 +23,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnPlayerStaminaChanged, float, Cur
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnPlayerMoneyChanged, float, CurrentMoney);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnPlayerDeath);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnWeaponChanged, float, WeaponSlot);
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnPlayerAttack, float, DamageToDeal);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnPlayerAttack, float, DamageToDeal, float, KnockbackForce);
 
 DECLARE_LOG_CATEGORY_EXTERN(LogTemplateCharacter, Log, All);
 

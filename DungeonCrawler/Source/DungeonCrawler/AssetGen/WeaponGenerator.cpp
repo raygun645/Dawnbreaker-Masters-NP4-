@@ -186,6 +186,9 @@ FWeaponStats AWeaponGenerator::GetWepStats() const
 	{
 		FinalStats = FinalStats + StockStatsMap[StockMeshComponent->SkeletalMesh];		
 	}
+
+	// Generate knockback based on damage, 50 is placeholder for now
+	FinalStats.KnockbackForce = 50 * FinalStats.Damage;
 	
 	return FinalStats;
 }

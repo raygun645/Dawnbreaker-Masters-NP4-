@@ -507,9 +507,10 @@ void ADungeonCrawlerCharacter::Attack()
 		{
 			ApplyStaminaChange(-StaminaCost);
 			float AttackDamage = CurrentWeapon->Stats.Damage;
+			float KnockbackForce = CurrentWeapon->Stats.KnockbackForce;
 			//float KnockbackForce = CurrentWeapon->Stats.KnockForce // Future development
 
-			OnPlayerAttack.Broadcast(-AttackDamage); // new logic for animations
+			OnPlayerAttack.Broadcast(-AttackDamage, KnockbackForce); // new logic for animations
 			
 			#pragma region // old attack function
 			// //Trace and trace params
