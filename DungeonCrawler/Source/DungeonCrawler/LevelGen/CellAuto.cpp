@@ -675,8 +675,7 @@ void ACellAuto::UpdateEnemyDormancy()
 			if (!EnemyData.bHasSpawned)
 			{
 				FActorSpawnParameters Params;
-				Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
-				//EnemyData.EnemyLocation.Z += 25; // offset fix again
+				Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButDontSpawnIfColliding;
 				
 				EnemyData.SpawnedInstance = GetWorld()->SpawnActor<AActor>(EnemyData.AssetClass, EnemyData.EnemyLocation, FRotator::ZeroRotator, Params);
 				EnemyData.bHasSpawned = true;

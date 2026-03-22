@@ -15,10 +15,12 @@ struct FWeaponStats
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	float Damage;
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite)
+	float KnockbackForce; // Knockback to be treated differently
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	float StaminaCost;
 
-	FWeaponStats() : Damage(0), StaminaCost(0) {}
+	FWeaponStats() : Damage(0), KnockbackForce(0), StaminaCost(0) {}
 
 	//never used this ether, used to add all stats together
 	//afternote - still don't really get what this does but its essentially a function? (I'm not even sure im using it (I checked, i am))
