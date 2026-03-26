@@ -23,6 +23,12 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Inventory")
 	int32 MaxInventorySlots = 5;
 
+	//this doesn't need an add function as its merely a value to increment/deincrement for healing
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Inventory")
+	int32 MaxHealingItems = 5;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Inventory")
+	int32 CurrentHealingItems;
+
 	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, category="Inventory")
 	TArray<AWeaponGenerator*> Weapons;
 

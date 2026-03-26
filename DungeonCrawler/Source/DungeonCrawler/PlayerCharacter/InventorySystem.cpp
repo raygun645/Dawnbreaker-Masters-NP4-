@@ -11,7 +11,8 @@ UInventorySystem::UInventorySystem()
 	// off to improve performance if you don't need them.
 	PrimaryComponentTick.bCanEverTick = true;
 
-	// ...
+	//inital amount of heals
+	CurrentHealingItems = MaxHealingItems;
 	
 }
 

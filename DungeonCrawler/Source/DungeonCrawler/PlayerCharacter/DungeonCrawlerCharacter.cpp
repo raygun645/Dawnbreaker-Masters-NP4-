@@ -213,6 +213,9 @@ void ADungeonCrawlerCharacter::SetupPlayerInputComponent(UInputComponent* Player
 		//sprint
 		EnhancedInputComponent->BindAction(SprintAction, ETriggerEvent::Started, this, &ADungeonCrawlerCharacter::StartSprint);
 		EnhancedInputComponent->BindAction(SprintAction, ETriggerEvent::Completed, this, &ADungeonCrawlerCharacter::EndSprint);
+
+		//healing
+		EnhancedInputComponent->BindAction(HealAction, ETriggerEvent::Triggered, this, &ADungeonCrawlerCharacter::Heal);
 	}
 	else
 	{
@@ -403,6 +406,17 @@ void ADungeonCrawlerCharacter::ApplyPlayerHealthChange(float Value)
 
 void ADungeonCrawlerCharacter::Heal()
 {
+	// if the inventory is valid and we have enough heals
+	if (InventorySystem && InventorySystem->CurrentHealingItems > 0)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Healing for %f") ,HealthRecoveryAmount);
+		InventorySystem->CurrentHealingItems--; //Deincrement healing items
+	}
+	else
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Ether yur system aint valid or you out of heals my boy"));
+	}
+	
 	/* TODO: Add this
 	 * So what you want to do is have the inventory system hold the values for the amount of healables you have left/How much they heal?
 	 * access them here to check firstly if you have any healables remaining and if so heal the amount, then deincrement the amount of
