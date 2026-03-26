@@ -105,10 +105,19 @@ public:
 	float Health;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PlayerStats | Health")
 	float MaxHealth;
+
+	//Passive healing prototype
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PlayerStats | Health")
 	float HealthRegenRate = 1.0f; //amount of health to add
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PlayerStats | Health")
 	float HealthRegenInterval = 1.0f; //How often to add health
+
+	//Active healing prototype
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
+	UInputAction* HealAction;
+	void Heal();
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PlayerStats | Health")
+	float HealthRecoveryAmount;
 
 	//HP regeneration
 	FTimerHandle HealthRegenTimerHandle;

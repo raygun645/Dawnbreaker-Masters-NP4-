@@ -401,6 +401,24 @@ void ADungeonCrawlerCharacter::ApplyPlayerHealthChange(float Value)
 
 }
 
+void ADungeonCrawlerCharacter::Heal()
+{
+	/* TODO: Add this
+	 * So what you want to do is have the inventory system hold the values for the amount of healables you have left/How much they heal?
+	 * access them here to check firstly if you have any healables remaining and if so heal the amount, then deincrement the amount of
+	 * heals you have left
+	 * Tweak the interaction function to check for healing items and if thats what you've collected then increment the
+	 * amount of healing items you have
+	 * You'll need a delegate to fire as well so the UI can catch when an healable has been collected
+	 * Then add an animation that runs when you heal to show that the player is in fact healing
+	 * also add an animation for when you have no healables
+	 * (possibly add a thing so that it only heals at a certain point in the animation (similar to attack) meaning that
+	 * it can be interupted but still cost the healable)
+	 * Get models for a healing item then attach the item to the players hand when healing (hide weapon then show when done)
+	 * 
+	 */
+}
+
 void ADungeonCrawlerCharacter::HealthRegen()
 {
 	//add health back with a consistent rate
