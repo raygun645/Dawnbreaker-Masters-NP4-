@@ -380,17 +380,17 @@ void ADungeonCrawlerCharacter::ApplyPlayerHealthChange(float Value)
 		}
 	}
 
-
 	//for the UI
 	OnHealthChanged.Broadcast(Health, MaxHealth);
 
+    //timer handle for passive health regen
 	if (!GetWorld()->GetTimerManager().IsTimerActive(HealthRegenTimerHandle))
 	{
 		GetWorld()->GetTimerManager().SetTimer(
 			HealthRegenTimerHandle,
 			this,
 			&ADungeonCrawlerCharacter::HealthRegen,
-			HealthRegenInterval,
+			GetWorld()->GetDeltaSeconds(),
 			true
 			);
 	}
@@ -462,7 +462,7 @@ void ADungeonCrawlerCharacter::ApplyStaminaChange(float Value)
 			StaminaRegenTimerHandle,
 			this,
 			&ADungeonCrawlerCharacter::StaminaRegen,
-			StaminaRegenInterval,
+			GetWorld()->GetDeltaSeconds(),
 			true
 			);
 		
@@ -473,7 +473,7 @@ void ADungeonCrawlerCharacter::ApplyStaminaChange(float Value)
 void ADungeonCrawlerCharacter::StaminaRegen()
 {
 	//add stamina back with a consistent rate
-	Stamina += StaminaRegenRate * StaminaRegenInterval;
+	Stamina += StaminaRegenRate * StaminaRegenInterval; 
 	Stamina = FMath::Clamp(Stamina, 0, MaxStamina);
 
 	OnStaminaChanged.Broadcast(Stamina,MaxStamina);
@@ -802,11 +802,32 @@ void ADungeonCrawlerCharacter::Interact()
 
 				if (HitItem)
 				{
-					float ValueToAdd = HitItem->Stats.Value;
-					Money += ValueToAdd;
-					HitItem->Destroy(false);
+					//if the item is a treasure, add its money
+					if (HitItem->Stats.IsTreasure == true)
+					{
+						float ValueToAdd = HitItem->Stats.Value;
+						Money += ValueToAdd;
+						OnMoneyChanged.Broadcast(Money);
+						HitItem->Destroy(false);
+					}
+					//if the item is a healing item, attempt to add to current healing item count
+					else if (HitItem->Stats.IsHealable == true)
+					{
+						//you have space
+						if (InventorySystem->CurrentHealingItems < InventorySystem->MaxHealingItems)
+						{
+							InventorySystem->CurrentHealingItems++;
+							HitItem->Destroy(false);
+						}
+						else //you have no space
+						{
+							//TODO: have like a message here for UI saying full/a sound to signify you have the max
+						}
+					}
 					
-					OnMoneyChanged.Broadcast(Money);
+					
+					
+					
 				}
 			}
 			else

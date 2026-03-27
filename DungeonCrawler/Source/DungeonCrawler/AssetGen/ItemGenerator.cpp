@@ -58,6 +58,19 @@ FItemStats AItemGenerator::GetItemStats() const
 		FinalStats = FinalStats + ItemStatsMap[ItemMeshComponent->SkeletalMesh];		
 	}
 
+	int32 TreasureOrHeal = FMath::RandRange(0, 1); //switch this to be an enum at some point maybe
+	switch (TreasureOrHeal)
+	{
+		case 0: //Is a Treasure
+			FinalStats.IsTreasure = true;
+			break;
+		case 1: //Is a healable
+			FinalStats.IsHealable = true;
+			break;
+		default:
+		    break;
+	}
+	
 	return FinalStats;
 }
 

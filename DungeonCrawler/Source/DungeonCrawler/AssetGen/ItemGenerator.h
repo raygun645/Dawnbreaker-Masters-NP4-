@@ -12,9 +12,16 @@ struct FItemStats
 	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	float Value;
+	bool IsTreasure;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	bool IsHealable;
 	
-	FItemStats() : Value(0) {}
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	float Value;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	float HealingValue; //unused for now
+	
+	FItemStats() : IsTreasure(false), IsHealable(false), Value(0), HealingValue(0){}
 
 	//never used this ether, used to add all stats together
 	//afternote - still don't really get what this does but its essentially a function? (I'm not even sure im using it (I checked, i am))
