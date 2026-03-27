@@ -11,7 +11,8 @@ UInventorySystem::UInventorySystem()
 	// off to improve performance if you don't need them.
 	PrimaryComponentTick.bCanEverTick = true;
 
-	// ...
+	//inital amount of heals
+	CurrentHealingItems = MaxHealingItems;
 	
 }
 
@@ -69,6 +70,10 @@ void UInventorySystem::PrintInventoryToScreen()
 			GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, DebugMessage);
 		}
 	}
+
+	//debug string for healing items
+	FString HealingDebugMessage = FString::Printf(TEXT("Healing Items - %i/%i"), CurrentHealingItems, MaxHealingItems);
+	GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Cyan, HealingDebugMessage);
 
 	//title for the debug info
 	GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Green, TEXT("___ INVENTORY ___"));

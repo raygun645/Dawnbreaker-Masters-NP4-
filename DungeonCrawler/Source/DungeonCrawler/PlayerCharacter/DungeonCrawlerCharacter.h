@@ -106,25 +106,24 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PlayerStats | Health")
 	float MaxHealth;
 
-	//Passive healing prototype
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PlayerStats | Health")
-	float HealthRegenRate = 1.0f; //amount of health to add
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PlayerStats | Health")
-	float HealthRegenInterval = 1.0f; //How often to add health
-
-	//Active healing prototype
+	//Active healing 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
 	UInputAction* HealAction;
 	void Heal();
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PlayerStats | Health")
 	float HealthRecoveryAmount;
 
-	//HP regeneration
+	//HP regeneration & Timer properties for adding health over time 
 	FTimerHandle HealthRegenTimerHandle;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "PlayerStats | Health")
+	float HealthRegenRate = 1.0f; 
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "PlayerStats | Health")
+	float HealthRegenInterval = 0.5f; 
 	void HealthRegen();
 
+	//used for damage, can be called by enemies
 	UFUNCTION(BlueprintCallable, Category = "PlayerStats | Health")
-	void ApplyPlayerHealthChange(float Value); //used for damage, can be called by enemies
+	void ApplyPlayerHealthChange(float Value); 
 	UPROPERTY(BlueprintAssignable, Category = "PlayerStats | Health")
 	FOnPlayerHealthChanged OnHealthChanged;
 	
@@ -137,13 +136,13 @@ public:
 	float Stamina;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PlayerStats | Stamina")
 	float MaxStamina;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PlayerStats | Stamina")
-	float StaminaRegenRate = 5.0f; //amount of stamina to add
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PlayerStats | Stamina")
-	float StaminaRegenInterval = 0.1f; //How often to add stamina
 
-	//stamina regeneration
+	//stamina regeneration & Timer properties for adding stamina over time 
 	FTimerHandle StaminaRegenTimerHandle;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "PlayerStats | Stamina")
+	float StaminaRegenRate = 5.0f; 
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "PlayerStats | Stamina")
+	float StaminaRegenInterval = 0.1f;
 	void StaminaRegen();
 	
 	UFUNCTION(BlueprintCallable, Category = "PlayerStats | Stamina")
@@ -151,7 +150,6 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "PlayerStats | Stamina")
 	FOnPlayerStaminaChanged OnStaminaChanged;
 	
-
 	//score/money
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = PlayerStats)
 	float Money;
