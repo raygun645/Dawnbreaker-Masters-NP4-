@@ -383,18 +383,6 @@ void ADungeonCrawlerCharacter::ApplyPlayerHealthChange(float Value)
 	//for the UI
 	OnHealthChanged.Broadcast(Health, MaxHealth);
 
-    //timer handle for passive health regen
-	if (!GetWorld()->GetTimerManager().IsTimerActive(HealthRegenTimerHandle))
-	{
-		GetWorld()->GetTimerManager().SetTimer(
-			HealthRegenTimerHandle,
-			this,
-			&ADungeonCrawlerCharacter::HealthRegen,
-			GetWorld()->GetDeltaSeconds(),
-			true
-			);
-	}
-
 	if (Health <= 0)
 	{
 		//clear all timers if player is dead
@@ -411,6 +399,16 @@ void ADungeonCrawlerCharacter::Heal()
 	{
 		UE_LOG(LogTemp, Warning, TEXT("Healing for %f") ,HealthRecoveryAmount);
 		InventorySystem->CurrentHealingItems--; //Deincrement healing items
+
+		//heal even if the timer is valid (overheal with multiple uses)
+		GetWorld()->GetTimerManager().SetTimer(
+			HealthRegenTimerHandle,
+			this,
+			&ADungeonCrawlerCharacter::HealthRegen,
+			GetWorld()->GetDeltaSeconds(),
+			true
+			);
+		
 	}
 	else
 	{
@@ -418,12 +416,7 @@ void ADungeonCrawlerCharacter::Heal()
 	}
 	
 	/* TODO: Add this
-	 * So what you want to do is have the inventory system hold the values for the amount of healables you have left/How much they heal?
-	 * access them here to check firstly if you have any healables remaining and if so heal the amount, then deincrement the amount of
-	 * heals you have left
-	 * Tweak the interaction function to check for healing items and if thats what you've collected then increment the
-	 * amount of healing items you have
-	 * You'll need a delegate to fire as well so the UI can catch when an healable has been collected
+	 * You'll need a delegate to fire as well so the UI can catch when an healable has been collected/used
 	 * Then add an animation that runs when you heal to show that the player is in fact healing
 	 * also add an animation for when you have no healables
 	 * (possibly add a thing so that it only heals at a certain point in the animation (similar to attack) meaning that
@@ -435,16 +428,21 @@ void ADungeonCrawlerCharacter::Heal()
 
 void ADungeonCrawlerCharacter::HealthRegen()
 {
+	//Timer system for healing items
+	static float Timer = 0.0f;
 	//add health back with a consistent rate
 	Health += HealthRegenRate * HealthRegenInterval; 
 	Health = FMath::Clamp(Health, 0, MaxHealth);
 
+	Timer += 0.5f;
+
 	OnHealthChanged.Broadcast(Health,MaxHealth);
 
-	if (Health >= MaxHealth)
+	if (Health >= MaxHealth || Timer == HealthRecoveryAmount)
 	{
 		//clear timer if health is max
 		GetWorld()->GetTimerManager().ClearTimer(HealthRegenTimerHandle);
+		Timer = 0.0f;
 	}
 }
 
