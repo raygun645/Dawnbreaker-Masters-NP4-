@@ -397,17 +397,21 @@ void ADungeonCrawlerCharacter::Heal()
 	// if the inventory is valid and we have enough heals
 	if (InventorySystem && InventorySystem->CurrentHealingItems > 0)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("Healing for %f") ,HealthRecoveryAmount);
+		UE_LOG(LogTemp, Warning, TEXT("Healing for %f") ,HealAmount);
 		InventorySystem->CurrentHealingItems--; //Deincrement healing items
+		PendingRegen += HealAmount; //pool regen amount
 
-		//heal even if the timer is valid (overheal with multiple uses)
-		GetWorld()->GetTimerManager().SetTimer(
-			HealthRegenTimerHandle,
-			this,
-			&ADungeonCrawlerCharacter::HealthRegen,
-			GetWorld()->GetDeltaSeconds(),
-			true
-			);
+		//if timer isnt already valid, start one
+		if (!GetWorld()->GetTimerManager().IsTimerActive(HealthRegenTimerHandle))
+		{
+			GetWorld()->GetTimerManager().SetTimer(
+				HealthRegenTimerHandle,
+				this,
+				&ADungeonCrawlerCharacter::HealthRegen,
+				GetWorld()->GetDeltaSeconds(),
+				true
+				);
+		}
 		
 	}
 	else
@@ -428,21 +432,26 @@ void ADungeonCrawlerCharacter::Heal()
 
 void ADungeonCrawlerCharacter::HealthRegen()
 {
-	//Timer system for healing items
-	static float Timer = 0.0f;
-	//add health back with a consistent rate
-	Health += HealthRegenRate * HealthRegenInterval; 
+	float HealthPerTick = HealAmount * HealthRegenInterval;
+
+	// if theres not enough left in the pool, set it to whats left
+	if (PendingRegen < HealthPerTick)
+	{
+		HealthPerTick = PendingRegen;
+	}
+	
+	Health += HealthPerTick; 
 	Health = FMath::Clamp(Health, 0, MaxHealth);
 
-	Timer += 0.5f;
+	PendingRegen -= HealthPerTick; // tick the bucket down
 
 	OnHealthChanged.Broadcast(Health,MaxHealth);
 
-	if (Health >= MaxHealth || Timer == HealthRecoveryAmount)
+	if (Health >= MaxHealth || PendingRegen <= 0)
 	{
-		//clear timer if health is max
+		//clear timer and pool if health is max or theres no more regeneration
 		GetWorld()->GetTimerManager().ClearTimer(HealthRegenTimerHandle);
-		Timer = 0.0f;
+		PendingRegen = 0.0f; 
 	}
 }
 

@@ -110,15 +110,15 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
 	UInputAction* HealAction;
 	void Heal();
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PlayerStats | Health")
-	float HealthRecoveryAmount;
 
 	//HP regeneration & Timer properties for adding health over time 
 	FTimerHandle HealthRegenTimerHandle;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PlayerStats | Health")
+	float HealAmount = 25.0f; 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "PlayerStats | Health")
-	float HealthRegenRate = 1.0f; 
+	float HealthRegenInterval = 0.03f;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "PlayerStats | Health")
-	float HealthRegenInterval = 0.5f; 
+	float PendingRegen = 0.0f; 
 	void HealthRegen();
 
 	//used for damage, can be called by enemies
