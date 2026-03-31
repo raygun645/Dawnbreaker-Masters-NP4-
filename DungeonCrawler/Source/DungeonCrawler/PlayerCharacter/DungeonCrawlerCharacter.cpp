@@ -826,9 +826,19 @@ void ADungeonCrawlerCharacter::Interact()
 						//you have space
 						if (InventorySystem->CurrentHealingItems < InventorySystem->MaxHealingItems)
 						{
-							InventorySystem->CurrentHealingItems++;
+							// if the amount exceeds the max, set it to max
+							if (HitItem->Stats.HealablesToAdd + InventorySystem->CurrentHealingItems > InventorySystem->MaxHealingItems)
+							{
+								InventorySystem->CurrentHealingItems = InventorySystem->MaxHealingItems;
+							}
+							else
+							{
+								InventorySystem->CurrentHealingItems += HitItem->Stats.HealablesToAdd;
+							}
+
 							OnHeal.Broadcast(InventorySystem->CurrentHealingItems);
 							HitItem->Destroy(false);
+							
 						}
 						else //you have no space
 						{
