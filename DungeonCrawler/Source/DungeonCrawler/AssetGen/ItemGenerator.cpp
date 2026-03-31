@@ -61,11 +61,13 @@ FItemStats AItemGenerator::GetItemStats() const
 	int32 TreasureOrHeal = FMath::RandRange(0, 1); //switch this to be an enum at some point maybe
 	switch (TreasureOrHeal)
 	{
-		case 0: //Is a Treasure
+		case 0: //Is a Treasure, no heals to add
 			FinalStats.IsTreasure = true;
+			FinalStats.HealablesToAdd = 0.0f;
 			break;
-		case 1: //Is a healable
+		case 1: //Is a healable, not worth anything
 			FinalStats.IsHealable = true;
+			FinalStats.Value = 0.0f;
 			break;
 		default:
 		    break;

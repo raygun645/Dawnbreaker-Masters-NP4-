@@ -19,9 +19,9 @@ struct FItemStats
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	float Value;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	float HealingValue; //unused for now
+	float HealablesToAdd; //unused for now
 	
-	FItemStats() : IsTreasure(false), IsHealable(false), Value(0), HealingValue(0){}
+	FItemStats() : IsTreasure(false), IsHealable(false), Value(0), HealablesToAdd(0){}
 
 	//never used this ether, used to add all stats together
 	//afternote - still don't really get what this does but its essentially a function? (I'm not even sure im using it (I checked, i am))
