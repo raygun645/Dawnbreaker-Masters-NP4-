@@ -21,6 +21,7 @@ class AWeaponGenerator;
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnPlayerHealthChanged, float, CurrentHealth, float, MaxHealth);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnPlayerStaminaChanged, float, CurrentStam, float, MaxStam);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnPlayerMoneyChanged, float, CurrentMoney);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnHealAmountChanged, float, CurrentHealableAmount);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnPlayerDeath);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnWeaponChanged, float, WeaponSlot);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnPlayerAttack, float, DamageToDeal, float, KnockbackForce);
@@ -110,6 +111,9 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
 	UInputAction* HealAction;
 	void Heal();
+
+	UPROPERTY(BlueprintAssignable, Category = "PlayerStats | Health")
+	FOnHealAmountChanged OnHeal;
 
 	//HP regeneration & Timer properties for adding health over time 
 	FTimerHandle HealthRegenTimerHandle;

@@ -112,6 +112,7 @@ void ADungeonCrawlerCharacter::BeginPlay()
 	//Inital broadcast to catch UI issues
 	OnHealthChanged.Broadcast(Health, MaxHealth);
 	OnStaminaChanged.Broadcast(Stamina,MaxStamina);
+	OnHeal.Broadcast(InventorySystem->CurrentHealingItems);
 	
 }
 
@@ -399,6 +400,8 @@ void ADungeonCrawlerCharacter::Heal()
 	{
 		UE_LOG(LogTemp, Warning, TEXT("Healing for %f") ,HealAmount);
 		InventorySystem->CurrentHealingItems--; //Deincrement healing items
+		OnHeal.Broadcast(InventorySystem->CurrentHealingItems); //broadcast for the UI
+		
 		PendingRegen += HealAmount; //pool regen amount
 
 		//if timer isnt already valid, start one
@@ -824,6 +827,7 @@ void ADungeonCrawlerCharacter::Interact()
 						if (InventorySystem->CurrentHealingItems < InventorySystem->MaxHealingItems)
 						{
 							InventorySystem->CurrentHealingItems++;
+							OnHeal.Broadcast(InventorySystem->CurrentHealingItems);
 							HitItem->Destroy(false);
 						}
 						else //you have no space
