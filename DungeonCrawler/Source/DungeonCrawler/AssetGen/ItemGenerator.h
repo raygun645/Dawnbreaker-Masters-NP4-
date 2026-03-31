@@ -6,22 +6,28 @@
 #include "GameFramework/Actor.h"
 #include "ItemGenerator.generated.h"
 
+UENUM(BlueprintType) 
+enum class EItemType : uint8
+{
+	Treasure,
+	Healable,
+	MAX
+};
+
 USTRUCT (BlueprintType)
 struct FItemStats
 {
 	GENERATED_BODY()
-
+	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	bool IsTreasure;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	bool IsHealable;
+	EItemType ItemType;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	float Value;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	float HealablesToAdd; //unused for now
 	
-	FItemStats() : IsTreasure(false), IsHealable(false), Value(0), HealablesToAdd(0){}
+	FItemStats() :  ItemType(), Value(0), HealablesToAdd(0) {}
 
 	//never used this ether, used to add all stats together
 	//afternote - still don't really get what this does but its essentially a function? (I'm not even sure im using it (I checked, i am))

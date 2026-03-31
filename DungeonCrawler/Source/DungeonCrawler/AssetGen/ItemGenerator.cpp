@@ -58,15 +58,16 @@ FItemStats AItemGenerator::GetItemStats() const
 		FinalStats = FinalStats + ItemStatsMap[ItemMeshComponent->SkeletalMesh];		
 	}
 
-	int32 TreasureOrHeal = FMath::RandRange(0, 1); //switch this to be an enum at some point maybe
-	switch (TreasureOrHeal)
+	//get a random item type from the enum using the MAX - 1
+	int32 RandomIndex = FMath::RandRange(0, static_cast<int32>(EItemType::MAX) - 1); 
+	FinalStats.ItemType = static_cast<EItemType>(RandomIndex);
+	
+	switch (FinalStats.ItemType)
 	{
-		case 0: //Is a Treasure, no heals to add
-			FinalStats.IsTreasure = true;
+		case EItemType::Treasure: //Is a Treasure, no heals to add
 			FinalStats.HealablesToAdd = 0.0f;
 			break;
-		case 1: //Is a healable, not worth anything
-			FinalStats.IsHealable = true;
+		case EItemType::Healable: //Is a healable, not worth anything
 			FinalStats.Value = 0.0f;
 			break;
 		default:

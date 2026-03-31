@@ -813,7 +813,7 @@ void ADungeonCrawlerCharacter::Interact()
 				if (HitItem)
 				{
 					//if the item is a treasure, add its money
-					if (HitItem->Stats.IsTreasure == true)
+					if (HitItem->Stats.ItemType == EItemType::Treasure)
 					{
 						float ValueToAdd = HitItem->Stats.Value;
 						Money += ValueToAdd;
@@ -821,7 +821,7 @@ void ADungeonCrawlerCharacter::Interact()
 						HitItem->Destroy(false);
 					}
 					//if the item is a healing item, attempt to add to current healing item count
-					else if (HitItem->Stats.IsHealable == true)
+					else if (HitItem->Stats.ItemType == EItemType::Healable)
 					{
 						//you have space
 						if (InventorySystem->CurrentHealingItems < InventorySystem->MaxHealingItems)
