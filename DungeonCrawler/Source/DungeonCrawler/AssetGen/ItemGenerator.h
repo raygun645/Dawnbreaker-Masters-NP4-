@@ -29,6 +29,7 @@ struct FItemStats
 	{
 		FItemStats result;
 		result.Value = Value + Other.Value;
+		result.HealablesToAdd = Value + Other.HealablesToAdd;
 		return result;
 	}
 };
