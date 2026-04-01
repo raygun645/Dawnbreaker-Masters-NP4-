@@ -374,7 +374,12 @@ void ADungeonCrawlerCharacter::ApplyPlayerHealthChange(float Value)
 
 	if (Value < 0) //aka if its damage
 	{
-		EndSprint(); // stop sprinting if hit
+		// stop sprinting and healing if hit
+		EndSprint(); 
+		if (GetWorld()->GetTimerManager().IsTimerActive(HealthRegenTimerHandle))
+		{
+			GetWorld()->GetTimerManager().ClearTimer(HealthRegenTimerHandle);
+		}
 		if (HitReactionMontage)
 		{
 			PlayAnimMontage(HitReactionMontage, 1.0f);
@@ -423,8 +428,7 @@ void ADungeonCrawlerCharacter::Heal()
 		UE_LOG(LogTemp, Warning, TEXT("Ether yur system aint valid or you out of heals my boy"));
 	}
 	
-	/* TODO: Add this 
-	 * Then add an animation that runs when you heal to show that the player is in fact healing
+	/* TODO: Add this
 	 * also add an animation for when you have no healables
 	 * (possibly add a thing so that it only heals at a certain point in the animation (similar to attack) meaning that
 	 * it can be interupted but still cost the healable)
