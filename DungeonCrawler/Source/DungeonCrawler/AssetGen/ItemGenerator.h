@@ -23,9 +23,9 @@ struct FItemStats
 	EItemType ItemType;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	float Value;
+	float Value; //value for treasure
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	float HealablesToAdd; //unused for now
+	float HealablesToAdd; //healables to add if its a healable
 	
 	FItemStats() :  ItemType(), Value(0), HealablesToAdd(0) {}
 

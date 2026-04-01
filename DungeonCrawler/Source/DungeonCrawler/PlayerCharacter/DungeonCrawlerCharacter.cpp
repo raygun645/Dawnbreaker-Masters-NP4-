@@ -400,6 +400,7 @@ void ADungeonCrawlerCharacter::Heal()
 	{
 		UE_LOG(LogTemp, Warning, TEXT("Healing for %f") ,HealAmount);
 		InventorySystem->CurrentHealingItems--; //Deincrement healing items
+		PlayAnimMontage(HealMontage, 1); //play heal montage
 		OnHeal.Broadcast(InventorySystem->CurrentHealingItems); //broadcast for the UI
 		
 		PendingRegen += HealAmount; //pool regen amount
@@ -422,8 +423,7 @@ void ADungeonCrawlerCharacter::Heal()
 		UE_LOG(LogTemp, Warning, TEXT("Ether yur system aint valid or you out of heals my boy"));
 	}
 	
-	/* TODO: Add this
-	 * You'll need a delegate to fire as well so the UI can catch when an healable has been collected/used
+	/* TODO: Add this 
 	 * Then add an animation that runs when you heal to show that the player is in fact healing
 	 * also add an animation for when you have no healables
 	 * (possibly add a thing so that it only heals at a certain point in the animation (similar to attack) meaning that
@@ -631,9 +631,17 @@ void ADungeonCrawlerCharacter::Dodge()
 {
 	if (isDodging == false && Stamina >= DodgeCost)
 	{
+		//if when we dodge we are regenerating, clear regeneration
+		if (GetWorld()->GetTimerManager().IsTimerActive(StaminaRegenTimerHandle))
+		{
+			GetWorld()->GetTimerManager().ClearTimer(StaminaRegenTimerHandle);
+		}
+		
 		isDodging = true;
 
-		ApplyStaminaChange(-DodgeCost);
+		//rather than use ApplyStaminaChange, remove it manually then start regen once dodge is over
+		Stamina -= DodgeCost;
+		OnStaminaChanged.Broadcast(Stamina,MaxStamina);
 
 		GetMesh()->SetCollisionProfileName("DodgeProfile", true);
 		
@@ -742,6 +750,7 @@ void ADungeonCrawlerCharacter::HandleMontageEnded(UAnimMontage* Montage, bool bI
 		Montage == DodgeRightMontage)
 	{
 		isDodging = false;
+		ApplyStaminaChange(0.1f); //kickstart stamina recovery
 		GetMesh()->SetCollisionProfileName("PlayerProfile", true);
 	}
 }
@@ -789,6 +798,9 @@ void ADungeonCrawlerCharacter::Interact()
 		
 		if (TraceHit)
 		{
+			//play if you have hit an item
+			PlayAnimMontage(InteractMontage, 1);
+			
 			// if its a weapon
 			if (TraceHit->ActorHasTag(FName("Weapon")))
 			{

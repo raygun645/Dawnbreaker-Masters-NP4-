@@ -125,12 +125,19 @@ public:
 	float PendingRegen = 0.0f; 
 	void HealthRegen();
 
+	//heal montage
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Anims)
+	UAnimMontage* HealMontage;
+
 	//used for damage, can be called by enemies
 	UFUNCTION(BlueprintCallable, Category = "PlayerStats | Health")
 	void ApplyPlayerHealthChange(float Value); 
 	UPROPERTY(BlueprintAssignable, Category = "PlayerStats | Health")
 	FOnPlayerHealthChanged OnHealthChanged;
-	
+
+	//hit reaction
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Anims)
+	UAnimMontage* HitReactionMontage;
 	//player death
 	UPROPERTY(BlueprintAssignable, Category = PlayerStats)
 	FOnPlayerDeath OnPlayerDeath;
@@ -171,7 +178,6 @@ public:
 	UInventorySystem* InventorySystem;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
 	UInputAction* InventoryAction;
-
 	void AccessInventory();
 	bool IsInventoryOpen;
 
@@ -195,7 +201,6 @@ public:
 	//Dodge and dodge action
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
 	UInputAction* DodgeAction;
-
 	void Dodge();
 	EDodgeDirection GetDodgeDirection();
 	bool isDodging;
@@ -206,7 +211,6 @@ public:
 	//Sprint and sprint action
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
 	UInputAction* SprintAction;
-
 	void StartSprint();
 	void EndSprint();
 	bool isSprinting;
@@ -226,10 +230,6 @@ public:
 	UFUNCTION() // for handling a dodge end
 	void HandleMontageEnded(UAnimMontage* Montage, bool bInterupted);
 
-	//hit reaction
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Combat)
-	UAnimMontage* HitReactionMontage;
-
 	//enemies killed
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	float EnemiesKilled;
@@ -237,8 +237,11 @@ public:
 	//interact function and input
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
 	UInputAction* InteractAction;
-
 	void Interact();
+
+	//interact montage
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Anims)
+	UAnimMontage* InteractMontage;
 
 	//Weapon equip and input
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Combat)
