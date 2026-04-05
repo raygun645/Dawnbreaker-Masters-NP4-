@@ -825,12 +825,15 @@ void ADungeonCrawlerCharacter::Interact()
 			if (TraceHit->ActorHasTag(FName("Item")))
 			{
 				AItemGenerator* HitItem = Cast<AItemGenerator>(TraceHit);
+				UE_LOG(LogTemp, Warning, TEXT("ITEM VALID CHECK"));
 
 				if (HitItem)
 				{
+					UE_LOG(LogTemp, Warning, TEXT("ITEM VALID"));
 					//if the item is a treasure, add its money
 					if (HitItem->Stats.ItemType == EItemType::Treasure)
 					{
+						UE_LOG(LogTemp, Warning, TEXT("TREASURE"));
 						float ValueToAdd = HitItem->Stats.Value;
 						Money += ValueToAdd;
 						OnMoneyChanged.Broadcast(Money);
@@ -839,6 +842,7 @@ void ADungeonCrawlerCharacter::Interact()
 					//if the item is a healing item, attempt to add to current healing item count
 					else if (HitItem->Stats.ItemType == EItemType::Healable)
 					{
+						UE_LOG(LogTemp, Warning, TEXT("HEALS"));
 						//you have space
 						if (InventorySystem->CurrentHealingItems < InventorySystem->MaxHealingItems)
 						{
