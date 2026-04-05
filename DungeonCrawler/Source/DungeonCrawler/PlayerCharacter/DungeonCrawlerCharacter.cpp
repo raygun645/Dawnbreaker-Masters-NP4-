@@ -430,8 +430,6 @@ void ADungeonCrawlerCharacter::Heal()
 	
 	/* TODO: Add this
 	 * also add an animation for when you have no healables
-	 * (possibly add a thing so that it only heals at a certain point in the animation (similar to attack) meaning that
-	 * it can be interupted but still cost the healable)
 	 * Get models for a healing item then attach the item to the players hand when healing (hide weapon then show when done)
 	 * 
 	 */
