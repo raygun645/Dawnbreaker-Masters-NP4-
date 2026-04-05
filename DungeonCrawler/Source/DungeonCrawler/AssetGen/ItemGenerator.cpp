@@ -8,12 +8,11 @@
 AItemGenerator::AItemGenerator()
 {
 	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
-	PrimaryActorTick.bCanEverTick = false;
-	
-	//generic root
+	PrimaryActorTick.bCanEverTick = true;
+
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
     
-	ItemMeshComponent = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("ItemMesh"));
+	ItemMeshComponent = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("ItemMesh"));
 	ItemMeshComponent->SetupAttachment(RootComponent);
 	SetActorEnableCollision(true);
 
@@ -39,23 +38,21 @@ void AItemGenerator::OnConstruction(const FTransform& Transform)
 
 void AItemGenerator::GenerateItemMesh()
 {
-	//same thing we did with enemies
 	if (ItemMeshes.Num() > 0)
 	{
 		//creates random index and sets the skeletal mesh randomly 
 		int32 RandomIndex = FMath::RandRange(0, ItemMeshes.Num() - 1);
-		ItemMeshComponent->SetSkeletalMesh(ItemMeshes[RandomIndex]);
+		ItemMeshComponent->SetStaticMesh(ItemMeshes[RandomIndex]);
 	}
 }
 
 FItemStats AItemGenerator::GetItemStats() const
 {
-	//exact same as enemies since its just one mesh
 	FItemStats FinalStats;
 
-	if (ItemMeshComponent && ItemMeshComponent->SkeletalMesh && ItemStatsMap.Contains(ItemMeshComponent->SkeletalMesh))
+	if (ItemMeshComponent && ItemMeshComponent->GetStaticMesh() && ItemStatsMap.Contains(ItemMeshComponent->GetStaticMesh()))
 	{
-		FinalStats = FinalStats + ItemStatsMap[ItemMeshComponent->SkeletalMesh];		
+		FinalStats = FinalStats + ItemStatsMap[ItemMeshComponent->GetStaticMesh()];		
 	}
 
 	//get a random item type from the enum using the MAX - 1
@@ -64,18 +61,16 @@ FItemStats AItemGenerator::GetItemStats() const
 	
 	switch (FinalStats.ItemType)
 	{
-		case EItemType::Treasure: //Is a Treasure, no heals to add
-			FinalStats.HealablesToAdd = 0.0f;
-			break;
-		case EItemType::Healable: //Is a healable, not worth anything
-			FinalStats.Value = 0.0f;
-			break;
-		default:
-		    break;
+	case EItemType::Treasure: //Is a Treasure, no heals to add
+		FinalStats.HealablesToAdd = 0.0f;
+		break;
+	case EItemType::Healable: //Is a healable, not worth anything
+		FinalStats.Value = 0.0f;
+		break;
+	default:
+		break;
 	}
 	
 	return FinalStats;
 }
-
-
 

@@ -39,12 +39,10 @@ struct FItemStats
 		return result;
 	}
 };
-
 UCLASS()
 class DUNGEONCRAWLER_API AItemGenerator : public AActor
 {
 	GENERATED_BODY()
-
 
 public:
 	// Sets default values for this actor's properties
@@ -62,15 +60,14 @@ private:
 	void GenerateItemMesh();
 
 	UPROPERTY(EditAnywhere,BlueprintReadWrite, meta = (AllowPrivateAccess = "true"))
-	USkeletalMeshComponent* ItemMeshComponent;
+	UStaticMeshComponent* ItemMeshComponent;
 
 	UPROPERTY(EditAnywhere)
-	TArray<USkeletalMesh*> ItemMeshes;
+	TArray<UStaticMesh*> ItemMeshes;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Stats", meta = (AllowPrivateAccess = "true"))
-	TMap<USkeletalMesh*, FItemStats> ItemStatsMap;
+	TMap<UStaticMesh*, FItemStats> ItemStatsMap;
 
 	UFUNCTION(BlueprintCallable, Category = "Stats")
 	FItemStats GetItemStats() const;
-
 };

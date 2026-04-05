@@ -13,9 +13,8 @@
 #include "InventorySystem.h"
 #include "Blueprint/UserWidget.h"
 #include "DungeonCrawler/DungeonCrawler.h"
-#include "DungeonCrawler/AssetGen/ItemGenerator.h"
 #include "DungeonCrawler/AssetGen/EnemyGenerator.h"
-#include "DungeonCrawler/AssetGen/ItemGeneratorV2.h"
+#include "DungeonCrawler/AssetGen/ItemGenerator.h"
 #include "DungeonCrawler/AssetGen/WeaponGenerator.h"
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetMathLibrary.h"
@@ -825,12 +824,12 @@ void ADungeonCrawlerCharacter::Interact()
 			// if its an item
 			if (TraceHit->ActorHasTag(FName("Item")))
 			{
-				AItemGeneratorV2* HitItem = Cast<AItemGeneratorV2>(TraceHit);
+				AItemGenerator* HitItem = Cast<AItemGenerator>(TraceHit);
 
 				if (HitItem)
 				{
 					//if the item is a treasure, add its money
-					if (HitItem->Stats.ItemType == EItemTypeV2::Treasure)
+					if (HitItem->Stats.ItemType == EItemType::Treasure)
 					{
 						float ValueToAdd = HitItem->Stats.Value;
 						Money += ValueToAdd;
@@ -838,7 +837,7 @@ void ADungeonCrawlerCharacter::Interact()
 						HitItem->Destroy(false);
 					}
 					//if the item is a healing item, attempt to add to current healing item count
-					else if (HitItem->Stats.ItemType == EItemTypeV2::Healable)
+					else if (HitItem->Stats.ItemType == EItemType::Healable)
 					{
 						//you have space
 						if (InventorySystem->CurrentHealingItems < InventorySystem->MaxHealingItems)
