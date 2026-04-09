@@ -111,6 +111,12 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
 	UInputAction* HealAction;
 	void Heal();
+	
+	//Static mesh and comp for healing item
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	UStaticMeshComponent* HealingItemComponent;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PlayerStats | Health")
+	UStaticMesh* HealingItem; //future development with different items
 
 	UPROPERTY(BlueprintAssignable, Category = "PlayerStats | Health")
 	FOnHealAmountChanged OnHeal;

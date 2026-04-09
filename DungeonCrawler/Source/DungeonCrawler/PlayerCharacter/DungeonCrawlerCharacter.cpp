@@ -64,6 +64,9 @@ ADungeonCrawlerCharacter::ADungeonCrawlerCharacter()
 	// Create overlap capsule
 	OverlapCapsule = CreateDefaultSubobject<UCapsuleComponent>(TEXT("OverlapCapsule"));
 	OverlapCapsule->SetupAttachment(RootComponent);
+	
+	HealingItemComponent = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("HealingItem"));
+	HealingItemComponent->SetupAttachment(GetMesh());
 
 	// Note: The skeletal mesh and anim blueprint references on the Mesh component (inherited from Character) 
 	// are set in the derived blueprint asset named ThirdPersonCharacter (to avoid direct content references in C++)
@@ -92,6 +95,11 @@ void ADungeonCrawlerCharacter::BeginPlay()
 	Super::BeginPlay();
 	
 	InventorySystem->Weapons.Empty();
+	
+	HealingItemComponent->SetHiddenInGame(true);
+	
+	FAttachmentTransformRules AttachmentRules(EAttachmentRule::SnapToTarget, true);
+	HealingItemComponent->AttachToComponent(GetMesh(), AttachmentRules, FName("Hand_L_Pot"));
 
 	//setup logic for player UI
 	if (IsLocallyControlled() && PlayerStatsWidgetClass)
@@ -404,7 +412,8 @@ void ADungeonCrawlerCharacter::Heal()
 	if (InventorySystem && InventorySystem->CurrentHealingItems > 0)
 	{
 		UE_LOG(LogTemp, Warning, TEXT("Healing for %f") ,HealAmount);
-		InventorySystem->CurrentHealingItems--; //Deincrement healing items
+		InventorySystem->CurrentHealingItems--;//Deincrement healing items
+		HealingItemComponent->SetHiddenInGame(false); //show the potion
 		PlayAnimMontage(HealMontage, 1); //play heal montage
 		OnHeal.Broadcast(InventorySystem->CurrentHealingItems); //broadcast for the UI
 		
@@ -430,8 +439,6 @@ void ADungeonCrawlerCharacter::Heal()
 	
 	/* TODO: Add this
 	 * also add an animation for when you have no healables
-	 * Get models for a healing item then attach the item to the players hand when healing (hide weapon then show when done)
-	 * 
 	 */
 }
 
@@ -552,7 +559,6 @@ void ADungeonCrawlerCharacter::Attack()
 			ApplyStaminaChange(-StaminaCost);
 			float AttackDamage = CurrentWeapon->Stats.Damage;
 			float KnockbackForce = CurrentWeapon->Stats.KnockbackForce;
-			//float KnockbackForce = CurrentWeapon->Stats.KnockForce // Future development
 
 			OnPlayerAttack.Broadcast(-AttackDamage, KnockbackForce); // new logic for animations
 			
@@ -754,6 +760,12 @@ void ADungeonCrawlerCharacter::HandleMontageEnded(UAnimMontage* Montage, bool bI
 		isDodging = false;
 		ApplyStaminaChange(0.1f); //kickstart stamina recovery
 		GetMesh()->SetCollisionProfileName("PlayerProfile", true);
+	}
+	
+	if (Montage == HealMontage)
+	{
+		//hide healing potion after use
+		HealingItemComponent->SetHiddenInGame(true);
 	}
 }
 
