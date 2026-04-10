@@ -890,9 +890,6 @@ void ADungeonCrawlerCharacter::Interact()
 						}
 					}
 					
-					
-					
-					
 				}
 			}
 			else
