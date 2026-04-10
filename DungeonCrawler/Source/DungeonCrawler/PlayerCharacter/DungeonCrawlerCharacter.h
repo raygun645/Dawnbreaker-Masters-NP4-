@@ -307,6 +307,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Audio)
 	USoundBase* PickupSound;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Audio)
+	USoundBase* MoneySound;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Audio)
+	USoundBase* ErrorSound;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Audio)
 	USoundBase* EquipSound;
 	
 

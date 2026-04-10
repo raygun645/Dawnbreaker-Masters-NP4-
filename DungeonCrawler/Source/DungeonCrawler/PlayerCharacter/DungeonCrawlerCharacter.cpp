@@ -859,6 +859,7 @@ void ADungeonCrawlerCharacter::Interact()
 						float ValueToAdd = HitItem->Stats.Value;
 						Money += ValueToAdd;
 						OnMoneyChanged.Broadcast(Money);
+						UGameplayStatics::PlaySound2D(GetWorld(),MoneySound);
 						HitItem->Destroy(false);
 					}
 					//if the item is a healing item, attempt to add to current healing item count
@@ -885,6 +886,7 @@ void ADungeonCrawlerCharacter::Interact()
 						else //you have no space
 						{
 							//TODO: have like a message here for UI saying full/a sound to signify you have the max
+							UGameplayStatics::PlaySound2D(GetWorld(),ErrorSound);
 						}
 					}
 					
