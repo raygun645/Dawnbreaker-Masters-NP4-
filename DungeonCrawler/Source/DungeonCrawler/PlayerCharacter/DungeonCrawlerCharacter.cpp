@@ -94,6 +94,7 @@ void ADungeonCrawlerCharacter::BeginPlay()
 {
 	Super::BeginPlay();
 	
+	
 	InventorySystem->Weapons.Empty();
 	
 	HealingItemComponent->SetHiddenInGame(true);
@@ -287,9 +288,13 @@ void ADungeonCrawlerCharacter::EquipWeapon(AWeaponGenerator* WepToEquip)
 		CurrentWeapon = WepToEquip;
 		CurrentWeapon->SetWeaponActive(true);
 	}
-
+	
+	//attach to player hand
 	FAttachmentTransformRules AttachmentRules(EAttachmentRule::SnapToTarget, true);
 	CurrentWeapon->AttachToComponent(GetMesh(), AttachmentRules, FName("Hand_R_Sword"));
+	
+	//equip sound
+	UGameplayStatics::PlaySound2D(GetWorld(),EquipSound);
 }
 
 void ADungeonCrawlerCharacter::EquipSlot1()
@@ -412,9 +417,15 @@ void ADungeonCrawlerCharacter::Heal()
 	if (InventorySystem && InventorySystem->CurrentHealingItems > 0)
 	{
 		UE_LOG(LogTemp, Warning, TEXT("Healing for %f") ,HealAmount);
+		
 		InventorySystem->CurrentHealingItems--;//Deincrement healing items
+		
 		HealingItemComponent->SetHiddenInGame(false); //show the potion
+		
 		PlayAnimMontage(HealMontage, 1); //play heal montage
+		
+		UGameplayStatics::PlaySound2D(GetWorld(),HealingSound); //play heal sound
+		
 		OnHeal.Broadcast(InventorySystem->CurrentHealingItems); //broadcast for the UI
 		
 		PendingRegen += HealAmount; //pool regen amount
@@ -814,6 +825,7 @@ void ADungeonCrawlerCharacter::Interact()
 		{
 			//play if you have hit an item
 			PlayAnimMontage(InteractMontage, 1);
+			UGameplayStatics::PlaySound2D(GetWorld(),PickupSound);
 			
 			// if its a weapon
 			if (TraceHit->ActorHasTag(FName("Weapon")))

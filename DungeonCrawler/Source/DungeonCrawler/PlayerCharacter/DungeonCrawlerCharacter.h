@@ -300,6 +300,15 @@ public:
 	AActor* LockOnWidget;
 	
 	void LockOn();
+	
+	//Audio
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Audio)
+	USoundBase* HealingSound;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Audio)
+	USoundBase* PickupSound;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Audio)
+	USoundBase* EquipSound;
+	
 
 private:
 	FGenericTeamId TeamId;
