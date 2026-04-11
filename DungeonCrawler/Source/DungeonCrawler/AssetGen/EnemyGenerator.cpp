@@ -44,7 +44,7 @@ void AEnemyGenerator::SwordTrace()
 	{
 		int32 RandomIndex = FMath::RandRange(0, AttackMontages.Num() - 1);
 		UAnimMontage* MontageToUse = AttackMontages[RandomIndex];
-		EnemyAttack.Broadcast(Stats.Damage, MontageToUse);
+		EnemyAttack.Broadcast(-Stats.Damage, MontageToUse);
 	}
 }
 
