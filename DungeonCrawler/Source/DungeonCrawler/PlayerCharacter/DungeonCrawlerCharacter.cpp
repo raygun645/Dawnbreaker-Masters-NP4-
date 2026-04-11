@@ -295,6 +295,9 @@ void ADungeonCrawlerCharacter::EquipWeapon(AWeaponGenerator* WepToEquip)
 	
 	//equip sound
 	UGameplayStatics::PlaySound2D(GetWorld(),EquipSound);
+	
+	//equip anim
+	PlayAnimMontage(EquipMontage, 1);
 }
 
 void ADungeonCrawlerCharacter::EquipSlot1()

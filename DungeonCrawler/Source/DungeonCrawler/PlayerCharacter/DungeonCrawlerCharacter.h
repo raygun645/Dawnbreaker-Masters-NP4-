@@ -258,6 +258,10 @@ public:
 
 	UPROPERTY(BlueprintAssignable, Category = Combat)
 	FOnWeaponChanged OnWeaponChanged;
+	
+	//equip montage
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Anims)
+	UAnimMontage* EquipMontage;
 
 	//not good practice but until i figure out inventory systems it'll have to do
 
