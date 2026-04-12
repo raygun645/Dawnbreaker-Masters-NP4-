@@ -20,15 +20,8 @@ EBTNodeResult::Type UUBTTask_CheckLastLocation::ExecuteTask(UBehaviorTreeCompone
 	
 	if (!AICon) return EBTNodeResult::Failed;
 	
-	AICon->MoveToLocation(LocationToCheck); // move to last seen location
+	AICon->MoveToLocation(LocationToCheck, 50.0f); // move to last seen location
 	
-	// if location has been checked then clear and return success
-	if (AICon->K2_GetActorLocation().Equals(LocationToCheck))
-	{
-		BlackboardComp->ClearValue("LastSeenLocation");
-		return EBTNodeResult::Succeeded;
-	}
-	
-	return EBTNodeResult::InProgress;
+	return EBTNodeResult::Succeeded;
 	
 }
