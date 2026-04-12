@@ -67,6 +67,8 @@ void ABT_AIController::OnTargetPerceptionUpdated(AActor* Actor, FAIStimulus Stim
 		if (Actor == CurrentTarget)
 		{
 			GetBlackboardComponent()->ClearValue("TargetActor");
+			
+			GetBlackboardComponent()->SetValueAsVector("LastSeenLocation", CurrentTarget->GetActorLocation());
 		}
 	}
 }
