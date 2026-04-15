@@ -91,14 +91,14 @@ void AWeaponGeneratorV2::GenerateHeadMesh()
 		HeadMeshComponent->DestroyComponent();
 	}
 	
-	//this block creates, registers and attaches the barrel initially
+	
 	HeadMeshComponent = NewObject<UStaticMeshComponent>(this);
 	HeadMeshComponent->RegisterComponent();
-	HeadMeshComponent->AttachToComponent(HandleMeshComponent, FAttachmentTransformRules::SnapToTargetIncludingScale, TEXT(""));
+	HeadMeshComponent->AttachToComponent(HandleMeshComponent, FAttachmentTransformRules::SnapToTargetIncludingScale, TEXT("Socket_Head"));
 	
 	if (HeadMeshes.Num() > 0)
 	{
-		//exact same thing but for barrels
+		
 		int32 RandomIndex = FMath::RandRange(0, HeadMeshes.Num() - 1);
 		HeadMeshComponent->SetStaticMesh(HeadMeshes[RandomIndex]);
 		
@@ -113,14 +113,14 @@ void AWeaponGeneratorV2::GenerateHiltMesh()
 		HiltMeshComponent->DestroyComponent();
 	}
 	
-	//this block creates, registers and attaches the barrel initially
+	
 	HiltMeshComponent = NewObject<UStaticMeshComponent>(this);
 	HiltMeshComponent->RegisterComponent();
-	HiltMeshComponent->AttachToComponent(HandleMeshComponent, FAttachmentTransformRules::SnapToTargetIncludingScale, TEXT(""));
+	HiltMeshComponent->AttachToComponent(HandleMeshComponent, FAttachmentTransformRules::SnapToTargetIncludingScale, TEXT("Socket_Hilt"));
 	
 	if (HiltMeshes.Num() > 0)
 	{
-		//exact same thing but for barrels
+		
 		int32 RandomIndex = FMath::RandRange(0, HiltMeshes.Num() - 1);
 		HiltMeshComponent->SetStaticMesh(HiltMeshes[RandomIndex]);
 		
@@ -135,14 +135,14 @@ void AWeaponGeneratorV2::GenerateGripMesh()
 		BladeGripMeshComponent->DestroyComponent();
 	}
 	
-	//this block creates, registers and attaches the barrel initially
+	
 	BladeGripMeshComponent = NewObject<UStaticMeshComponent>(this);
 	BladeGripMeshComponent->RegisterComponent();
-	BladeGripMeshComponent->AttachToComponent(HandleMeshComponent, FAttachmentTransformRules::SnapToTargetIncludingScale, TEXT(""));
+	BladeGripMeshComponent->AttachToComponent(HandleMeshComponent, FAttachmentTransformRules::SnapToTargetIncludingScale, TEXT("Socket_Grip"));
 	
 	if (BladeGripMeshes.Num() > 0)
 	{
-		//exact same thing but for barrels
+		
 		int32 RandomIndex = FMath::RandRange(0, BladeGripMeshes.Num() - 1);
 		BladeGripMeshComponent->SetStaticMesh(BladeGripMeshes[RandomIndex]);
 		
@@ -157,14 +157,14 @@ void AWeaponGeneratorV2::GeneratePommelMesh()
 		PommelMeshComponent->DestroyComponent();
 	}
 	
-	//this block creates, registers and attaches the barrel initially
+	
 	PommelMeshComponent = NewObject<UStaticMeshComponent>(this);
 	PommelMeshComponent->RegisterComponent();
-	PommelMeshComponent->AttachToComponent(HandleMeshComponent, FAttachmentTransformRules::SnapToTargetIncludingScale, TEXT(""));
+	PommelMeshComponent->AttachToComponent(HandleMeshComponent, FAttachmentTransformRules::SnapToTargetIncludingScale, TEXT("Socket_Pommel"));
 	
 	if (PommelMeshes.Num() > 0)
 	{
-		//exact same thing but for barrels
+		
 		int32 RandomIndex = FMath::RandRange(0, PommelMeshes.Num() - 1);
 		PommelMeshComponent->SetStaticMesh(PommelMeshes[RandomIndex]);
 		
