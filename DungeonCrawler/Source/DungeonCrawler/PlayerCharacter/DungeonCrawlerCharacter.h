@@ -5,6 +5,8 @@
 #include "CoreMinimal.h"
 #include "GenericTeamAgentInterface.h"
 #include "DungeonCrawler/AssetGen/EnemyGenerator.h"
+#include "DungeonCrawler/AssetGen/WeaponGenerator.h"
+#include "DungeonCrawler/PlayerCharacter/InventorySystem.h"
 #include "GameFramework/Character.h"
 #include "Logging/LogMacros.h"
 #include "DungeonCrawlerCharacter.generated.h"
@@ -15,8 +17,8 @@ class UInputMappingContext;
 class UInputAction;
 struct FInputActionValue;
 
-class UInventorySystem;
-class AWeaponGenerator;
+//class UInventorySystem;
+//class AWeaponGenerator;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnPlayerHealthChanged, float, CurrentHealth, float, MaxHealth);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnPlayerStaminaChanged, float, CurrentStam, float, MaxStam);

@@ -48,6 +48,11 @@ public:
 
 	// for hiding and showing weapons
 	void SetWeaponActive(bool IsActive);
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = AttackBounds)
+	FVector WeaponTop;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = AttackBounds)
+	FVector WeaponBottom;
 
 protected:
 	// Called to construct the actor before spawn
