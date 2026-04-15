@@ -5,9 +5,6 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "WeaponGenerator.generated.h"
-
-//Never used a struct in Unreal before but here goes
-//afternote - this is good for storing stats for items and other things 
 USTRUCT (BlueprintType)
 struct FWeaponStats
 {
@@ -47,7 +44,7 @@ public:
 
 	//gets the weapon stats
 	UFUNCTION(BlueprintCallable, Category = Weapon)
-	FWeaponStats GetWepStats() const;
+	FWeaponStats GetWeaponStats() const;
 
 	// for hiding and showing weapons
 	void SetWeaponActive(bool IsActive);
@@ -58,55 +55,45 @@ protected:
 
 private:
 	//functions for generation
-	void GenerateWeaponMesh();
-	void GenerateBarrelMesh();
-	void GenerateScopeMesh();
+	void GenerateWeaponHandleMesh();
+	void GenerateHeadMesh();
+	void GenerateHiltMesh();
 	void GenerateGripMesh();
-	void GenerateMagMesh();
-	void GenerateStockMesh();
+	void GeneratePommelMesh();
 
 	//component variables
 	UPROPERTY(EditAnywhere)
-	USkeletalMeshComponent* WeaponMeshComponent;
+	UStaticMeshComponent* HandleMeshComponent;
 	UPROPERTY(EditAnywhere)
-	USkeletalMeshComponent* BarrelMeshComponent;
+	UStaticMeshComponent* HeadMeshComponent;
 	UPROPERTY(EditAnywhere)
-	USkeletalMeshComponent* ScopeMeshComponent;
+	UStaticMeshComponent* HiltMeshComponent;
 	UPROPERTY(EditAnywhere)
-	USkeletalMeshComponent* GripMeshComponent;
+	UStaticMeshComponent* BladeGripMeshComponent;
 	UPROPERTY(EditAnywhere)
-	USkeletalMeshComponent* MagMeshComponent;
-	UPROPERTY(EditAnywhere)
-	USkeletalMeshComponent* StockMeshComponent;
+	UStaticMeshComponent* PommelMeshComponent;
 
 	//arrays for assets
 	UPROPERTY(EditAnywhere)
-	TArray<USkeletalMesh*> WeaponMeshes;
+	TArray<UStaticMesh*> HandleMeshes;
 	UPROPERTY(EditAnywhere)
-	TArray<USkeletalMesh*> BarrelMeshes;
+	TArray<UStaticMesh*> HeadMeshes;
 	UPROPERTY(EditAnywhere)
-	TArray<USkeletalMesh*> ScopeMeshes;
+	TArray<UStaticMesh*> HiltMeshes;
 	UPROPERTY(EditAnywhere)
-	TArray<USkeletalMesh*> GripMeshes;
+	TArray<UStaticMesh*> BladeGripMeshes;
 	UPROPERTY(EditAnywhere)
-	TArray<USkeletalMesh*> MagMeshes;
-	UPROPERTY(EditAnywhere)
-	TArray<USkeletalMesh*> StockMeshes;
+	TArray<UStaticMesh*> PommelMeshes;
 
 	//Stat maps for parts
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Weapon", meta = (AllowPrivateAccess = "true"))
-	TMap<USkeletalMesh*, FWeaponStats> WeaponStatsMap;
+	TMap<UStaticMesh*, FWeaponStats> HandleStatsMap;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Weapon", meta = (AllowPrivateAccess = "true"))
-	TMap<USkeletalMesh*, FWeaponStats> BarrelStatsMap;
+	TMap<UStaticMesh*, FWeaponStats> HeadStatsMap;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Weapon", meta = (AllowPrivateAccess = "true"))
-	TMap<USkeletalMesh*, FWeaponStats> ScopeStatsMap;
+	TMap<UStaticMesh*, FWeaponStats> HiltStatsMap;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Weapon", meta = (AllowPrivateAccess = "true"))
-	TMap<USkeletalMesh*, FWeaponStats> GripStatsMap;
+	TMap<UStaticMesh*, FWeaponStats> BladeGripStatsMap;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Weapon", meta = (AllowPrivateAccess = "true"))
-	TMap<USkeletalMesh*, FWeaponStats> MagStatsMap;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Weapon", meta = (AllowPrivateAccess = "true"))
-	TMap<USkeletalMesh*, FWeaponStats> StockStatsMap;
-
-	
-	
+	TMap<UStaticMesh*, FWeaponStats> PommelStatsMap;
 };

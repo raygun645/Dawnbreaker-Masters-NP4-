@@ -14,179 +14,38 @@ AWeaponGenerator::AWeaponGenerator()
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 
 	// Attach the core to the root
-	WeaponMeshComponent = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("WeaponMesh"));
-	WeaponMeshComponent->SetupAttachment(RootComponent);
+	HandleMeshComponent = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("WeaponMesh"));
+	HandleMeshComponent->SetupAttachment(RootComponent);
 	SetActorEnableCollision(true);
 	
 	Tags.Add(FName("Weapon"));
 }
 
-void AWeaponGenerator::OnConstruction(const FTransform& Transform)
-{
-	Super::OnConstruction(Transform);
-
-	// generate meshes
-	GenerateWeaponMesh();
-	GenerateBarrelMesh();
-	GenerateScopeMesh();
-	GenerateGripMesh();
-	GenerateMagMesh();
-	GenerateStockMesh();
-
-	// Get the stats for each part and store 
-	Stats = GetWepStats();
-	
-}
-
-void AWeaponGenerator::GenerateWeaponMesh()
-{
-	if (WeaponMeshes.Num() > 0)
-	{
-		//creates random index and sets the skeletal mesh randomly 
-		int32 RandomIndex = FMath::RandRange(0, WeaponMeshes.Num() - 1);
-		WeaponMeshComponent->SetSkeletalMesh(WeaponMeshes[RandomIndex]);
-	}
-}
-
-void AWeaponGenerator::GenerateBarrelMesh()
-{
-	//had an issue with meshes doubling up, this stops it
-	if (BarrelMeshComponent)
-	{
-		BarrelMeshComponent->DestroyComponent();
-	}
-	
-	//this block creates, registers and attaches the barrel initially
-	BarrelMeshComponent = NewObject<USkeletalMeshComponent>(this);
-	BarrelMeshComponent->RegisterComponent();
-	BarrelMeshComponent->AttachToComponent(WeaponMeshComponent, FAttachmentTransformRules::SnapToTargetIncludingScale, TEXT("Socket_Barrel"));
-	
-	if (BarrelMeshes.Num() > 0)
-	{
-		//exact same thing but for barrels
-		int32 RandomIndex = FMath::RandRange(0, BarrelMeshes.Num() - 1);
-		BarrelMeshComponent->SetSkeletalMesh(BarrelMeshes[RandomIndex]);
-		
-	}
-}
-
-void AWeaponGenerator::GenerateScopeMesh()
-{
-	//had an issue with meshes doubling up, this stops it
-	if (ScopeMeshComponent)
-	{
-		ScopeMeshComponent->DestroyComponent();
-	}
-	
-	//creates, registers and attaches the inital scope
-	ScopeMeshComponent = NewObject<USkeletalMeshComponent>(this);
-	ScopeMeshComponent->RegisterComponent();
-	ScopeMeshComponent->AttachToComponent(WeaponMeshComponent, FAttachmentTransformRules::SnapToTargetIncludingScale, TEXT("Socket_Scope"));
-	
-	if (ScopeMeshes.Num() > 0)
-	{
-		//exact same thing but for barrels
-		int32 RandomIndex = FMath::RandRange(0, ScopeMeshes.Num() - 1);
-		ScopeMeshComponent->SetSkeletalMesh(ScopeMeshes[RandomIndex]);
-		
-	}
-}
-
-void AWeaponGenerator::GenerateGripMesh()
-{
-	//had an issue with meshes doubling up, this stops it
-	if (GripMeshComponent)
-	{
-		GripMeshComponent->DestroyComponent();
-	}
-	
-	//this block creates, registers and attaches the barrel initially
-	GripMeshComponent = NewObject<USkeletalMeshComponent>(this);
-	GripMeshComponent->RegisterComponent();
-	GripMeshComponent->AttachToComponent(WeaponMeshComponent, FAttachmentTransformRules::SnapToTargetIncludingScale, TEXT("Socket_Grip"));
-	
-	if (GripMeshes.Num() > 0)
-	{
-		//exact same thing but for barrels
-		int32 RandomIndex = FMath::RandRange(0, GripMeshes.Num() - 1);
-		GripMeshComponent->SetSkeletalMesh(GripMeshes[RandomIndex]);
-		
-	}
-}
-
-void AWeaponGenerator::GenerateMagMesh()
-{
-	//had an issue with meshes doubling up, this stops it
-	if (MagMeshComponent)
-	{
-		MagMeshComponent->DestroyComponent();
-	}
-	
-	//this block creates, registers and attaches the barrel initially
-	MagMeshComponent = NewObject<USkeletalMeshComponent>(this);
-	MagMeshComponent->RegisterComponent();
-	MagMeshComponent->AttachToComponent(WeaponMeshComponent, FAttachmentTransformRules::SnapToTargetIncludingScale, TEXT("Socket_Mag"));
-	
-	if (MagMeshes.Num() > 0)
-	{
-		//exact same thing but for barrels
-		int32 RandomIndex = FMath::RandRange(0, MagMeshes.Num() - 1);
-		MagMeshComponent->SetSkeletalMesh(MagMeshes[RandomIndex]);
-		
-	}
-}
-
-void AWeaponGenerator::GenerateStockMesh()
-{
-	//had an issue with meshes doubling up, this stops it
-	if (StockMeshComponent)
-	{
-		StockMeshComponent->DestroyComponent();
-	}
-	
-	//this block creates, registers and attaches the barrel initially
-	StockMeshComponent = NewObject<USkeletalMeshComponent>(this);
-	StockMeshComponent->RegisterComponent();
-	StockMeshComponent->AttachToComponent(WeaponMeshComponent, FAttachmentTransformRules::SnapToTargetIncludingScale, TEXT("Socket_Stock"));
-	
-	if (StockMeshes.Num() > 0)
-	{
-		//exact same thing but for barrels
-		int32 RandomIndex = FMath::RandRange(0, StockMeshes.Num() - 1);
-		StockMeshComponent->SetSkeletalMesh(StockMeshes[RandomIndex]);
-		
-	}
-}
-
-FWeaponStats AWeaponGenerator::GetWepStats() const
+FWeaponStats AWeaponGenerator::GetWeaponStats() const
 {
 	FWeaponStats FinalStats;
 	
-	if (WeaponMeshComponent && WeaponMeshComponent->SkeletalMesh && WeaponStatsMap.Contains(WeaponMeshComponent->SkeletalMesh))
+	if (HandleMeshComponent && HandleMeshComponent->GetStaticMesh() && HandleStatsMap.Contains(HandleMeshComponent->GetStaticMesh()))
 	{
-		FinalStats = FinalStats + WeaponStatsMap[WeaponMeshComponent->SkeletalMesh];		
+		FinalStats = FinalStats + HandleStatsMap[HandleMeshComponent->GetStaticMesh()];		
 	}
-	if (BarrelMeshComponent && BarrelMeshComponent->SkeletalMesh && BarrelStatsMap.Contains(BarrelMeshComponent->SkeletalMesh))
+	if (HeadMeshComponent && HeadMeshComponent->GetStaticMesh() && HeadStatsMap.Contains(HeadMeshComponent->GetStaticMesh()))
 	{
-		FinalStats = FinalStats + BarrelStatsMap[BarrelMeshComponent->SkeletalMesh];		
+		FinalStats = FinalStats + HeadStatsMap[HeadMeshComponent->GetStaticMesh()];		
 	}
-	if (ScopeMeshComponent && ScopeMeshComponent->SkeletalMesh && ScopeStatsMap.Contains(ScopeMeshComponent->SkeletalMesh))
+	if (HiltMeshComponent && HiltMeshComponent->GetStaticMesh() && HiltStatsMap.Contains(HiltMeshComponent->GetStaticMesh()))
 	{
-		FinalStats = FinalStats + ScopeStatsMap[ScopeMeshComponent->SkeletalMesh];		
+		FinalStats = FinalStats + HiltStatsMap[HiltMeshComponent->GetStaticMesh()];		
 	}
-	if (GripMeshComponent && GripMeshComponent->SkeletalMesh && GripStatsMap.Contains(GripMeshComponent->SkeletalMesh))
+	if (BladeGripMeshComponent && BladeGripMeshComponent->GetStaticMesh() && BladeGripStatsMap.Contains(BladeGripMeshComponent->GetStaticMesh()))
 	{
-		FinalStats = FinalStats + GripStatsMap[GripMeshComponent->SkeletalMesh];		
+		FinalStats = FinalStats + BladeGripStatsMap[BladeGripMeshComponent->GetStaticMesh()];		
 	}
-	if (MagMeshComponent && MagMeshComponent->SkeletalMesh && MagStatsMap.Contains(MagMeshComponent->SkeletalMesh))
+	if (PommelMeshComponent && PommelMeshComponent->GetStaticMesh() && PommelStatsMap.Contains(PommelMeshComponent->GetStaticMesh()))
 	{
-		FinalStats = FinalStats + MagStatsMap[MagMeshComponent->SkeletalMesh];		
+		FinalStats = FinalStats + PommelStatsMap[PommelMeshComponent->GetStaticMesh()];		
 	}
-	if (StockMeshComponent && StockMeshComponent->SkeletalMesh && StockStatsMap.Contains(StockMeshComponent->SkeletalMesh))
-	{
-		FinalStats = FinalStats + StockStatsMap[StockMeshComponent->SkeletalMesh];		
-	}
-
+	
 	// Generate knockback based on damage, 50 is placeholder for now
 	FinalStats.KnockbackForce = 50 * FinalStats.Damage;
 	
@@ -199,5 +58,117 @@ void AWeaponGenerator::SetWeaponActive(bool IsActive)
 	// basic for now but if i add effects to each weapon i need to turn them off and on here
 }
 
+void AWeaponGenerator::OnConstruction(const FTransform& Transform)
+{
+	Super::OnConstruction(Transform);
+	
+	// generate meshes
+	GenerateWeaponHandleMesh();
+	GenerateHeadMesh();
+	GenerateHiltMesh();
+	GenerateGripMesh();
+	GeneratePommelMesh();
+
+	// Get the stats for each part and store 
+	Stats = GetWeaponStats();
+}
+
+void AWeaponGenerator::GenerateWeaponHandleMesh()
+{
+	if (HandleMeshes.Num() > 0)
+	{
+		//creates random index and sets the skeletal mesh randomly 
+		int32 RandomIndex = FMath::RandRange(0, HandleMeshes.Num() - 1);
+		HandleMeshComponent->SetStaticMesh(HandleMeshes[RandomIndex]);
+	}
+}
+
+void AWeaponGenerator::GenerateHeadMesh()
+{
+	//had an issue with meshes doubling up, this stops it
+	if (HeadMeshComponent)
+	{
+		HeadMeshComponent->DestroyComponent();
+	}
+	
+	
+	HeadMeshComponent = NewObject<UStaticMeshComponent>(this);
+	HeadMeshComponent->RegisterComponent();
+	HeadMeshComponent->AttachToComponent(HandleMeshComponent, FAttachmentTransformRules::SnapToTargetIncludingScale, TEXT("Socket_Head"));
+	
+	if (HeadMeshes.Num() > 0)
+	{
+		
+		int32 RandomIndex = FMath::RandRange(0, HeadMeshes.Num() - 1);
+		HeadMeshComponent->SetStaticMesh(HeadMeshes[RandomIndex]);
+		
+	}
+}
+
+void AWeaponGenerator::GenerateHiltMesh()
+{
+	//had an issue with meshes doubling up, this stops it
+	if (HiltMeshComponent)
+	{
+		HiltMeshComponent->DestroyComponent();
+	}
+	
+	
+	HiltMeshComponent = NewObject<UStaticMeshComponent>(this);
+	HiltMeshComponent->RegisterComponent();
+	HiltMeshComponent->AttachToComponent(HandleMeshComponent, FAttachmentTransformRules::SnapToTargetIncludingScale, TEXT("Socket_Hilt"));
+	
+	if (HiltMeshes.Num() > 0)
+	{
+		
+		int32 RandomIndex = FMath::RandRange(0, HiltMeshes.Num() - 1);
+		HiltMeshComponent->SetStaticMesh(HiltMeshes[RandomIndex]);
+		
+	}
+}
+
+void AWeaponGenerator::GenerateGripMesh()
+{
+	//had an issue with meshes doubling up, this stops it
+	if (BladeGripMeshComponent)
+	{
+		BladeGripMeshComponent->DestroyComponent();
+	}
+	
+	
+	BladeGripMeshComponent = NewObject<UStaticMeshComponent>(this);
+	BladeGripMeshComponent->RegisterComponent();
+	BladeGripMeshComponent->AttachToComponent(HandleMeshComponent, FAttachmentTransformRules::SnapToTargetIncludingScale, TEXT("Socket_Grip"));
+	
+	if (BladeGripMeshes.Num() > 0)
+	{
+		
+		int32 RandomIndex = FMath::RandRange(0, BladeGripMeshes.Num() - 1);
+		BladeGripMeshComponent->SetStaticMesh(BladeGripMeshes[RandomIndex]);
+		
+	}
+}
+
+void AWeaponGenerator::GeneratePommelMesh()
+{
+	//had an issue with meshes doubling up, this stops it
+	if (PommelMeshComponent)
+	{
+		PommelMeshComponent->DestroyComponent();
+	}
+	
+	
+	PommelMeshComponent = NewObject<UStaticMeshComponent>(this);
+	PommelMeshComponent->RegisterComponent();
+	PommelMeshComponent->AttachToComponent(HandleMeshComponent, FAttachmentTransformRules::SnapToTargetIncludingScale, TEXT("Socket_Pommel"));
+	
+	if (PommelMeshes.Num() > 0)
+	{
+		
+		int32 RandomIndex = FMath::RandRange(0, PommelMeshes.Num() - 1);
+		PommelMeshComponent->SetStaticMesh(PommelMeshes[RandomIndex]);
+		
+	}
+}
 
 
