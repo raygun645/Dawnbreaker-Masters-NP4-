@@ -21,42 +21,7 @@ AWeaponGenerator::AWeaponGenerator()
 	Tags.Add(FName("Weapon"));
 }
 
-FWeaponStats AWeaponGenerator::GetWeaponStats() const
-{
-	FWeaponStats FinalStats;
-	
-	if (HandleMeshComponent && HandleMeshComponent->GetStaticMesh() && HandleStatsMap.Contains(HandleMeshComponent->GetStaticMesh()))
-	{
-		FinalStats = FinalStats + HandleStatsMap[HandleMeshComponent->GetStaticMesh()];		
-	}
-	if (HeadMeshComponent && HeadMeshComponent->GetStaticMesh() && HeadStatsMap.Contains(HeadMeshComponent->GetStaticMesh()))
-	{
-		FinalStats = FinalStats + HeadStatsMap[HeadMeshComponent->GetStaticMesh()];		
-	}
-	if (HiltMeshComponent && HiltMeshComponent->GetStaticMesh() && HiltStatsMap.Contains(HiltMeshComponent->GetStaticMesh()))
-	{
-		FinalStats = FinalStats + HiltStatsMap[HiltMeshComponent->GetStaticMesh()];		
-	}
-	if (BladeGripMeshComponent && BladeGripMeshComponent->GetStaticMesh() && BladeGripStatsMap.Contains(BladeGripMeshComponent->GetStaticMesh()))
-	{
-		FinalStats = FinalStats + BladeGripStatsMap[BladeGripMeshComponent->GetStaticMesh()];		
-	}
-	if (PommelMeshComponent && PommelMeshComponent->GetStaticMesh() && PommelStatsMap.Contains(PommelMeshComponent->GetStaticMesh()))
-	{
-		FinalStats = FinalStats + PommelStatsMap[PommelMeshComponent->GetStaticMesh()];		
-	}
-	
-	// Generate knockback based on damage, 50 is placeholder for now
-	FinalStats.KnockbackForce = 50 * FinalStats.Damage;
-	
-	return FinalStats;
-}
 
-void AWeaponGenerator::SetWeaponActive(bool IsActive)
-{
-	SetActorHiddenInGame(!IsActive);
-	// basic for now but if i add effects to each weapon i need to turn them off and on here
-}
 
 void AWeaponGenerator::OnConstruction(const FTransform& Transform)
 {
@@ -68,9 +33,12 @@ void AWeaponGenerator::OnConstruction(const FTransform& Transform)
 	GenerateHiltMesh();
 	GenerateGripMesh();
 	GeneratePommelMesh();
-
-	// Get the stats for each part and store 
+	
+	//Get the stats for each part and store 
 	Stats = GetWeaponStats();
+	
+	//Cache the trace components for attack traces
+	CacheTraceComponents();
 }
 
 void AWeaponGenerator::GenerateWeaponHandleMesh()
@@ -101,6 +69,8 @@ void AWeaponGenerator::GenerateHeadMesh()
 		
 		int32 RandomIndex = FMath::RandRange(0, HeadMeshes.Num() - 1);
 		HeadMeshComponent->SetStaticMesh(HeadMeshes[RandomIndex]);
+		
+		//TODO: Check for socket tip here
 		
 	}
 }
@@ -168,6 +138,106 @@ void AWeaponGenerator::GeneratePommelMesh()
 		int32 RandomIndex = FMath::RandRange(0, PommelMeshes.Num() - 1);
 		PommelMeshComponent->SetStaticMesh(PommelMeshes[RandomIndex]);
 		
+		//TODO check for base socket here MAYBE
+		
+	}
+}
+
+FWeaponStats AWeaponGenerator::GetWeaponStats() const
+{
+	FWeaponStats FinalStats;
+	
+	if (HandleMeshComponent && HandleMeshComponent->GetStaticMesh() && HandleStatsMap.Contains(HandleMeshComponent->GetStaticMesh()))
+	{
+		FinalStats = FinalStats + HandleStatsMap[HandleMeshComponent->GetStaticMesh()];		
+	}
+	if (HeadMeshComponent && HeadMeshComponent->GetStaticMesh() && HeadStatsMap.Contains(HeadMeshComponent->GetStaticMesh()))
+	{
+		FinalStats = FinalStats + HeadStatsMap[HeadMeshComponent->GetStaticMesh()];		
+	}
+	if (HiltMeshComponent && HiltMeshComponent->GetStaticMesh() && HiltStatsMap.Contains(HiltMeshComponent->GetStaticMesh()))
+	{
+		FinalStats = FinalStats + HiltStatsMap[HiltMeshComponent->GetStaticMesh()];		
+	}
+	if (BladeGripMeshComponent && BladeGripMeshComponent->GetStaticMesh() && BladeGripStatsMap.Contains(BladeGripMeshComponent->GetStaticMesh()))
+	{
+		FinalStats = FinalStats + BladeGripStatsMap[BladeGripMeshComponent->GetStaticMesh()];		
+	}
+	if (PommelMeshComponent && PommelMeshComponent->GetStaticMesh() && PommelStatsMap.Contains(PommelMeshComponent->GetStaticMesh()))
+	{
+		FinalStats = FinalStats + PommelStatsMap[PommelMeshComponent->GetStaticMesh()];		
+	}
+	
+	// Generate knockback based on damage, 50 is placeholder for now
+	FinalStats.KnockbackForce = 50 * FinalStats.Damage;
+	
+	return FinalStats;
+}
+
+void AWeaponGenerator::SetWeaponActive(bool IsActive)
+{
+	SetActorHiddenInGame(!IsActive);
+	// basic for now but if i add effects to each weapon i need to turn them off and on here
+}
+
+void AWeaponGenerator::UpdateWeaponTracePoints()
+{
+	// try to use the found socket locations from cache, if they're not valid fall back to handle locations
+	
+	if (TipSocketComponent)
+	{
+		WeaponTipLocation = TipSocketComponent->GetSocketLocation(TEXT("Socket_Tip"));
+	}
+	else
+	{
+		if (HandleMeshComponent)
+		{
+			WeaponTipLocation = HandleMeshComponent->GetSocketLocation(TEXT("Socket_Head"));
+		}
+	}
+
+	if (BaseSocketComponent)
+	{
+		WeaponBaseLocation = BaseSocketComponent->GetSocketLocation(TEXT("Socket_Tip"));
+	}
+	else
+	{
+		if (HandleMeshComponent)
+		{
+			WeaponBaseLocation = HandleMeshComponent->GetSocketLocation(TEXT("Socket_Pommel"));
+		}
+	}
+	
+	
+}
+
+UMeshComponent* AWeaponGenerator::FindMeshWithSocket(FName Socket)
+{
+	// long story short, loop through all meshes to find the socket you're after
+	TArray<UMeshComponent*> AllMeshes;
+	GetComponents<UMeshComponent>(AllMeshes);
+	
+	for (UMeshComponent* Mesh : AllMeshes)
+	{
+		if (Mesh && Mesh->DoesSocketExist(Socket))
+		{
+			return Mesh;
+		}
+	}
+	
+	return nullptr;
+}
+
+void AWeaponGenerator::CacheTraceComponents()
+{
+	//find and save the meshes that have the sockets so they can be used for the location update
+	
+	TipSocketComponent = FindMeshWithSocket(TEXT("Socket_Tip"));
+	BaseSocketComponent = FindMeshWithSocket(TEXT("Socket_Base"));
+	
+	if (!TipSocketComponent || !BaseSocketComponent)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Can't find Socket_Base or Socket_Tip"));
 	}
 }
 

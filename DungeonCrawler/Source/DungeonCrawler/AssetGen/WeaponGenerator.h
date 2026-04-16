@@ -48,6 +48,14 @@ public:
 
 	// for hiding and showing weapons
 	void SetWeaponActive(bool IsActive);
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Stats")
+	FVector WeaponTipLocation;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Stats")
+	FVector WeaponBaseLocation;
+	
+	UFUNCTION(BlueprintCallable, Category = Weapon)
+	void UpdateWeaponTracePoints();
 
 protected:
 	// Called to construct the actor before spawn
@@ -96,4 +104,16 @@ private:
 	TMap<UStaticMesh*, FWeaponStats> BladeGripStatsMap;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Weapon", meta = (AllowPrivateAccess = "true"))
 	TMap<UStaticMesh*, FWeaponStats> PommelStatsMap;
+	
+	//helper to find the weapon tip/base on meshes
+	UMeshComponent* FindMeshWithSocket(FName Socket);
+	
+	//components to find socket locations
+	UPROPERTY()
+	UMeshComponent* TipSocketComponent;
+	UPROPERTY()
+	UMeshComponent* BaseSocketComponent;
+	
+	//function to cache the locations for trace attacks 
+	void CacheTraceComponents();
 };
