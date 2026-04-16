@@ -71,10 +71,6 @@ void AWeaponGenerator::OnConstruction(const FTransform& Transform)
 
 	// Get the stats for each part and store 
 	Stats = GetWeaponStats();
-	
-	// get the top and bottom bounds for attack box
-	WeaponTop = HandleMeshComponent->GetSocketLocation("Socket_Head");
-	WeaponBottom = HandleMeshComponent->GetSocketLocation("Socket_Pommel");
 }
 
 void AWeaponGenerator::GenerateWeaponHandleMesh()
