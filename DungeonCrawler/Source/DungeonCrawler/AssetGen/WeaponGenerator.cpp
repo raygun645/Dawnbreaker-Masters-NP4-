@@ -182,7 +182,7 @@ void AWeaponGenerator::SetWeaponActive(bool IsActive)
 
 void AWeaponGenerator::UpdateWeaponTracePoints()
 {
-	// try to use the found socket locations from cache, if they're not valid fall back to handle locations
+	// try to use the socket locations from cache, if they're not valid fall back to handle locations
 	
 	if (TipSocketComponent)
 	{
@@ -198,7 +198,7 @@ void AWeaponGenerator::UpdateWeaponTracePoints()
 
 	if (BaseSocketComponent)
 	{
-		WeaponBaseLocation = BaseSocketComponent->GetSocketLocation(TEXT("Socket_Tip"));
+		WeaponBaseLocation = BaseSocketComponent->GetSocketLocation(TEXT("Socket_Base"));
 	}
 	else
 	{
