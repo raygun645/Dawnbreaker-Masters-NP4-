@@ -881,7 +881,8 @@ void ADungeonCrawlerCharacter::Interact()
 							{
 								InventorySystem->CurrentHealingItems += HitItem->Stats.HealablesToAdd;
 							}
-
+							
+							UGameplayStatics::PlaySound2D(GetWorld(),HealableSound);
 							OnHeal.Broadcast(InventorySystem->CurrentHealingItems);
 							HitItem->Destroy(false);
 							
