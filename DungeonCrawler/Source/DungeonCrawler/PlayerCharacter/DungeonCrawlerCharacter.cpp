@@ -488,7 +488,11 @@ void ADungeonCrawlerCharacter::ApplyStaminaChange(float Value)
 	Stamina = FMath::Clamp(Stamina, 0, MaxStamina);
 	//for the UI
 	OnStaminaChanged.Broadcast(Stamina,MaxStamina);
+		
+}
 
+void ADungeonCrawlerCharacter::StartStaminaRegen()
+{
 	if (!GetWorld()->GetTimerManager().IsTimerActive(StaminaRegenTimerHandle))
 	{
 		GetWorld()->GetTimerManager().SetTimer(
@@ -500,7 +504,6 @@ void ADungeonCrawlerCharacter::ApplyStaminaChange(float Value)
 			);
 		
 	}
-		
 }
 
 void ADungeonCrawlerCharacter::StaminaRegen()
@@ -757,7 +760,7 @@ void ADungeonCrawlerCharacter::EndSprint()
 		PlayerMovement->MaxWalkSpeed /= 1.5;
 		UE_LOG(LogTemp, Warning, TEXT("Sprinting at %f"), PlayerMovement->MaxWalkSpeed);
 		isSprinting = false;
-		ApplyStaminaChange(0.1f); //kickstart stamina recovery
+		StartStaminaRegen(); //kickstart stamina recovery
 	}
 	
 }
@@ -772,7 +775,7 @@ void ADungeonCrawlerCharacter::HandleMontageEnded(UAnimMontage* Montage, bool bI
 		Montage == DodgeRightMontage)
 	{
 		isDodging = false;
-		ApplyStaminaChange(0.1f); //kickstart stamina recovery
+		StartStaminaRegen(); //kickstart stamina recovery
 		GetMesh()->SetCollisionProfileName("PlayerProfile", true);
 	}
 	

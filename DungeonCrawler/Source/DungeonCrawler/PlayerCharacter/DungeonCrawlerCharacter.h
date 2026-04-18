@@ -162,6 +162,12 @@ public:
 	float StaminaRegenRate = 5.0f; 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "PlayerStats | Stamina")
 	float StaminaRegenInterval = 0.1f;
+	
+	
+	
+	UFUNCTION(BlueprintCallable, Category = "PlayerStats | Stamina")
+	void StartStaminaRegen(); // for beginning regen separately
+	
 	void StaminaRegen();
 	
 	UFUNCTION(BlueprintCallable, Category = "PlayerStats | Stamina")
