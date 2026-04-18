@@ -26,7 +26,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnPlayerMoneyChanged, float, Curren
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnHealAmountChanged, float, CurrentHealableAmount);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnPlayerDeath);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnWeaponChanged, float, WeaponSlot);
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnPlayerAttack, float, DamageToDeal, float, KnockbackForce);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnPlayerAttack, float, DamageToDeal,float, StaminaCost ,float, KnockbackForce);
 
 DECLARE_LOG_CATEGORY_EXTERN(LogTemplateCharacter, Log, All);
 

@@ -573,11 +573,11 @@ void ADungeonCrawlerCharacter::Attack()
 		
 		if (StaminaCost < Stamina)
 		{
-			ApplyStaminaChange(-StaminaCost);
+			// stamina cost and regen moved to attack script in BP for now
 			float AttackDamage = CurrentWeapon->Stats.Damage;
 			float KnockbackForce = CurrentWeapon->Stats.KnockbackForce;
 
-			OnPlayerAttack.Broadcast(-AttackDamage, KnockbackForce); // new logic for animations
+			OnPlayerAttack.Broadcast(-AttackDamage, -StaminaCost ,KnockbackForce); // new logic for animations
 			
 			#pragma region // old attack function
 			// //Trace and trace params
