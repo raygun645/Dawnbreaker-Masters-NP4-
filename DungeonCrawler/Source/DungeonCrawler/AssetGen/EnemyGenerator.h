@@ -59,6 +59,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Combat)
 	UAnimMontage* HitReactionMontage;
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Enemy)
 	bool IsDead;
 
 	void SwordTrace() override;
@@ -88,5 +89,6 @@ protected:
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = EnemyMesh)
 	TArray<UAnimMontage*> AttackMontages;
+	
 	
 };
