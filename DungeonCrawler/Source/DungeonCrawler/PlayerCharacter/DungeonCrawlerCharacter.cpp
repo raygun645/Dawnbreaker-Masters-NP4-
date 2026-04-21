@@ -12,6 +12,7 @@
 #include "InputActionValue.h"
 #include "InventorySystem.h"
 #include "Blueprint/UserWidget.h"
+#include "Components/ArrowComponent.h"
 #include "DungeonCrawler/DungeonCrawler.h"
 #include "DungeonCrawler/AssetGen/EnemyGenerator.h"
 #include "DungeonCrawler/AssetGen/ItemGenerator.h"
@@ -67,6 +68,9 @@ ADungeonCrawlerCharacter::ADungeonCrawlerCharacter()
 	
 	HealingItemComponent = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("HealingItem"));
 	HealingItemComponent->SetupAttachment(GetMesh());
+	
+	NavigationArrow = CreateDefaultSubobject<UArrowComponent>(TEXT("NavigationArrow"));
+	NavigationArrow->SetupAttachment(RootComponent);
 
 	// Note: The skeletal mesh and anim blueprint references on the Mesh component (inherited from Character) 
 	// are set in the derived blueprint asset named ThirdPersonCharacter (to avoid direct content references in C++)
@@ -93,7 +97,6 @@ ADungeonCrawlerCharacter::ADungeonCrawlerCharacter()
 void ADungeonCrawlerCharacter::BeginPlay()
 {
 	Super::BeginPlay();
-	
 	
 	InventorySystem->Weapons.Empty();
 	
@@ -226,6 +229,9 @@ void ADungeonCrawlerCharacter::SetupPlayerInputComponent(UInputComponent* Player
 
 		//healing
 		EnhancedInputComponent->BindAction(HealAction, ETriggerEvent::Triggered, this, &ADungeonCrawlerCharacter::Heal);
+		
+		//Navigation
+		EnhancedInputComponent->BindAction(NavigationAction, ETriggerEvent::Triggered, this, &ADungeonCrawlerCharacter::NavigationToExit);
 	}
 	else
 	{
@@ -785,6 +791,25 @@ void ADungeonCrawlerCharacter::HandleMontageEnded(UAnimMontage* Montage, bool bI
 		//hide healing potion after use
 		HealingItemComponent->SetHiddenInGame(true);
 	}
+	
+	if (Montage == NavigationMontage)
+	{
+		//TODO start nav function and make arrow visible
+		
+		UGameplayStatics::PlaySound2D(GetWorld(),NavAppearSound);
+		
+		if (!GetWorld()->GetTimerManager().IsTimerActive(NavigationTimerHandle))
+		{
+			GetWorld()->GetTimerManager().SetTimer
+			(NavigationTimerHandle,
+				this,
+				&ADungeonCrawlerCharacter::PointArrowToTarget,
+				0.01,
+				true);
+		}
+		
+		NavigationArrow->SetVisibility(true, true);
+	}
 }
 
 void ADungeonCrawlerCharacter::Interact()
@@ -975,6 +1000,37 @@ void ADungeonCrawlerCharacter::LockOn()
 		LockOnWidget->Destroy();
 		LockOnWidget = nullptr;
 		
+	}
+}
+
+void ADungeonCrawlerCharacter::NavigationToExit()
+{
+	/*
+	 * pretty much a begin, plays the montage which upon finishing shows and points the arrow
+	 */
+	PlayAnimMontage(NavigationMontage, 1);
+}
+
+void ADungeonCrawlerCharacter::PointArrowToTarget()
+{
+	float TimerRate = 0.01f;
+	
+	NavTimer += TimerRate;
+	
+	UE_LOG(LogTemp, Warning, TEXT("Timer: %f"), NavTimer);
+	
+	FVector ExitLocation = UGameplayStatics::GetActorOfClass(GetWorld(), ExitBP)->GetActorLocation();;
+	FVector ArrowLocation = NavigationArrow->GetComponentLocation();
+	FRotator FacingRotation = UKismetMathLibrary::FindLookAtRotation(ArrowLocation,ExitLocation);
+	
+	NavigationArrow->SetWorldRotation(FacingRotation);
+	
+	if (NavTimer >= NavUptimeTimer)
+	{
+		NavigationArrow->SetVisibility(false,false);
+		UGameplayStatics::PlaySound2D(GetWorld(),NavDisappearSound);
+		NavUptimeTimer = 0.0f;
+		GetWorld()->GetTimerManager().ClearTimer(NavigationTimerHandle);
 	}
 }
 

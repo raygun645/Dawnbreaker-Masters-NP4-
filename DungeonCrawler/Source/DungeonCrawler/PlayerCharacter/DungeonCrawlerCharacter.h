@@ -163,8 +163,6 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "PlayerStats | Stamina")
 	float StaminaRegenInterval = 0.1f;
 	
-	
-	
 	UFUNCTION(BlueprintCallable, Category = "PlayerStats | Stamina")
 	void StartStaminaRegen(); // for beginning regen separately
 	
@@ -326,8 +324,35 @@ public:
 	USoundBase* ErrorSound;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Audio)
 	USoundBase* EquipSound;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Audio)
+	USoundBase* NavAppearSound;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Audio)
+	USoundBase* NavDisappearSound;
 	
-
+	//Navigation system
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
+	UInputAction* NavigationAction;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = NavSystem)
+	UArrowComponent* NavigationArrow;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Anims)
+	UAnimMontage* NavigationMontage;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = NavSystem)
+	TSubclassOf<AActor> ExitBP;
+	
+	void NavigationToExit();
+	void PointArrowToTarget();
+	
+	FTimerHandle NavigationTimerHandle;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = NavSystem)
+	float NavTimer = 0.0f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = NavSystem)
+	float NavUptimeTimer = 4.0f;
+	
+	
 private:
 	FGenericTeamId TeamId;
 
