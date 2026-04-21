@@ -526,6 +526,7 @@ void ADungeonCrawlerCharacter::AccessInventory()
 
 	InventorySystem->PrintInventoryToScreen(); //test
 	
+	
 	/*if (IsInventoryOpen == false)
 	{
 		UE_LOG(LogTemp, Display, TEXT("Inventory System Accessed"));
