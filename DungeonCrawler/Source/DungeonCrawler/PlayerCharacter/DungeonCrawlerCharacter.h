@@ -90,6 +90,11 @@ protected:
 	/** Called for looking input */
 	void Look(const FInputActionValue& Value);
 	
+	// Jumping and landing overrides for sounds
+	void Jump() override;
+	void Landed(const FHitResult& Hit) override;
+	bool IsJumping = false;
+	
 	virtual void NotifyControllerChanged() override;
 
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
@@ -312,6 +317,10 @@ public:
 	void LockOn();
 	
 	//Audio
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Audio)
+	USoundBase* JumpSound;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Audio)
+	USoundBase* LandSound;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Audio)
 	USoundBase* HealingSound;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Audio)

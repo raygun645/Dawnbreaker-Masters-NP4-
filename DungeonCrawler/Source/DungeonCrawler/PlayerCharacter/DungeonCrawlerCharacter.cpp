@@ -275,6 +275,25 @@ void ADungeonCrawlerCharacter::Look(const FInputActionValue& Value)
 	}
 }
 
+void ADungeonCrawlerCharacter::Jump()
+{
+	Super::Jump();
+	
+	if (IsJumping == false)
+	{
+		UGameplayStatics::PlaySoundAtLocation(GetWorld(), JumpSound, GetActorLocation());
+		IsJumping = true;
+	}
+}
+
+void ADungeonCrawlerCharacter::Landed(const FHitResult& Hit)
+{
+	Super::Landed(Hit);
+	
+	IsJumping = false;
+	UGameplayStatics::PlaySoundAtLocation(GetWorld(), LandSound, GetActorLocation());
+}
+
 void ADungeonCrawlerCharacter::EquipWeapon(AWeaponGenerator* WepToEquip)
 {
 	if (!WepToEquip) // no weapon to equip
@@ -1006,9 +1025,18 @@ void ADungeonCrawlerCharacter::LockOn()
 void ADungeonCrawlerCharacter::NavigationToExit()
 {
 	/*
-	 * pretty much a begin, plays the montage which upon finishing shows and points the arrow
+	 * pretty much a begin, plays the montage which upon finishing shows and points the arrow.
+	 * Dont do if we already have a timer active
 	 */
-	PlayAnimMontage(NavigationMontage, 1);
+	if (!GetWorld()->GetTimerManager().IsTimerActive(NavigationTimerHandle))
+	{
+		PlayAnimMontage(NavigationMontage, 1);
+	}
+	else
+	{
+		UGameplayStatics::PlaySound2D(GetWorld(), ErrorSound);
+	}
+	
 }
 
 void ADungeonCrawlerCharacter::PointArrowToTarget()
