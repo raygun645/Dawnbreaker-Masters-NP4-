@@ -35,6 +35,7 @@ struct FEnemyStats
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnEnemyHealthChanged, float, CurrentHealth, float, MaxHealth);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnEnemyDeath);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnEnemyLocked, bool, IsLockedOn);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnEnemyAttack, float, DamageToDeal, UAnimMontage*, AttackMontage);
 
 UCLASS()
@@ -63,6 +64,11 @@ public:
 	bool IsDead;
 
 	void SwordTrace() override;
+	
+	// helper function for when the player locks to an enemy
+	UPROPERTY(BlueprintAssignable)
+	FOnEnemyLocked EnemyLockedOn;
+	//void OnLockedOn();
 
 protected:
 	// Called when the game starts or when spawned
@@ -89,6 +95,4 @@ protected:
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = EnemyMesh)
 	TArray<UAnimMontage*> AttackMontages;
-	
-	
 };

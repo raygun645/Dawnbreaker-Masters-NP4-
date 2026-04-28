@@ -27,6 +27,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnHealAmountChanged, float, Current
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnPlayerDeath);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnWeaponChanged, float, WeaponSlot);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnPlayerAttack, float, DamageToDeal,float, StaminaCost ,float, KnockbackForce);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnPlayerLockon, AEnemyGenerator*, EnemyToAttachTo);
 
 DECLARE_LOG_CATEGORY_EXTERN(LogTemplateCharacter, Log, All);
 
@@ -307,14 +308,27 @@ public:
 	//Lock-on and input
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
 	UInputAction* LockOnAction;
+	// set to whoever is locked on to
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = LockOnSettings)
-	AActor* LockOnTarget;
+	AActor* LockOnTarget; 
+	// lock on widget to use
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = LockOnSettings)
-	TSubclassOf<AActor> LockOnWidgetActorClass;
+	TSubclassOf<AActor> LockOnWidgetActorClass; 
+	// actor for the widget
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = LockOnSettings)
-	AActor* LockOnWidget;
+	AActor* LockOnWidget; 
+	// range for the lock on trace
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = LockOnSettings)
+	float LockOnRange;
+	UPROPERTY(BlueprintAssignable, Category = LockOnSettings)
+	FOnPlayerLockon OnPlayerLockon;
 	
-	void LockOn();
+	// handles the trace for the lock on
+	void LockOnTrace();
+	
+	// handles lock on logic
+	UFUNCTION()
+	void LockOntoTarget(AEnemyGenerator* EnemyToAttachTo);
 	
 	//Audio
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Audio)
