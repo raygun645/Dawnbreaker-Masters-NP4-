@@ -308,9 +308,9 @@ public:
 	//Lock-on and input
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
 	UInputAction* LockOnAction;
-	// set to whoever is locked on to
+	// set to whoever is locked on to (Can only be an enemy)
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = LockOnSettings)
-	AActor* LockOnTarget; 
+	AEnemyGenerator* LockOnTarget; 
 	// lock on widget to use
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = LockOnSettings)
 	TSubclassOf<AActor> LockOnWidgetActorClass; 
@@ -321,14 +321,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = LockOnSettings)
 	float LockOnRange;
 	UPROPERTY(BlueprintAssignable, Category = LockOnSettings)
-	FOnPlayerLockon OnPlayerLockon;
+	FOnPlayerLockon OnPlayerLockon; // TODO: Link this to UI for enemy stats
 	
-	// handles the trace for the lock on
+	// handles the trace for the lock on and logic
 	void LockOnTrace();
-	
-	// handles lock on logic
-	UFUNCTION()
-	void LockOntoTarget(AEnemyGenerator* EnemyToAttachTo);
 	
 	//Audio
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Audio)

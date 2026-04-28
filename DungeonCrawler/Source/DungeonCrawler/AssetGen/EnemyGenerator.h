@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "DungeonCrawler/AI/Components/EnemySwordTrace.h"
+#include "DungeonCrawler/AssetGen/EnemyComps/LockOnInterface.h"
 #include "GameFramework/Character.h"
 #include "EnemyGenerator.generated.h"
 
@@ -39,7 +40,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnEnemyLocked, bool, IsLockedOn);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnEnemyAttack, float, DamageToDeal, UAnimMontage*, AttackMontage);
 
 UCLASS()
-class DUNGEONCRAWLER_API AEnemyGenerator : public ACharacter, public IEnemySwordTrace
+class DUNGEONCRAWLER_API AEnemyGenerator : public ACharacter, public IEnemySwordTrace, public ILockOnInterface
 {
 	GENERATED_BODY()
 
@@ -63,7 +64,11 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Enemy)
 	bool IsDead;
 
-	void SwordTrace() override;
+	virtual void SwordTrace_Implementation() override;
+	
+	virtual void OnPlayerLockOn_Implementation() override;
+	
+	virtual void OnPlayerUnlock_Implementation() override;
 	
 	// helper function for when the player locks to an enemy
 	UPROPERTY(BlueprintAssignable)

@@ -991,45 +991,45 @@ void ADungeonCrawlerCharacter::LockOnTrace()
 			AEnemyGenerator* TraceHit = Cast<AEnemyGenerator>(HitResult.GetActor());
 			if (TraceHit)
 			{
+				//set the target and player movement
+				LockOnTarget = TraceHit;
+				bUseControllerRotationYaw = true;
 				PlayerMovement->bOrientRotationToMovement = false;
-				OnPlayerLockon.Broadcast(TraceHit);
+
+				//Spawning lock on ball
+				FVector TargetLocation = LockOnTarget->GetActorLocation();
+				FRotator TargetRotation = LockOnTarget->GetActorRotation();
+
+				FActorSpawnParameters SpawnParameters;
+				SpawnParameters.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+
+				FAttachmentTransformRules CustomRules(
+				EAttachmentRule::SnapToTarget, 
+				EAttachmentRule::SnapToTarget,    
+				EAttachmentRule::SnapToTarget, 
+				true                           
+				);
+
+				LockOnWidget = GetWorld()->SpawnActor<AActor>(LockOnWidgetActorClass, TargetLocation, TargetRotation, SpawnParameters);
+				LockOnWidget->AttachToActor(LockOnTarget, CustomRules);
+				if (LockOnTarget->Implements<ULockOnInterface>())
+				{
+					ILockOnInterface::Execute_OnPlayerLockOn(LockOnTarget);
+				}
 			}
 		}
 	}
 	else // You are already locked onto a target
 	{
 		//clear the target and lock ball (Player movement handled by tick check)
+		if (LockOnTarget->Implements<ULockOnInterface>())
+		{
+			ILockOnInterface::Execute_OnPlayerUnlock(LockOnTarget);
+		}
 		LockOnTarget = nullptr;
 		LockOnWidget->Destroy();
 		LockOnWidget = nullptr;
 	}
-}
-
-void ADungeonCrawlerCharacter::LockOntoTarget(AEnemyGenerator* EnemyToAttachTo)
-{
-		//set the target and player movement
-		LockOnTarget = EnemyToAttachTo;
-		bUseControllerRotationYaw = true;
-
-		//Spawning lock on ball
-		FVector TargetLocation = LockOnTarget->GetActorLocation();
-		FRotator TargetRotation = LockOnTarget->GetActorRotation();
-
-		FActorSpawnParameters SpawnParameters;
-		SpawnParameters.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-
-		FAttachmentTransformRules CustomRules(
-		EAttachmentRule::SnapToTarget, 
-		EAttachmentRule::SnapToTarget,    
-		EAttachmentRule::SnapToTarget, 
-		true                           
-		);
-
-		LockOnWidget = GetWorld()->SpawnActor<AActor>(LockOnWidgetActorClass, TargetLocation, TargetRotation, SpawnParameters);
-		LockOnWidget->AttachToActor(LockOnTarget, CustomRules);
-		//EnemyToAttachTo->EnemyLockedOn.Broadcast(true);
-		UE_LOG(LogTemp, Warning, TEXT("TARGET, SHOW BAR"))
-	
 }
 
 void ADungeonCrawlerCharacter::NavigationToExit()

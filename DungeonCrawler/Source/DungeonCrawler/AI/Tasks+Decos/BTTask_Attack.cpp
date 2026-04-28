@@ -36,10 +36,10 @@ EBTNodeResult::Type UBTTask_Attack::ExecuteTask(UBehaviorTreeComponent& OwnerCom
 	}
 	AEnemyGenerator* Enemy = Cast<AEnemyGenerator>(AIPawn);
 
-	if (Enemy && Enemy->IsDead == false && Enemy->GetClass()->ImplementsInterface(UEnemySwordTrace::StaticClass()))
+	if (Enemy && Enemy->IsDead == false && Enemy->Implements<UEnemySwordTrace>())
 	{
 		// this now passes to the enemy, which then passes to the animation logic
-		Enemy->SwordTrace();
+		IEnemySwordTrace::Execute_SwordTrace(Enemy);
 		UE_LOG(LogTemp, Warning, TEXT("Enemy Attacked"));
 
 		// //OLD ATTACK TRACE LOGIC

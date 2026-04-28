@@ -38,7 +38,7 @@ void AEnemyGenerator::ApplyEnemyHealthChange(float Value)
 	}
 }
 
-void AEnemyGenerator::SwordTrace()
+void AEnemyGenerator::SwordTrace_Implementation()
 {
 	if (AttackMontages.Num() > 0)
 	{
@@ -46,6 +46,20 @@ void AEnemyGenerator::SwordTrace()
 		UAnimMontage* MontageToUse = AttackMontages[RandomIndex];
 		EnemyAttack.Broadcast(-Stats.Damage, MontageToUse);
 	}
+}
+
+void AEnemyGenerator::OnPlayerLockOn_Implementation()
+{
+	EnemyLockedOn.Broadcast(true);
+	
+	UE_LOG(LogTemp, Warning, TEXT("LOCKED-ON"));
+}
+
+void AEnemyGenerator::OnPlayerUnlock_Implementation()
+{
+	EnemyLockedOn.Broadcast(false);
+	
+	UE_LOG(LogTemp, Warning, TEXT("UNLOCKED"));
 }
 
 // Called when the game starts or when spawned
