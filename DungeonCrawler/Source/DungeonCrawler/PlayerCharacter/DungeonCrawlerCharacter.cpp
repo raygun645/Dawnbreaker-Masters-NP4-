@@ -813,7 +813,7 @@ void ADungeonCrawlerCharacter::HandleMontageEnded(UAnimMontage* Montage, bool bI
 	
 	if (Montage == NavigationMontage)
 	{
-		//TODO start nav function and make arrow visible
+		
 		
 		UGameplayStatics::PlaySound2D(GetWorld(),NavAppearSound);
 		
