@@ -322,9 +322,10 @@ public:
 	float LockOnRange;
 	UPROPERTY(BlueprintAssignable, Category = LockOnSettings)
 	FOnPlayerLockon OnPlayerLockon; // TODO: Link this to UI for enemy stats
-	
 	// handles the trace for the lock on and logic
 	void LockOnTrace();
+	// Updates lock on distance to check if delock is needed
+	void UpdateLockOn();
 	
 	//Audio
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Audio)

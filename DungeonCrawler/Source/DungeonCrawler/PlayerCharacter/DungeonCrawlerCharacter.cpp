@@ -120,8 +120,6 @@ void ADungeonCrawlerCharacter::BeginPlay()
 	{
 		AnimInstance->OnMontageEnded.AddDynamic(this, &ADungeonCrawlerCharacter::HandleMontageEnded);
 	}
-	
-	OnPlayerLockon.AddDynamic(this, &ADungeonCrawlerCharacter::LockOntoTarget);
 
 	//Inital broadcast to catch UI issues
 	OnHealthChanged.Broadcast(Health, MaxHealth);
@@ -133,6 +131,15 @@ void ADungeonCrawlerCharacter::BeginPlay()
 void ADungeonCrawlerCharacter::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+	
+	static float Timer = 0.f;
+	Timer += DeltaTime;
+	if (Timer >= 0.5f)
+	{
+		// Update lock on every half second (can definatly move this to a timer)
+		UpdateLockOn();
+		Timer = 0.f;
+	}
 
 	if (LockOnTarget)
 	{
@@ -1029,6 +1036,29 @@ void ADungeonCrawlerCharacter::LockOnTrace()
 		LockOnTarget = nullptr;
 		LockOnWidget->Destroy();
 		LockOnWidget = nullptr;
+	}
+}
+
+void ADungeonCrawlerCharacter::UpdateLockOn()
+{
+	//Updates the lock on so that if the player moves too far away, Delock
+	
+	if (LockOnTarget)
+	{
+		float DistanceToTarget = FVector::Distance(this->GetActorLocation(), LockOnTarget->GetActorLocation());
+		
+		UE_LOG(LogTemp, Warning, TEXT("DistanceToTarget: %f"), DistanceToTarget);
+		
+		if (DistanceToTarget > LockOnRange)
+		{
+			if (LockOnTarget->Implements<ULockOnInterface>())
+			{
+				ILockOnInterface::Execute_OnPlayerUnlock(LockOnTarget);
+			}
+			LockOnTarget = nullptr;
+			LockOnWidget->Destroy();
+			LockOnWidget = nullptr;
+		}
 	}
 }
 
