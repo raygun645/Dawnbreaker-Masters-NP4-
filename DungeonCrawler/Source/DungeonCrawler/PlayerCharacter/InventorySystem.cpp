@@ -32,6 +32,7 @@ void UInventorySystem::AddWeapon(AWeaponGenerator* WeaponToAdd)
 		WeaponToAdd->SetActorHiddenInGame(true);
 		WeaponToAdd->SetActorEnableCollision(false);
 		WeaponToAdd->SetActorTickEnabled(false);
+		//WeaponToAdd->HandleMeshComponent->SetSimulatePhysics(false);
 
 		UE_LOG(LogTemp, Warning, TEXT("Picked up %s. Inventory now has %d items."), *WeaponToAdd->GetName(), Weapons.Num());
 	}
@@ -40,6 +41,29 @@ void UInventorySystem::AddWeapon(AWeaponGenerator* WeaponToAdd)
 		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, TEXT("Inventory FULL"));
 	}
 	
+}
+
+void UInventorySystem::DropWeapon(AWeaponGenerator* WeaponToDrop)
+{
+	if (!WeaponToDrop)
+	{
+		return;
+	}
+	
+	FDetachmentTransformRules DetachmentTransformRules(EDetachmentRule::KeepWorld, false);
+	WeaponToDrop->DetachFromActor(DetachmentTransformRules);
+	
+	WeaponToDrop->SetActorEnableCollision(true);
+	WeaponToDrop->SetActorTickEnabled(true);
+	//WeaponToDrop->HandleMeshComponent->SetSimulatePhysics(true);
+	
+	if (Weapons.Contains(WeaponToDrop))
+	{
+		Weapons.Remove(WeaponToDrop);
+		
+	}
+	
+	OnWeaponRemoved.Broadcast();
 }
 
 void UInventorySystem::PrintInventoryToScreen()

@@ -262,7 +262,7 @@ public:
 	UAnimMontage* InteractMontage;
 
 	//Weapon equip and input
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Combat)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Combat)
 	AWeaponGenerator* CurrentWeapon;
 
 	UFUNCTION(BlueprintCallable, Category = Combat)

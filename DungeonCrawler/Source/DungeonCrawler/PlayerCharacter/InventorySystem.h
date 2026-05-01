@@ -10,6 +10,7 @@ class AWeaponGenerator;
 //struct FWeaponStats;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnWeaponAdded);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnWeaponRemoved);
 
 UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
 class DUNGEONCRAWLER_API UInventorySystem : public UActorComponent
@@ -34,9 +35,15 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category="Inventory")
 	void AddWeapon(AWeaponGenerator* WeaponToAdd);
+	
+	UFUNCTION(BlueprintCallable, Category="Inventory")
+	void DropWeapon(AWeaponGenerator* WeaponToDrop);
 
 	UPROPERTY(blueprintAssignable, Category="Inventory")
 	FOnWeaponAdded OnWeaponAdded;
+	
+	UPROPERTY(blueprintAssignable, Category="Inventory")
+	FOnWeaponAdded OnWeaponRemoved;
 
 	UFUNCTION(BlueprintCallable, Category="Inventory")
 	void PrintInventoryToScreen();
