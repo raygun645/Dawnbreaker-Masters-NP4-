@@ -558,8 +558,7 @@ void ADungeonCrawlerCharacter::StaminaRegen()
 void ADungeonCrawlerCharacter::AccessInventory()
 {
 
-	InventorySystem->PrintInventoryToScreen(); //test
-	
+	//InventorySystem->PrintInventoryToScreen(); //test
 	
 	if (IsInventoryOpen == false)
 	{
