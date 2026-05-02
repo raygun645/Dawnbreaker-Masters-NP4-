@@ -27,7 +27,7 @@ void UInventorySystem::AddWeapon(AWeaponGenerator* WeaponToAdd)
 		}
 
 		Weapons.Add(WeaponToAdd);
-		OnWeaponAdded.Broadcast();
+		OnWeaponsChanged.Broadcast();
 
 		WeaponToAdd->SetActorHiddenInGame(true);
 		WeaponToAdd->SetActorEnableCollision(false);
@@ -63,7 +63,7 @@ void UInventorySystem::DropWeapon(AWeaponGenerator* WeaponToDrop)
 		
 	}
 	
-	OnWeaponRemoved.Broadcast();
+	OnWeaponsChanged.Broadcast();
 }
 
 void UInventorySystem::PrintInventoryToScreen()

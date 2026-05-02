@@ -570,9 +570,9 @@ void ADungeonCrawlerCharacter::AccessInventory()
 			{
 				InventoryWidget->AddToViewport();
 				IsInventoryOpen = true;
-	
+		
 				
-	
+		
 				for (int32 i = 0; i < InventorySystem->Weapons.Num(); ++i)
 				{
 					AWeaponGenerator* Weapon = InventorySystem->Weapons[i];
@@ -592,7 +592,7 @@ void ADungeonCrawlerCharacter::AccessInventory()
 		{
 			if (InventoryWidget)
 			{
-				InventoryWidget->RemoveFromParent();
+				InventoryWidget->Destruct();
 				IsInventoryOpen = false;
 			}
 		}
