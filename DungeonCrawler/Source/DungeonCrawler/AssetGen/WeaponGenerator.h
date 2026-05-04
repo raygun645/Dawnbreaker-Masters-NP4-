@@ -70,7 +70,7 @@ private:
 	void GeneratePommelMesh();
 
 	//component variables
-	UPROPERTY(EditAnywhere)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta = (AllowPrivateAccess = "true"))
 	UStaticMeshComponent* HandleMeshComponent;
 	UPROPERTY(EditAnywhere)
 	UStaticMeshComponent* HeadMeshComponent;
