@@ -5,7 +5,10 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "WeaponGenerator.generated.h"
-USTRUCT (BlueprintType)
+
+class UNiagaraSystem;
+
+USTRUCT(BlueprintType)
 struct FWeaponStats
 {
 	GENERATED_BODY()
@@ -68,6 +71,7 @@ private:
 	void GenerateHiltMesh();
 	void GenerateGripMesh();
 	void GeneratePommelMesh();
+	void GenerateWeaponTrail();
 
 	//component variables
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta = (AllowPrivateAccess = "true"))
@@ -80,6 +84,9 @@ private:
 	UStaticMeshComponent* BladeGripMeshComponent;
 	UPROPERTY(EditAnywhere)
 	UStaticMeshComponent* PommelMeshComponent;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta = (AllowPrivateAccess = "true"))
+	UNiagaraSystem* ChosenWeaponTrail;
 
 	//arrays for assets
 	UPROPERTY(EditAnywhere)
@@ -92,6 +99,9 @@ private:
 	TArray<UStaticMesh*> BladeGripMeshes;
 	UPROPERTY(EditAnywhere)
 	TArray<UStaticMesh*> PommelMeshes;
+	
+	UPROPERTY(EditAnywhere)
+	TArray<UNiagaraSystem*> WeaponTrails;
 
 	//Stat maps for parts
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Weapon", meta = (AllowPrivateAccess = "true"))

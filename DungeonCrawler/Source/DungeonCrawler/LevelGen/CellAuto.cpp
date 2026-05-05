@@ -66,15 +66,6 @@ void ACellAuto::GenerateMap()
 		}
 	}
 
-	//Seed the generation
-	FRandomStream RandomStream;
-	if (Seed == 0)
-	{
-		Seed = FMath::Rand();
-	}
-	RandomStream.Initialize(Seed);
-	UE_LOG(LogTemp, Warning, TEXT("Random Seed: %i"), Seed);
-
 	//Perform cellular automaton steps
 	for (int32 i = 0; i < SimulationSteps; ++i)
 	{
@@ -91,6 +82,15 @@ void ACellAuto::GenerateMap()
 
 	//create outer wall
 	CreateOuterWall();
+	
+	//Seed the generation
+	FRandomStream RandomStream;
+	if (Seed == 0)
+	{
+		Seed = FMath::Rand();
+	}
+	RandomStream.Initialize(Seed);
+	UE_LOG(LogTemp, Warning, TEXT("Random Seed: %i"), Seed);
 }
 
 void ACellAuto::DisplayMap()
@@ -175,7 +175,7 @@ void ACellAuto::DisplayMap()
 			SpawnParams.Owner = this;
 			SpawnParams.Instigator = GetInstigator();
 			
-			FVector EndSpawnLocation = FVector(EndPoint.X * TileSize.X, EndPoint.Y * TileSize.Y, 0.f); 
+			FVector EndSpawnLocation = FVector(EndPoint.X * TileSize.X, EndPoint.Y * TileSize.Y, 220.f); //220 for portal height
 			World->SpawnActor<AActor>(EndGoalActor, EndSpawnLocation, FRotator::ZeroRotator, SpawnParams);
 		}
 
@@ -279,7 +279,7 @@ void ACellAuto::SpawnRandomAsset(FVector Location)
 		}
 		else //this isnt an enemy so spawn
 		{
-			SpawnLocation.Z += 50;
+			SpawnLocation.Z += 6;
 			GetWorld()->SpawnActor<AActor>(SelectedAsset, SpawnLocation, RandomRotation, SpawnParameters);
 		}
 		

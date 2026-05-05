@@ -33,6 +33,7 @@ void AWeaponGenerator::OnConstruction(const FTransform& Transform)
 	GenerateHiltMesh();
 	GenerateGripMesh();
 	GeneratePommelMesh();
+	GenerateWeaponTrail();
 	
 	//Get the stats for each part and store 
 	Stats = GetWeaponStats();
@@ -140,6 +141,17 @@ void AWeaponGenerator::GeneratePommelMesh()
 		
 		//TODO check for base socket here MAYBE
 		
+	}
+}
+
+void AWeaponGenerator::GenerateWeaponTrail()
+{
+	// not creating another component, merely setting a random on to use per generation
+	// may change this if/when i implement weapon damage types
+	if (WeaponTrails.Num() > 0)
+	{
+		int32 RandomIndex = FMath::RandRange(0, WeaponTrails.Num() - 1);
+		ChosenWeaponTrail = WeaponTrails[RandomIndex];
 	}
 }
 
