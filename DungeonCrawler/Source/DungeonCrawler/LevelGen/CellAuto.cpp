@@ -3,6 +3,7 @@
 
 #include "CellAuto.h"
 #include "Components/CapsuleComponent.h"
+#include "DungeonCrawler/AssetGen/WeaponGenerator.h"
 #include "UObject/ConstructorHelpers.h"
 #include "Engine/StaticMesh.h"
 #include "GameFramework/Character.h"
@@ -277,9 +278,18 @@ void ACellAuto::SpawnRandomAsset(FVector Location)
 				PendingEnemies.Add(NewEnemy);
 			}
 		}
-		else //this isnt an enemy so spawn
+		else //this isnt an enemy so spawn item or weapon, each has a different offset for Z
 		{
-			SpawnLocation.Z += 50;
+			// is it a weapon
+			if (SelectedAsset->IsChildOf(AWeaponGenerator::StaticClass()))
+			{
+				SpawnLocation.Z += 50;
+			}
+			else // its an item
+			{
+				SpawnLocation.Z += 3;
+			}
+			
 			GetWorld()->SpawnActor<AActor>(SelectedAsset, SpawnLocation, RandomRotation, SpawnParameters);
 		}
 		
