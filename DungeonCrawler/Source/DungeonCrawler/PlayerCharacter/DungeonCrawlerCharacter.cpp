@@ -122,10 +122,7 @@ void ADungeonCrawlerCharacter::BeginPlay()
 	}
 
 	//Inital broadcast to catch UI issues
-	OnHealthChanged.Broadcast(Health, MaxHealth);
-	OnStaminaChanged.Broadcast(Stamina,MaxStamina);
-	OnHeal.Broadcast(InventorySystem->CurrentHealingItems);
-	
+	OnUISetup.Broadcast(Health, MaxHealth, Stamina, MaxStamina, InventorySystem->CurrentHealingItems);
 }
 
 void ADungeonCrawlerCharacter::Tick(float DeltaTime)
@@ -434,10 +431,15 @@ void ADungeonCrawlerCharacter::ApplyPlayerHealthChange(float Value)
 		{
 			PlayAnimMontage(HitReactionMontage, 1.0f);
 		}
+		
+		//for the UI
+		OnHealthChanged.Broadcast(Health, MaxHealth, true);
 	}
-
-	//for the UI
-	OnHealthChanged.Broadcast(Health, MaxHealth);
+	else
+	{
+		//for the UI
+		OnHealthChanged.Broadcast(Health, MaxHealth, false);
+	}
 
 	if (Health <= 0)
 	{
@@ -505,7 +507,7 @@ void ADungeonCrawlerCharacter::HealthRegen()
 
 	PendingRegen -= HealthPerTick; // tick the bucket down
 
-	OnHealthChanged.Broadcast(Health,MaxHealth);
+	OnHealthChanged.Broadcast(Health,MaxHealth, false);
 
 	if (Health >= MaxHealth || PendingRegen <= 0)
 	{

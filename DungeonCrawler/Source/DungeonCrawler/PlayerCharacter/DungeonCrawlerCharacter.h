@@ -20,7 +20,8 @@ struct FInputActionValue;
 //class UInventorySystem;
 //class AWeaponGenerator;
 
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnPlayerHealthChanged, float, CurrentHealth, float, MaxHealth);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_FiveParams(FOnUISetup, float, CurrentHealth, float, MaxHealth, float, CurrentStam, float, MaxStam, float, CurrentHealableAmount);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnPlayerHealthChanged, float, CurrentHealth, float, MaxHealth, bool, IsDamage);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnPlayerStaminaChanged, float, CurrentStam, float, MaxStam);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnPlayerMoneyChanged, float, CurrentMoney);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnHealAmountChanged, float, CurrentHealableAmount);
@@ -190,6 +191,9 @@ public:
 	TSubclassOf<UUserWidget> PlayerStatsWidgetClass;
 	UPROPERTY()
 	UUserWidget* PlayerStatsWidget;
+	UPROPERTY(BlueprintAssignable, Category = UI)
+	FOnUISetup OnUISetup;
+	
 
 	//inventory + UI
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Inventory)
