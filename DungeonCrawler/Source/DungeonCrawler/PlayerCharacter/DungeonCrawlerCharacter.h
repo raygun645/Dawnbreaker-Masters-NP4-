@@ -258,8 +258,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Combat | Dodge")
 	UAnimMontage* DodgeRightMontage;
 
-	UFUNCTION() // for handling a dodge end
+	UFUNCTION() // for handling montage ends and notifies
 	void HandleMontageEnded(UAnimMontage* Montage, bool bInterupted);
+	UFUNCTION()
+	void HandleMontageNotifies(FName NotifyName, const FBranchingPointNotifyPayload& BranchingPointPayload);
 
 	//enemies killed
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
@@ -284,15 +286,9 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = Combat)
 	FOnWeaponChanged OnWeaponChanged;
 	
-	//Weapon drop
-	
 	//equip montage
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Anims)
 	UAnimMontage* EquipMontage;
-
-	//Drop montage
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Anims)
-	UAnimMontage* DropMontage;
 	
 	//not good practice but until i figure out inventory systems it'll have to do
 
@@ -312,7 +308,16 @@ public:
 	void EquipSlot3();
 	void EquipSlot4();
 	void EquipSlot5();
-
+	
+	//Weapon drop
+	UFUNCTION()
+	void DropCurrentWeapon();
+	//Drop montage
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Anims)
+	UAnimMontage* DropMontage;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
+	UInputAction* DropWeapon;
+	
 	//pause menu and input
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
 	UInputAction* PauseAction;

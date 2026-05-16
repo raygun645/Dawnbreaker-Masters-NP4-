@@ -119,6 +119,7 @@ void ADungeonCrawlerCharacter::BeginPlay()
 	if (UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance())
 	{
 		AnimInstance->OnMontageEnded.AddDynamic(this, &ADungeonCrawlerCharacter::HandleMontageEnded);
+		AnimInstance->OnPlayMontageNotifyBegin.AddDynamic(this, &ADungeonCrawlerCharacter::HandleMontageNotifies);
 	}
 
 	//Inital broadcast to catch UI issues
@@ -213,6 +214,10 @@ void ADungeonCrawlerCharacter::SetupPlayerInputComponent(UInputComponent* Player
 		EnhancedInputComponent->BindAction(EquipWeaponSlot3, ETriggerEvent::Triggered, this, &ADungeonCrawlerCharacter::EquipSlot3);
 		EnhancedInputComponent->BindAction(EquipWeaponSlot4, ETriggerEvent::Triggered, this, &ADungeonCrawlerCharacter::EquipSlot4);
 		EnhancedInputComponent->BindAction(EquipWeaponSlot5, ETriggerEvent::Triggered, this, &ADungeonCrawlerCharacter::EquipSlot5);
+		
+		//drop weapon
+		EnhancedInputComponent->BindAction(DropWeapon, ETriggerEvent::Triggered, this, &ADungeonCrawlerCharacter::DropCurrentWeapon);
+		
 
 		//attack
 		EnhancedInputComponent->BindAction(AttackAction, ETriggerEvent::Triggered, this, &ADungeonCrawlerCharacter::Attack);
@@ -329,6 +334,17 @@ void ADungeonCrawlerCharacter::EquipWeapon(AWeaponGenerator* WepToEquip)
 	
 	//equip anim
 	PlayAnimMontage(EquipMontage, 1);
+}
+
+void ADungeonCrawlerCharacter::DropCurrentWeapon()
+{
+	// only if weapon is valid
+	if (CurrentWeapon)
+	{
+		// disable input and play montage
+		DisableInput(UGameplayStatics::GetPlayerController(this, 0));
+		PlayAnimMontage(DropMontage, 1);
+	}
 }
 
 void ADungeonCrawlerCharacter::EquipSlot1()
@@ -856,6 +872,22 @@ void ADungeonCrawlerCharacter::HandleMontageEnded(UAnimMontage* Montage, bool bI
 		}
 		
 		NavigationArrow->SetVisibility(true, true);
+	}
+	
+	if (Montage == DropMontage)
+	{
+		EnableInput(UGameplayStatics::GetPlayerController(this, 0));
+	}
+}
+
+void ADungeonCrawlerCharacter::HandleMontageNotifies(FName NotifyName,
+	const FBranchingPointNotifyPayload& BranchingPointPayload)
+{
+	// Just handles dropping a weapon currently
+	if (NotifyName == TEXT("DropWeapon"))
+	{
+		InventorySystem->DropWeapon(CurrentWeapon);
+		CurrentWeapon = nullptr;
 	}
 }
 
