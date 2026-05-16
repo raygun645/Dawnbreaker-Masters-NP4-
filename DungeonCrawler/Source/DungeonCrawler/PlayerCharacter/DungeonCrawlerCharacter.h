@@ -214,8 +214,17 @@ public:
 	void Attack();
 
 	//knockback 
-	UFUNCTION(BlueprintCallable, Category = Combat)
+	UFUNCTION(BlueprintCallable, Category = "Combat | Knockback")
 	void ApplyKnockbackToTarget(AEnemyGenerator* EnemyToKnockback, float KnockbackPower);
+	
+	//Hitstop (TODO: MAKE THIS A COMPONENT SO THAT THE ENEMY AND PLAYER CAN USE IT)
+	UFUNCTION(BlueprintCallable, Category = "Combat | Hitstop")
+	void ApplyHitstopToSelf();
+	UFUNCTION(Category = "Combat | Hitstop")
+	void EndHitstop();
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Combat | Hitstop")
+	float HitstopDuration;
+	FTimerHandle HitstopTimerHandle;
 
 	UPROPERTY(BlueprintAssignable, Category = PlayerStats)
 	FOnPlayerAttack OnPlayerAttack;
@@ -275,10 +284,16 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = Combat)
 	FOnWeaponChanged OnWeaponChanged;
 	
+	//Weapon drop
+	
 	//equip montage
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Anims)
 	UAnimMontage* EquipMontage;
 
+	//Drop montage
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Anims)
+	UAnimMontage* DropMontage;
+	
 	//not good practice but until i figure out inventory systems it'll have to do
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))

@@ -688,6 +688,24 @@ void ADungeonCrawlerCharacter::ApplyKnockbackToTarget(AEnemyGenerator* EnemyToKn
 	EnemyToKnockback->LaunchCharacter(KnockbackForce, true, true);
 }
 
+void ADungeonCrawlerCharacter::ApplyHitstopToSelf()
+{
+	CustomTimeDilation = 0.0f;
+	
+	if (!GetWorld()->GetTimerManager().IsTimerActive(HitstopTimerHandle))
+	{
+		GetWorld()->GetTimerManager().SetTimer(HitstopTimerHandle, 
+			this,
+			&ADungeonCrawlerCharacter::EndHitstop,
+			HitstopDuration);
+	}
+}
+
+void ADungeonCrawlerCharacter::EndHitstop()
+{
+	CustomTimeDilation = 1.0f;
+}
+
 void ADungeonCrawlerCharacter::Dodge()
 {
 	if (isDodging == false && Stamina >= DodgeCost)
