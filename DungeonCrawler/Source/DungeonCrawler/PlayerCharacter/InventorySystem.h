@@ -7,9 +7,10 @@
 #include "InventorySystem.generated.h"
 
 class AWeaponGenerator;
+class AItemGenerator;
 //struct FWeaponStats;
 
-DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnWeaponsChanged);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnInventoryChanged);
 
 UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
 class DUNGEONCRAWLER_API UInventorySystem : public UActorComponent
@@ -20,15 +21,10 @@ public:
 	// Sets default values for this component's properties
 	UInventorySystem();
 
+	// Weapons
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Inventory")
-	int32 MaxInventorySlots = 5;
-
-	//this doesn't need an add function as its merely a value to increment/deincrement for healing
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Inventory")
-	int32 MaxHealingItems = 5;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Inventory")
-	int32 CurrentHealingItems;
-
+	int32 MaxWeaponSlots = 5;
+	
 	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, category="Inventory")
 	TArray<AWeaponGenerator*> Weapons;
 
@@ -39,8 +35,28 @@ public:
 	void DropWeapon(AWeaponGenerator* WeaponToDrop);
 
 	UPROPERTY(blueprintAssignable, Category="Inventory")
-	FOnWeaponsChanged OnWeaponsChanged;
+	FOnInventoryChanged OnInventoryChanged;
+	
+	// Buff items
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Inventory")
+	int32 MaxBuffItemSlots = 4;
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, category="Inventory")
+	TArray<AItemGenerator*> BuffItems;
 
+	UFUNCTION(BlueprintCallable, Category="Inventory")
+	void AddBuffItem(AItemGenerator* ItemToAdd);
+	
+	UFUNCTION(BlueprintCallable, Category="Inventory")
+	void DropBuffItem(AItemGenerator* ItemToDrop);
+
+	//this doesn't need an add function as its merely a value to increment/deincrement for healing
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Inventory")
+	int32 MaxHealingItems = 5;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Inventory")
+	int32 CurrentHealingItems;
+
+	// old debug inventory
 	UFUNCTION(BlueprintCallable, Category="Inventory")
 	void PrintInventoryToScreen();
 

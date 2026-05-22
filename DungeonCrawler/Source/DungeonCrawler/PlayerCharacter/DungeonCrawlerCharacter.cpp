@@ -98,7 +98,9 @@ void ADungeonCrawlerCharacter::BeginPlay()
 {
 	Super::BeginPlay();
 	
+	// empty the inventory
 	InventorySystem->Weapons.Empty();
+	InventorySystem->BuffItems.Empty();
 	
 	HealingItemComponent->SetHiddenInGame(true);
 	
@@ -961,9 +963,13 @@ void ADungeonCrawlerCharacter::Interact()
 
 				if (HitItem)
 				{
+					UE_LOG(LogTemp, Warning, TEXT("Item hit"));
+					
 					//if the item is a treasure, add its money
 					if (HitItem->Stats.ItemType == EItemType::Treasure)
 					{
+						UE_LOG(LogTemp, Warning, TEXT("Treasure"));
+						
 						float ValueToAdd = HitItem->Stats.Value;
 						Money += ValueToAdd;
 						OnMoneyChanged.Broadcast(Money);
@@ -973,6 +979,7 @@ void ADungeonCrawlerCharacter::Interact()
 					//if the item is a healing item, attempt to add to current healing item count
 					else if (HitItem->Stats.ItemType == EItemType::Healable)
 					{
+						UE_LOG(LogTemp, Warning, TEXT("Heal"));
 						//you have space
 						if (InventorySystem->CurrentHealingItems < InventorySystem->MaxHealingItems)
 						{
@@ -993,9 +1000,15 @@ void ADungeonCrawlerCharacter::Interact()
 						}
 						else //you have no space
 						{
+							UE_LOG(LogTemp, Warning, TEXT("Nothing"));
 							//TODO: have like a message here for UI saying full/a sound to signify you have the max
 							UGameplayStatics::PlaySound2D(GetWorld(),ErrorSound);
 						}
+					}
+					else if (HitItem->Stats.ItemType == EItemType::BuffItem)
+					{
+						UE_LOG(LogTemp, Warning, TEXT("buff"));
+						InventorySystem->AddBuffItem(HitItem);
 					}
 					
 				}

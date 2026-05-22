@@ -3,6 +3,7 @@
 
 #include "InventorySystem.h"
 #include "DungeonCrawler/AssetGen/WeaponGenerator.h"
+#include "DungeonCrawler/AssetGen/ItemGenerator.h"
 
 // Sets default values for this component's properties
 UInventorySystem::UInventorySystem()
@@ -18,7 +19,7 @@ UInventorySystem::UInventorySystem()
 
 void UInventorySystem::AddWeapon(AWeaponGenerator* WeaponToAdd)
 {
-	if (Weapons.Num() < MaxInventorySlots)
+	if (Weapons.Num() < MaxWeaponSlots)
 	{
 		//adds weapon then sets that weapons colliders to false and disappears it
 		if (!WeaponToAdd)
@@ -27,7 +28,7 @@ void UInventorySystem::AddWeapon(AWeaponGenerator* WeaponToAdd)
 		}
 
 		Weapons.Add(WeaponToAdd);
-		OnWeaponsChanged.Broadcast();
+		OnInventoryChanged.Broadcast();
 
 		WeaponToAdd->SetActorHiddenInGame(true);
 		WeaponToAdd->SetActorEnableCollision(false);
@@ -63,7 +64,38 @@ void UInventorySystem::DropWeapon(AWeaponGenerator* WeaponToDrop)
 		
 	}
 	
-	OnWeaponsChanged.Broadcast();
+	OnInventoryChanged.Broadcast();
+}
+
+void UInventorySystem::AddBuffItem(AItemGenerator* ItemToAdd)
+{
+	if (BuffItems.Num() < MaxBuffItemSlots)
+	{
+		//adds weapon then sets that weapons colliders to false and disappears it
+		if (!ItemToAdd)
+		{
+			return;
+		}
+
+		BuffItems.Add(ItemToAdd);
+		OnInventoryChanged.Broadcast();
+
+		ItemToAdd->SetActorHiddenInGame(true);
+		ItemToAdd->SetActorEnableCollision(false);
+		ItemToAdd->SetActorTickEnabled(false);
+		//WeaponToAdd->HandleMeshComponent->SetSimulatePhysics(false);
+
+		UE_LOG(LogTemp, Warning, TEXT("Picked up %s. Inventory now has %d buffs."), *ItemToAdd->GetName(), BuffItems.Num());
+	}
+	else
+	{
+		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, TEXT("Inventory FULL"));
+	}
+}
+
+void UInventorySystem::DropBuffItem(AItemGenerator* ItemToDrop)
+{
+	
 }
 
 void UInventorySystem::PrintInventoryToScreen()
