@@ -212,6 +212,9 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
 	UInputAction* AttackAction;
 	void Attack();
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Combat")
+	float DamageMultiplier = 1.0f;
 
 	//knockback 
 	UFUNCTION(BlueprintCallable, Category = "Combat | Knockback")

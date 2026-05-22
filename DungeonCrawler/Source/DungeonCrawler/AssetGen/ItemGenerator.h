@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "DungeonCrawler/PlayerCharacter/DungeonCrawlerCharacter.h"
 #include "GameFramework/Actor.h"
 #include "ItemGenerator.generated.h"
 
@@ -11,6 +12,16 @@ enum class EItemType : uint8
 {
 	Treasure,
 	Healable,
+	BuffItem,
+	MAX
+};
+
+UENUM(BlueprintType)
+enum class EBuffType : uint8
+{
+	DamageBuff,
+	MaxHealthBuff,
+	SpeedBuff, 
 	MAX
 };
 
@@ -20,14 +31,17 @@ struct FItemStats
 	GENERATED_BODY()
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	EItemType ItemType;
+	EItemType ItemType; // determines the type of item
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	EBuffType BuffType; // only if the item type is "Buff item"
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	float Value; //value for treasure
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	float HealablesToAdd; //healables to add if its a healable
 	
-	FItemStats() :  ItemType(), Value(0), HealablesToAdd(0) {}
+	FItemStats() :  ItemType(), BuffType(), Value(0), HealablesToAdd(0) {}
 
 	//never used this ether, used to add all stats together
 	//afternote - still don't really get what this does but its essentially a function? (I'm not even sure im using it (I checked, i am))
@@ -70,4 +84,30 @@ private:
 
 	UFUNCTION(BlueprintCallable, Category = "Stats")
 	FItemStats GetItemStats() const;
+	
+	// Item buff things 
+	UFUNCTION(BlueprintCallable, Category = "Useable item")
+	bool UseItem(EBuffType TypeOfBuff, ADungeonCrawlerCharacter* AffectedPlayer); //Checks what kind of buff should be used and returns if it was used successfully
+	
+	FTimerHandle BuffTimerHandle;
+	UPROPERTY(EditAnywhere,BlueprintReadWrite, Category = "Useable item", meta = (AllowPrivateAccess = "true"))
+	float BuffDuration;
+	
+	// Damage buff variables
+	void StartDamageBuff(ADungeonCrawlerCharacter* AffectedPlayer);
+	void EndDamageBuff(ADungeonCrawlerCharacter* AffectedPlayer);
+	
+	UPROPERTY(EditAnywhere,BlueprintReadWrite, Category = "Useable item | Damage buff", meta = (AllowPrivateAccess = "true"))
+	float DamageBuffMultiplier;
+	
+	// Max HP buff variables
+	void StartMaxHealthBuff(ADungeonCrawlerCharacter* AffectedPlayer);
+	//void MaxHealthBuff(ADungeonCrawlerCharacter* AffectedPlayer);
+	
+	// Speed buff variables
+	void StartSpeedBuff(ADungeonCrawlerCharacter* AffectedPlayer);
+	void EndSpeedBuff(ADungeonCrawlerCharacter* AffectedPlayer);
+	
+	UPROPERTY(EditAnywhere,BlueprintReadWrite, Category = "Useable item | Damage buff", meta = (AllowPrivateAccess = "true"))
+	float SpeedBuffMultiplier;
 };

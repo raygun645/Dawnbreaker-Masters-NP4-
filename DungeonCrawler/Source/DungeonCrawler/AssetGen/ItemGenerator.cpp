@@ -67,6 +67,13 @@ FItemStats AItemGenerator::GetItemStats() const
 	case EItemType::Healable: //Is a healable, not worth anything
 		FinalStats.Value = 0.0f;
 		break;
+	case EItemType::BuffItem: // if its a buff, no value or added heals
+		FinalStats.HealablesToAdd = 0.0f;
+		FinalStats.Value = 0.0f;
+		
+		int32 RandomIndex = FMath::RandRange(0, static_cast<int32>(EBuffType::MAX) - 1); 
+		FinalStats.BuffType = static_cast<EBuffType>(RandomIndex); // give random buff
+		break;
 	default:
 		break;
 	}
@@ -74,3 +81,69 @@ FItemStats AItemGenerator::GetItemStats() const
 	return FinalStats;
 }
 
+bool AItemGenerator::UseItem(EBuffType TypeOfBuff, ADungeonCrawlerCharacter* AffectedPlayer)
+{
+	if (!GetWorldTimerManager().IsTimerActive(BuffTimerHandle))
+	{
+		switch (TypeOfBuff)
+		{
+		case EBuffType::DamageBuff:
+			StartDamageBuff(AffectedPlayer);
+			break;
+		case EBuffType::MaxHealthBuff:
+			StartMaxHealthBuff(AffectedPlayer);
+			break;
+		case EBuffType::SpeedBuff:
+			StartSpeedBuff(AffectedPlayer);
+			break;
+		default:
+			UE_LOG(LogTemp, Warning, TEXT("Unknown Buff Type or buff not valid"));
+			break;
+		}
+		
+		return true;
+	}
+	else
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Buff is already in use, only one at a time"));
+		return false;
+	}
+	
+}
+
+void AItemGenerator::StartDamageBuff(ADungeonCrawlerCharacter* AffectedPlayer)
+{
+	UE_LOG(LogTemp, Warning, TEXT("Damage buff GOOOOOOOOOOOOOOOOOOO"));
+	
+	GetWorldTimerManager().SetTimer(BuffTimerHandle, [this, AffectedPlayer]()
+	{
+		EndDamageBuff(AffectedPlayer);
+		
+	}, BuffDuration, false);
+}
+
+void AItemGenerator::EndDamageBuff(ADungeonCrawlerCharacter* AffectedPlayer)
+{
+	UE_LOG(LogTemp, Warning, TEXT("Damage buff STOOOOOOOOOOOOOOOOOOOP"));
+}
+
+void AItemGenerator::StartMaxHealthBuff(ADungeonCrawlerCharacter* AffectedPlayer)
+{
+	UE_LOG(LogTemp, Warning, TEXT("Health buff GOOOOOOOOOOOOOOOOOOO"));
+}
+
+void AItemGenerator::StartSpeedBuff(ADungeonCrawlerCharacter* AffectedPlayer)
+{
+	UE_LOG(LogTemp, Warning, TEXT("Speed buff GOOOOOOOOOOOOOOOOOOO"));
+	
+	GetWorldTimerManager().SetTimer(BuffTimerHandle, [this, AffectedPlayer]()
+	{
+		EndDamageBuff(AffectedPlayer);
+		
+	}, BuffDuration, false);
+}
+
+void AItemGenerator::EndSpeedBuff(ADungeonCrawlerCharacter* AffectedPlayer)
+{
+	UE_LOG(LogTemp, Warning, TEXT("Speed buff STOOOOOOOOOOOOOOOOOOOP"));
+}
