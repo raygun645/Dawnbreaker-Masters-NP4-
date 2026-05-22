@@ -56,8 +56,8 @@ FItemStats AItemGenerator::GetItemStats() const
 	}
 
 	//get a random item type from the enum using the MAX - 1
-	int32 RandomIndex = FMath::RandRange(0, static_cast<int32>(EItemType::MAX) - 1); 
-	FinalStats.ItemType = static_cast<EItemType>(RandomIndex);
+	int32 RandomItemType = FMath::RandRange(0, static_cast<int32>(EItemType::MAX) - 1); 
+	FinalStats.ItemType = static_cast<EItemType>(RandomItemType);
 	
 	switch (FinalStats.ItemType)
 	{
@@ -68,12 +68,14 @@ FItemStats AItemGenerator::GetItemStats() const
 		FinalStats.Value = 0.0f;
 		break;
 	case EItemType::BuffItem: // if its a buff, no value or added heals
-		FinalStats.HealablesToAdd = 0.0f;
-		FinalStats.Value = 0.0f;
+		{ // requires scope ({}) due to switches not being able to introduce new varaibles within a case
+			FinalStats.HealablesToAdd = 0.0f;
+			FinalStats.Value = 0.0f;
 		
-		int32 RandomIndex = FMath::RandRange(0, static_cast<int32>(EBuffType::MAX) - 1); 
-		FinalStats.BuffType = static_cast<EBuffType>(RandomIndex); // give random buff
-		break;
+			int32 RandomBuffType = FMath::RandRange(0, static_cast<int32>(EBuffType::MAX) - 1); 
+			FinalStats.BuffType = static_cast<EBuffType>(RandomBuffType); // give random buff
+			break;
+		}
 	default:
 		break;
 	}
