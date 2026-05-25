@@ -27,6 +27,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnPlayerMoneyChanged, float, Curren
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnHealAmountChanged, float, CurrentHealableAmount);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnPlayerDeath);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnWeaponChanged, float, WeaponSlot);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnBuffItemChanged, float, BuffSlot);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnPlayerAttack, float, DamageToDeal,float, StaminaCost ,float, KnockbackForce);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnPlayerLockon, AEnemyGenerator*, EnemyToAttachTo);
 
@@ -289,6 +290,9 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = Combat)
 	FOnWeaponChanged OnWeaponChanged;
 	
+	UPROPERTY(BlueprintAssignable, Category = Combat)
+	FOnBuffItemChanged OnItemChanged;
+	
 	//equip montage
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Anims)
 	UAnimMontage* EquipMontage;
@@ -311,6 +315,17 @@ public:
 	void EquipSlot3();
 	void EquipSlot4();
 	void EquipSlot5();
+	
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
+	UInputAction* EquipWeaponScroll;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
+	UInputAction* EquipBuffItemScroll;
+	
+	int32 WeaponIndex = 0;
+	int32 BuffItemIndex = 0;
+	
+	void ChangeWeapon();
+	void ChangeBuffItem();
 	
 	//Weapon drop
 	UFUNCTION()

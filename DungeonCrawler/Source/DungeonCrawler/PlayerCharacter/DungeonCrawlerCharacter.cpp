@@ -217,10 +217,13 @@ void ADungeonCrawlerCharacter::SetupPlayerInputComponent(UInputComponent* Player
 		EnhancedInputComponent->BindAction(EquipWeaponSlot4, ETriggerEvent::Triggered, this, &ADungeonCrawlerCharacter::EquipSlot4);
 		EnhancedInputComponent->BindAction(EquipWeaponSlot5, ETriggerEvent::Triggered, this, &ADungeonCrawlerCharacter::EquipSlot5);
 		
+		//change weapon and buff
+		EnhancedInputComponent->BindAction(EquipWeaponScroll, ETriggerEvent::Triggered, this, &ADungeonCrawlerCharacter::ChangeWeapon);
+		EnhancedInputComponent->BindAction(EquipBuffItemScroll, ETriggerEvent::Triggered, this, &ADungeonCrawlerCharacter::ChangeBuffItem);
+		
 		//drop weapon
 		EnhancedInputComponent->BindAction(DropWeapon, ETriggerEvent::Triggered, this, &ADungeonCrawlerCharacter::DropCurrentWeapon);
 		
-
 		//attack
 		EnhancedInputComponent->BindAction(AttackAction, ETriggerEvent::Triggered, this, &ADungeonCrawlerCharacter::Attack);
 
@@ -336,6 +339,64 @@ void ADungeonCrawlerCharacter::EquipWeapon(AWeaponGenerator* WepToEquip)
 	
 	//equip anim
 	PlayAnimMontage(EquipMontage, 1);
+}
+
+void ADungeonCrawlerCharacter::ChangeWeapon()
+{
+	WeaponIndex++;
+	
+	// if the system is active and weapons isnt empty
+	if (InventorySystem && InventorySystem->Weapons.IsEmpty() == false)
+	{
+		// if the index isnt valid then set it to the first 
+		if (!InventorySystem->Weapons.IsValidIndex(WeaponIndex))
+		{
+			WeaponIndex = 0;
+		}
+		
+		AWeaponGenerator* WepToEquip = InventorySystem->Weapons[WeaponIndex];
+		EquipWeapon(WepToEquip);
+		OnWeaponChanged.Broadcast(WeaponIndex + 1);
+	}
+	else
+	{
+		UE_LOG(LogTemp, Display, TEXT("System isnt working or you have no weapons"));
+	}
+	
+	
+	// UE_LOG(LogTemp, Display, TEXT("Changing Weapon"));
+	// UE_LOG(LogTemp, Display, TEXT("Current index = %i"), WeaponIndex);
+	// WeaponIndex++;
+	// UE_LOG(LogTemp, Display, TEXT("New index = %i"), WeaponIndex);
+	// if (WeaponIndex > 5)
+	// {
+	// 	WeaponIndex = 0;
+	// 	UE_LOG(LogTemp, Display, TEXT("Greater than max, reset to %i"), WeaponIndex);
+	// }
+}
+
+void ADungeonCrawlerCharacter::ChangeBuffItem()
+{
+	BuffItemIndex++;
+	
+	// if the system is active and weapons isnt empty
+	if (InventorySystem && InventorySystem->BuffItems.IsEmpty() == false)
+	{
+		// if the index isnt valid then set it to the first 
+		if (!InventorySystem->BuffItems.IsValidIndex(BuffItemIndex))
+		{
+			BuffItemIndex = 0;
+		}
+		UE_LOG(LogTemp, Display, TEXT("New index = %i"), BuffItemIndex);
+		
+		//AWeaponGenerator* WepToEquip = InventorySystem->Weapons[WeaponIndex];
+		//EquipWeapon(WepToEquip); // TODO: Need function for equiping item
+		OnItemChanged.Broadcast(BuffItemIndex + 1);
+	}
+	else
+	{
+		UE_LOG(LogTemp, Display, TEXT("System isnt working or you have no items"));
+	}
 }
 
 void ADungeonCrawlerCharacter::DropCurrentWeapon()
@@ -961,7 +1022,7 @@ void ADungeonCrawlerCharacter::Interact()
 			{
 				AItemGenerator* HitItem = Cast<AItemGenerator>(TraceHit);
 
-				if (HitItem)
+				if (HitItem) //TODO: Change this to be a switch statement
 				{
 					UE_LOG(LogTemp, Warning, TEXT("Item hit"));
 					
