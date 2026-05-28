@@ -48,7 +48,7 @@ public:
 	void AddBuffItem(AItemGenerator* ItemToAdd);
 	
 	UFUNCTION(BlueprintCallable, Category="Inventory")
-	void DropBuffItem(AItemGenerator* ItemToDrop);
+	void DropBuffItem(AItemGenerator* ItemToDrop, bool WasUsed);
 
 	//this doesn't need an add function as its merely a value to increment/deincrement for healing
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Inventory")

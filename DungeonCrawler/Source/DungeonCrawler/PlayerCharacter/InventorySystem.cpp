@@ -93,13 +93,36 @@ void UInventorySystem::AddBuffItem(AItemGenerator* ItemToAdd)
 	}
 }
 
-void UInventorySystem::DropBuffItem(AItemGenerator* ItemToDrop)
+void UInventorySystem::DropBuffItem(AItemGenerator* ItemToDrop, bool WasUsed)
 {
-	if (!ItemToDrop)
+	if (ItemToDrop)
 	{
-		return;
-	}
+		if (!WasUsed)
+		{
+			// detach and place on ground like weapons
+			FDetachmentTransformRules DetachmentTransformRules(EDetachmentRule::KeepWorld, false);
+			ItemToDrop->DetachFromActor(DetachmentTransformRules);
 	
+			ItemToDrop->SetActorEnableCollision(true);
+			ItemToDrop->SetActorTickEnabled(true);
+			//WeaponToDrop->HandleMeshComponent->SetSimulatePhysics(true);
+	
+			if (BuffItems.Contains(ItemToDrop))
+			{
+				BuffItems.Remove(ItemToDrop);
+			}
+		}
+		else // was used so destroy it
+		{
+			if (BuffItems.Contains(ItemToDrop))
+			{
+				BuffItems.Remove(ItemToDrop);
+				ItemToDrop->Destroy();
+			}
+		}
+		
+		OnInventoryChanged.Broadcast();
+	}
 	
 }
 

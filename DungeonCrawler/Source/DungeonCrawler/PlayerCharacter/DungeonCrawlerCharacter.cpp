@@ -428,7 +428,7 @@ void ADungeonCrawlerCharacter::UseItem()
 		if (ItemUsed == true)
 		{
 			UE_LOG(LogTemp, Display, TEXT("Item used"));
-			InventorySystem->BuffItems.Remove(CurrentItem);
+			InventorySystem->DropBuffItem(CurrentItem, true);
 		}
 		else
 		{
