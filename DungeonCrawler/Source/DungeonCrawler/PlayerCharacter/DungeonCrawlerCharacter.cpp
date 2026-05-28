@@ -338,7 +338,7 @@ void ADungeonCrawlerCharacter::EquipWeapon(AWeaponGenerator* WepToEquip)
 	CurrentWeapon->AttachToComponent(GetMesh(), AttachmentRules, FName("Hand_R_Sword"));
 	
 	//equip sound
-	UGameplayStatics::PlaySound2D(GetWorld(),EquipSound);
+	UGameplayStatics::PlaySound2D(GetWorld(),WeaponEquipSound);
 	
 	//equip anim
 	PlayAnimMontage(EquipMontage, 1);
@@ -369,7 +369,7 @@ void ADungeonCrawlerCharacter::EquipItem(AItemGenerator* BuffToEquip)
 	CurrentItem->AttachToComponent(GetMesh(), AttachmentRules, FName("Buff_Socket"));
 	
 	//equip sound
-	UGameplayStatics::PlaySound2D(GetWorld(),EquipSound);
+	UGameplayStatics::PlaySound2D(GetWorld(),BuffEquipSound);
 }
 
 void ADungeonCrawlerCharacter::ChangeWeapon()
@@ -387,7 +387,7 @@ void ADungeonCrawlerCharacter::ChangeWeapon()
 		
 		AWeaponGenerator* WepToEquip = InventorySystem->Weapons[WeaponIndex];
 		EquipWeapon(WepToEquip);
-		OnWeaponChanged.Broadcast(WeaponIndex + 1);
+		OnWeaponChanged.Broadcast(WepToEquip);
 	}
 	else
 	{
@@ -411,7 +411,7 @@ void ADungeonCrawlerCharacter::ChangeBuffItem()
 		
 		AItemGenerator* BuffToEquip = InventorySystem->BuffItems[BuffItemIndex];
 		EquipItem(BuffToEquip); 
-		OnItemChanged.Broadcast(BuffItemIndex + 1);
+		OnItemChanged.Broadcast(BuffToEquip);
 	}
 	else
 	{
@@ -459,7 +459,7 @@ void ADungeonCrawlerCharacter::EquipSlot1()
 	{
 		AWeaponGenerator* WepToEquip = InventorySystem->Weapons[0];
 		EquipWeapon(WepToEquip);
-		OnWeaponChanged.Broadcast(1);
+		OnWeaponChanged.Broadcast(WepToEquip);
 	}
 
 }
@@ -470,7 +470,7 @@ void ADungeonCrawlerCharacter::EquipSlot2()
 	{
 		AWeaponGenerator* WepToEquip = InventorySystem->Weapons[1];
 		EquipWeapon(WepToEquip);
-		OnWeaponChanged.Broadcast(2);
+		OnWeaponChanged.Broadcast(WepToEquip);
 	}
 
 }
@@ -481,7 +481,7 @@ void ADungeonCrawlerCharacter::EquipSlot3()
 	{
 		AWeaponGenerator* WepToEquip = InventorySystem->Weapons[2];
 		EquipWeapon(WepToEquip);
-		OnWeaponChanged.Broadcast(3);
+		OnWeaponChanged.Broadcast(WepToEquip);
 	}
 
 }
@@ -492,7 +492,7 @@ void ADungeonCrawlerCharacter::EquipSlot4()
 	{
 		AWeaponGenerator* WepToEquip = InventorySystem->Weapons[3];
 		EquipWeapon(WepToEquip);
-		OnWeaponChanged.Broadcast(4);
+		OnWeaponChanged.Broadcast(WepToEquip);
 		
 	}
 
@@ -504,7 +504,7 @@ void ADungeonCrawlerCharacter::EquipSlot5()
 	{
 		AWeaponGenerator* WepToEquip = InventorySystem->Weapons[4];
 		EquipWeapon(WepToEquip);
-		OnWeaponChanged.Broadcast(5);
+		OnWeaponChanged.Broadcast(WepToEquip);
 		
 	}
 	
@@ -1054,7 +1054,7 @@ void ADungeonCrawlerCharacter::Interact()
 					if (InventorySystem->Weapons.Num() == 1) // is this our first weapon
 					{
 						EquipWeapon(HitWeapon);
-						OnWeaponChanged.Broadcast(1);
+						OnWeaponChanged.Broadcast(HitWeapon);
 					}
 					
 				}
@@ -1112,6 +1112,11 @@ void ADungeonCrawlerCharacter::Interact()
 					{
 						UE_LOG(LogTemp, Warning, TEXT("buff"));
 						InventorySystem->AddBuffItem(HitItem);
+						if (InventorySystem->BuffItems.Num() == 1)
+						{
+							EquipItem(HitItem);
+							OnItemChanged.Broadcast(HitItem);
+						}
 					}
 					
 				}

@@ -26,8 +26,8 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnPlayerStaminaChanged, float, Cur
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnPlayerMoneyChanged, float, CurrentMoney);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnHealAmountChanged, float, CurrentHealableAmount);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnPlayerDeath);
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnWeaponChanged, float, WeaponSlot);
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnBuffItemChanged, float, BuffSlot);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnWeaponChanged, AWeaponGenerator*, NewWeapon);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnBuffItemChanged, AItemGenerator*, NewBuff);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnPlayerAttack, float, DamageToDeal,float, StaminaCost ,float, KnockbackForce);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnPlayerLockon, AEnemyGenerator*, EnemyToAttachTo);
 
@@ -394,7 +394,9 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Audio)
 	USoundBase* ErrorSound;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Audio)
-	USoundBase* EquipSound;
+	USoundBase* WeaponEquipSound;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Audio)
+	USoundBase* BuffEquipSound;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Audio)
 	USoundBase* NavAppearSound;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Audio)
