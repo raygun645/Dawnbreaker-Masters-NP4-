@@ -279,26 +279,8 @@ public:
 	//interact montage
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Anims)
 	UAnimMontage* InteractMontage;
-
-	//Weapon equip and input
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Combat)
-	AWeaponGenerator* CurrentWeapon;
-
-	UFUNCTION(BlueprintCallable, Category = Combat)
-	void EquipWeapon(AWeaponGenerator* WepToEquip);
-
-	UPROPERTY(BlueprintAssignable, Category = Combat)
-	FOnWeaponChanged OnWeaponChanged;
-	
-	UPROPERTY(BlueprintAssignable, Category = Combat)
-	FOnBuffItemChanged OnItemChanged;
-	
-	//equip montage
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Anims)
-	UAnimMontage* EquipMontage;
 	
 	//not good practice but until i figure out inventory systems it'll have to do
-
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
 	UInputAction* EquipWeaponSlot1;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
@@ -317,15 +299,42 @@ public:
 	void EquipSlot5();
 	
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
-	UInputAction* EquipWeaponScroll;
+	UInputAction* EquipWeaponScrollAction;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
-	UInputAction* EquipBuffItemScroll;
+	UInputAction* EquipBuffItemScrollAction;
+	
+	//Weapon/item equip and input
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Combat | Weapons")
+	AWeaponGenerator* CurrentWeapon;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Combat | Items")
+	AItemGenerator* CurrentItem;
+
+	UFUNCTION(BlueprintCallable, Category = "Combat | Weapons")
+	void EquipWeapon(AWeaponGenerator* WepToEquip);
+	
+	UFUNCTION(BlueprintCallable, Category = "Combat | Items")
+	void EquipItem(AItemGenerator* BuffToEquip);
 	
 	int32 WeaponIndex = 0;
 	int32 BuffItemIndex = 0;
 	
 	void ChangeWeapon();
 	void ChangeBuffItem();
+	
+	UPROPERTY(BlueprintAssignable, Category = "Combat | Weapons")
+	FOnWeaponChanged OnWeaponChanged;
+	UPROPERTY(BlueprintAssignable, Category = "Combat | Items")
+	FOnBuffItemChanged OnItemChanged;
+	
+	// Use item action + function
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
+	UInputAction* UseItemAction;
+	
+	//equip montage
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Anims)
+	UAnimMontage* EquipMontage;
+	UFUNCTION(BlueprintCallable, Category = "Combat | Items")
+	void UseItem();
 	
 	//Weapon drop
 	UFUNCTION()

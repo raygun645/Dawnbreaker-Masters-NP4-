@@ -19,6 +19,11 @@ AItemGenerator::AItemGenerator()
 	Tags.Add(TEXT("Item"));
 }
 
+void AItemGenerator::SetItemActive(bool IsActive)
+{
+	SetActorHiddenInGame(!IsActive);
+}
+
 // Called when the game starts or when spawned
 void AItemGenerator::BeginPlay()
 {
@@ -32,8 +37,12 @@ void AItemGenerator::OnConstruction(const FTransform& Transform)
 
 	GenerateItemMesh();
 
-	FItemStats combinedStats = GetItemStats();
-	Stats = combinedStats;
+	Stats = GetItemStats();
+	
+	if (Stats.ItemType == EItemType::BuffItem)
+	{
+		GenerateBuffItemMesh();
+	}
 }
 
 void AItemGenerator::GenerateItemMesh()
@@ -71,7 +80,7 @@ FItemStats AItemGenerator::GetItemStats() const
 		{ // requires scope ({}) due to switches not being able to introduce new varaibles within a case
 			FinalStats.HealablesToAdd = 0.0f;
 			FinalStats.Value = 0.0f;
-		
+			
 			int32 RandomBuffType = FMath::RandRange(0, static_cast<int32>(EBuffType::MAX) - 1); 
 			FinalStats.BuffType = static_cast<EBuffType>(RandomBuffType); // give random buff
 			break;
@@ -81,6 +90,16 @@ FItemStats AItemGenerator::GetItemStats() const
 	}
 	
 	return FinalStats;
+}
+
+void AItemGenerator::GenerateBuffItemMesh()
+{
+	if (BuffItemMeshes.Num() > 0)
+	{
+		//creates random index and sets the skeletal mesh randomly 
+		int32 RandomIndex = FMath::RandRange(0, BuffItemMeshes.Num() - 1);
+		ItemMeshComponent->SetStaticMesh(BuffItemMeshes[RandomIndex]);
+	}
 }
 
 bool AItemGenerator::UseItem(EBuffType TypeOfBuff, ADungeonCrawlerCharacter* AffectedPlayer)
@@ -140,7 +159,7 @@ void AItemGenerator::StartSpeedBuff(ADungeonCrawlerCharacter* AffectedPlayer)
 	
 	GetWorldTimerManager().SetTimer(BuffTimerHandle, [this, AffectedPlayer]()
 	{
-		EndDamageBuff(AffectedPlayer);
+		EndSpeedBuff(AffectedPlayer);
 		
 	}, BuffDuration, false);
 }

@@ -218,8 +218,11 @@ void ADungeonCrawlerCharacter::SetupPlayerInputComponent(UInputComponent* Player
 		EnhancedInputComponent->BindAction(EquipWeaponSlot5, ETriggerEvent::Triggered, this, &ADungeonCrawlerCharacter::EquipSlot5);
 		
 		//change weapon and buff
-		EnhancedInputComponent->BindAction(EquipWeaponScroll, ETriggerEvent::Triggered, this, &ADungeonCrawlerCharacter::ChangeWeapon);
-		EnhancedInputComponent->BindAction(EquipBuffItemScroll, ETriggerEvent::Triggered, this, &ADungeonCrawlerCharacter::ChangeBuffItem);
+		EnhancedInputComponent->BindAction(EquipWeaponScrollAction, ETriggerEvent::Triggered, this, &ADungeonCrawlerCharacter::ChangeWeapon);
+		EnhancedInputComponent->BindAction(EquipBuffItemScrollAction, ETriggerEvent::Triggered, this, &ADungeonCrawlerCharacter::ChangeBuffItem);
+		
+		//Use item
+		EnhancedInputComponent->BindAction(UseItemAction, ETriggerEvent::Triggered, this, &ADungeonCrawlerCharacter::UseItem);
 		
 		//drop weapon
 		EnhancedInputComponent->BindAction(DropWeapon, ETriggerEvent::Triggered, this, &ADungeonCrawlerCharacter::DropCurrentWeapon);
@@ -341,6 +344,34 @@ void ADungeonCrawlerCharacter::EquipWeapon(AWeaponGenerator* WepToEquip)
 	PlayAnimMontage(EquipMontage, 1);
 }
 
+void ADungeonCrawlerCharacter::EquipItem(AItemGenerator* BuffToEquip)
+{
+	if (!BuffToEquip) // no buff to equip
+	{
+		return;
+	}
+
+	if (CurrentItem) // if we already have a current item
+	{
+		// hide then swap to the new item
+		CurrentItem->SetItemActive(false);
+		CurrentItem = BuffToEquip;
+		CurrentItem->SetItemActive(true);
+	}
+	else // if this is our first item
+	{
+		CurrentItem = BuffToEquip;
+		CurrentItem->SetItemActive(true);
+	}
+	
+	//attach to player socket TODO 
+	FAttachmentTransformRules AttachmentRules(EAttachmentRule::SnapToTarget, true);
+	CurrentItem->AttachToComponent(GetMesh(), AttachmentRules, FName("Buff_Socket"));
+	
+	//equip sound
+	UGameplayStatics::PlaySound2D(GetWorld(),EquipSound);
+}
+
 void ADungeonCrawlerCharacter::ChangeWeapon()
 {
 	WeaponIndex++;
@@ -362,17 +393,6 @@ void ADungeonCrawlerCharacter::ChangeWeapon()
 	{
 		UE_LOG(LogTemp, Display, TEXT("System isnt working or you have no weapons"));
 	}
-	
-	
-	// UE_LOG(LogTemp, Display, TEXT("Changing Weapon"));
-	// UE_LOG(LogTemp, Display, TEXT("Current index = %i"), WeaponIndex);
-	// WeaponIndex++;
-	// UE_LOG(LogTemp, Display, TEXT("New index = %i"), WeaponIndex);
-	// if (WeaponIndex > 5)
-	// {
-	// 	WeaponIndex = 0;
-	// 	UE_LOG(LogTemp, Display, TEXT("Greater than max, reset to %i"), WeaponIndex);
-	// }
 }
 
 void ADungeonCrawlerCharacter::ChangeBuffItem()
@@ -389,13 +409,34 @@ void ADungeonCrawlerCharacter::ChangeBuffItem()
 		}
 		UE_LOG(LogTemp, Display, TEXT("New index = %i"), BuffItemIndex);
 		
-		//AWeaponGenerator* WepToEquip = InventorySystem->Weapons[WeaponIndex];
-		//EquipWeapon(WepToEquip); // TODO: Need function for equiping item
+		AItemGenerator* BuffToEquip = InventorySystem->BuffItems[BuffItemIndex];
+		EquipItem(BuffToEquip); 
 		OnItemChanged.Broadcast(BuffItemIndex + 1);
 	}
 	else
 	{
 		UE_LOG(LogTemp, Display, TEXT("System isnt working or you have no items"));
+	}
+}
+
+void ADungeonCrawlerCharacter::UseItem()
+{
+	if (CurrentItem)
+	{
+		bool ItemUsed = CurrentItem->UseItem(CurrentItem->Stats.BuffType, this);
+		
+		if (ItemUsed == true)
+		{
+			UE_LOG(LogTemp, Display, TEXT("Item used"));
+		}
+		else
+		{
+			UE_LOG(LogTemp, Display, TEXT("Item not used"));
+		}
+	}
+	else
+	{
+		UE_LOG(LogTemp, Display, TEXT("No item"));
 	}
 }
 

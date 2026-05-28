@@ -64,6 +64,11 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Stats")
 	FItemStats Stats;
+	
+	void SetItemActive(bool IsActive);
+	
+	UFUNCTION(BlueprintCallable, Category = "Useable item")
+	bool UseItem(EBuffType TypeOfBuff, ADungeonCrawlerCharacter* AffectedPlayer); //Checks what kind of buff should be used and returns if it was used successfully
 
 protected:
 	// Called when the game starts or when spawned
@@ -86,8 +91,10 @@ private:
 	FItemStats GetItemStats() const;
 	
 	// Item buff things 
-	UFUNCTION(BlueprintCallable, Category = "Useable item")
-	bool UseItem(EBuffType TypeOfBuff, ADungeonCrawlerCharacter* AffectedPlayer); //Checks what kind of buff should be used and returns if it was used successfully
+	void GenerateBuffItemMesh();
+	
+	UPROPERTY(EditAnywhere)
+	TArray<UStaticMesh*> BuffItemMeshes;
 	
 	FTimerHandle BuffTimerHandle;
 	UPROPERTY(EditAnywhere,BlueprintReadWrite, Category = "Useable item", meta = (AllowPrivateAccess = "true"))
