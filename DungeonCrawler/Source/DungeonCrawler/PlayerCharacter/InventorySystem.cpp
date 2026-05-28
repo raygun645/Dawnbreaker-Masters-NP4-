@@ -95,6 +95,11 @@ void UInventorySystem::AddBuffItem(AItemGenerator* ItemToAdd)
 
 void UInventorySystem::DropBuffItem(AItemGenerator* ItemToDrop)
 {
+	if (!ItemToDrop)
+	{
+		return;
+	}
+	
 	
 }
 

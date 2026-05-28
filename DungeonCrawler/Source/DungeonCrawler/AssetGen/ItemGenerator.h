@@ -70,6 +70,8 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Useable item")
 	bool UseItem(EBuffType TypeOfBuff, ADungeonCrawlerCharacter* AffectedPlayer); //Checks what kind of buff should be used and returns if it was used successfully
 
+	UPROPERTY(EditAnywhere,BlueprintReadWrite, Category = "Useable item", meta = (AllowPrivateAccess = "true"))
+	float BuffDuration;
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
@@ -97,8 +99,7 @@ private:
 	TArray<UStaticMesh*> BuffItemMeshes;
 	
 	FTimerHandle BuffTimerHandle;
-	UPROPERTY(EditAnywhere,BlueprintReadWrite, Category = "Useable item", meta = (AllowPrivateAccess = "true"))
-	float BuffDuration;
+	
 	
 	// Damage buff variables
 	void StartDamageBuff(ADungeonCrawlerCharacter* AffectedPlayer);
