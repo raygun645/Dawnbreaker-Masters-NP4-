@@ -74,6 +74,12 @@ public:
 	UPROPERTY(BlueprintAssignable)
 	FOnEnemyLocked EnemyLockedOn;
 	//void OnLockedOn();
+	
+	UFUNCTION()
+	void TestBind(float CurrentHealth);
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	USoundBase* TestSound;
 
 protected:
 	// Called when the game starts or when spawned

@@ -3,6 +3,9 @@
 
 #include "EnemyGenerator.h"
 
+#include "DungeonCrawler/PlayerCharacter/DungeonCrawlerCharacter.h"
+#include "Kismet/GameplayStatics.h"
+
 // Sets default values
 AEnemyGenerator::AEnemyGenerator()
 {
@@ -62,12 +65,24 @@ void AEnemyGenerator::OnPlayerUnlock_Implementation()
 	UE_LOG(LogTemp, Warning, TEXT("UNLOCKED"));
 }
 
+void AEnemyGenerator::TestBind(float CurrentHealth)
+{
+	UGameplayStatics::PlaySoundAtLocation(GetWorld(), TestSound, GetActorLocation());
+}
+
 // Called when the game starts or when spawned
 void AEnemyGenerator::BeginPlay()
 {
 	Super::BeginPlay();
 
 	HealthChanged.Broadcast(Stats.Health, Stats.MaxHealth);
+	
+	ADungeonCrawlerCharacter* PlayerTemp = Cast<ADungeonCrawlerCharacter>(UGameplayStatics::GetActorOfClass(GetWorld(), ADungeonCrawlerCharacter::StaticClass()));
+	
+	if (PlayerTemp != nullptr)
+	{
+		PlayerTemp->OnHeal.AddDynamic(this, &AEnemyGenerator::TestBind);
+	}
 	
 }
 
