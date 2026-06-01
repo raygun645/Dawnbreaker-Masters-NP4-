@@ -364,7 +364,7 @@ void ADungeonCrawlerCharacter::EquipItem(AItemGenerator* BuffToEquip)
 		CurrentItem->SetItemActive(true);
 	}
 	
-	//attach to player socket TODO 
+	//attach to player socket 
 	FAttachmentTransformRules AttachmentRules(EAttachmentRule::SnapToTarget, true);
 	CurrentItem->AttachToComponent(GetMesh(), AttachmentRules, FName("Buff_Socket"));
 	
@@ -427,8 +427,12 @@ void ADungeonCrawlerCharacter::UseItem()
 		
 		if (ItemUsed == true)
 		{
+			FAttachmentTransformRules AttachmentRules(EAttachmentRule::SnapToTarget, true);
+			CurrentItem->AttachToComponent(GetMesh(), AttachmentRules, FName("Hand_L_Buff"));
+			UGameplayStatics::PlaySound2D(GetWorld(),HealingSound); // use the same drinking noise
+			PlayAnimMontage(UseBuffMontage, 1);
 			UE_LOG(LogTemp, Display, TEXT("Item used"));
-			InventorySystem->DropBuffItem(CurrentItem, true);
+			
 		}
 		else
 		{
@@ -731,6 +735,7 @@ void ADungeonCrawlerCharacter::Attack()
 		if (StaminaCost < Stamina)
 		{
 			// stamina cost and regen moved to attack script in BP for now
+			
 			float AttackDamage = CurrentWeapon->Stats.Damage * DamageMultiplier;
 			float KnockbackForce = CurrentWeapon->Stats.KnockbackForce;
 
@@ -962,8 +967,6 @@ void ADungeonCrawlerCharacter::HandleMontageEnded(UAnimMontage* Montage, bool bI
 	
 	if (Montage == NavigationMontage)
 	{
-		
-		
 		UGameplayStatics::PlaySound2D(GetWorld(),NavAppearSound);
 		
 		if (!GetWorld()->GetTimerManager().IsTimerActive(NavigationTimerHandle))
@@ -983,6 +986,13 @@ void ADungeonCrawlerCharacter::HandleMontageEnded(UAnimMontage* Montage, bool bI
 	{
 		EnableInput(UGameplayStatics::GetPlayerController(this, 0));
 	}
+	
+	if (Montage == UseBuffMontage)
+	{
+		InventorySystem->DropBuffItem(CurrentItem, true);
+		CurrentItem = nullptr;
+		OnItemChanged.Broadcast(CurrentItem);
+	}
 }
 
 void ADungeonCrawlerCharacter::HandleMontageNotifies(FName NotifyName,
@@ -993,6 +1003,7 @@ void ADungeonCrawlerCharacter::HandleMontageNotifies(FName NotifyName,
 	{
 		InventorySystem->DropWeapon(CurrentWeapon);
 		CurrentWeapon = nullptr;
+		OnWeaponChanged.Broadcast(CurrentWeapon);
 	}
 }
 

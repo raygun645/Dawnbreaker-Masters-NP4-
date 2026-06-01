@@ -72,6 +72,7 @@ public:
 
 	UPROPERTY(EditAnywhere,BlueprintReadWrite, Category = "Useable item", meta = (AllowPrivateAccess = "true"))
 	float BuffDuration;
+	
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
@@ -110,7 +111,9 @@ private:
 	
 	// Max HP buff variables
 	void StartMaxHealthBuff(ADungeonCrawlerCharacter* AffectedPlayer);
-	//void MaxHealthBuff(ADungeonCrawlerCharacter* AffectedPlayer);
+	
+	UPROPERTY(EditAnywhere,BlueprintReadWrite, Category = "Useable item | Damage buff", meta = (AllowPrivateAccess = "true"))
+	float MaxHealthBuffValue;
 	
 	// Speed buff variables
 	void StartSpeedBuff(ADungeonCrawlerCharacter* AffectedPlayer);

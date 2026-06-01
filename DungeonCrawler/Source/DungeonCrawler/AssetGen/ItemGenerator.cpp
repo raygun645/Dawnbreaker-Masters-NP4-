@@ -3,6 +3,8 @@
 
 #include "ItemGenerator.h"
 
+#include "GameFramework/CharacterMovementComponent.h"
+
 
 // Sets default values
 AItemGenerator::AItemGenerator()
@@ -135,6 +137,9 @@ bool AItemGenerator::UseItem(EBuffType TypeOfBuff, ADungeonCrawlerCharacter* Aff
 void AItemGenerator::StartDamageBuff(ADungeonCrawlerCharacter* AffectedPlayer)
 {
 	UE_LOG(LogTemp, Warning, TEXT("Damage buff GOOOOOOOOOOOOOOOOOOO"));
+	UE_LOG(LogTemp, Warning, TEXT("Damage pre-buff = %f"), AffectedPlayer->DamageMultiplier);
+	AffectedPlayer->DamageMultiplier += DamageBuffMultiplier;
+	UE_LOG(LogTemp, Warning, TEXT("Damage post-buff = %f"), AffectedPlayer->DamageMultiplier);
 	
 	GetWorldTimerManager().SetTimer(BuffTimerHandle, [this, AffectedPlayer]()
 	{
@@ -146,16 +151,23 @@ void AItemGenerator::StartDamageBuff(ADungeonCrawlerCharacter* AffectedPlayer)
 void AItemGenerator::EndDamageBuff(ADungeonCrawlerCharacter* AffectedPlayer)
 {
 	UE_LOG(LogTemp, Warning, TEXT("Damage buff STOOOOOOOOOOOOOOOOOOOP"));
+	AffectedPlayer->DamageMultiplier -= DamageBuffMultiplier;
+	UE_LOG(LogTemp, Warning, TEXT("Damage end-buff = %f"), AffectedPlayer->DamageMultiplier);
 }
 
 void AItemGenerator::StartMaxHealthBuff(ADungeonCrawlerCharacter* AffectedPlayer)
 {
 	UE_LOG(LogTemp, Warning, TEXT("Health buff GOOOOOOOOOOOOOOOOOOO"));
+	AffectedPlayer->MaxHealth += MaxHealthBuffValue;
+	AffectedPlayer->OnHealthChanged.Broadcast(AffectedPlayer->Health, AffectedPlayer->MaxHealth, false);
 }
 
 void AItemGenerator::StartSpeedBuff(ADungeonCrawlerCharacter* AffectedPlayer)
 {
 	UE_LOG(LogTemp, Warning, TEXT("Speed buff GOOOOOOOOOOOOOOOOOOO"));
+	UE_LOG(LogTemp, Warning, TEXT("Damage end-buff = %f"), AffectedPlayer->GetCharacterMovement()->MaxWalkSpeed);
+	AffectedPlayer->GetCharacterMovement()->MaxWalkSpeed *= SpeedBuffMultiplier;
+	UE_LOG(LogTemp, Warning, TEXT("Damage end-buff = %f"), AffectedPlayer->GetCharacterMovement()->MaxWalkSpeed);
 	
 	GetWorldTimerManager().SetTimer(BuffTimerHandle, [this, AffectedPlayer]()
 	{
@@ -167,4 +179,6 @@ void AItemGenerator::StartSpeedBuff(ADungeonCrawlerCharacter* AffectedPlayer)
 void AItemGenerator::EndSpeedBuff(ADungeonCrawlerCharacter* AffectedPlayer)
 {
 	UE_LOG(LogTemp, Warning, TEXT("Speed buff STOOOOOOOOOOOOOOOOOOOP"));
+	AffectedPlayer->GetCharacterMovement()->MaxWalkSpeed /= SpeedBuffMultiplier;
+	UE_LOG(LogTemp, Warning, TEXT("Damage end-buff = %f"), AffectedPlayer->GetCharacterMovement()->MaxWalkSpeed);
 }

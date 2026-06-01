@@ -329,12 +329,15 @@ public:
 	// Use item action + function
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
 	UInputAction* UseItemAction;
+	UFUNCTION(BlueprintCallable, Category = "Combat | Items")
+	void UseItem();
 	
 	//equip montage
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Anims)
 	UAnimMontage* EquipMontage;
-	UFUNCTION(BlueprintCallable, Category = "Combat | Items")
-	void UseItem();
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Anims)
+	UAnimMontage* UseBuffMontage;
+	
 	
 	//Weapon drop
 	UFUNCTION()
