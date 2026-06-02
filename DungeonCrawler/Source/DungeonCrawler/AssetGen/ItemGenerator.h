@@ -3,9 +3,10 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "DungeonCrawler/PlayerCharacter/DungeonCrawlerCharacter.h"
 #include "GameFramework/Actor.h"
 #include "ItemGenerator.generated.h"
+
+class ADungeonCrawlerCharacter;
 
 UENUM(BlueprintType) 
 enum class EItemType : uint8

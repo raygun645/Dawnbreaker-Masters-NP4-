@@ -1061,13 +1061,20 @@ void ADungeonCrawlerCharacter::Interact()
 			
 				if (InventorySystem && HitWeapon)
 				{
-					InventorySystem->AddWeapon(HitWeapon);
-					if (InventorySystem->Weapons.Num() == 1) // is this our first weapon
+					if (InventorySystem->Weapons.Num() < InventorySystem->MaxWeaponSlots)
 					{
-						EquipWeapon(HitWeapon);
-						OnWeaponChanged.Broadcast(HitWeapon);
+						InventorySystem->AddWeapon(HitWeapon);
+						if (InventorySystem->Weapons.Num() == 1) // is this our first weapon
+						{
+							EquipWeapon(HitWeapon);
+							OnWeaponChanged.Broadcast(HitWeapon);
+						}
 					}
-					
+					else // Weapons are full
+					{
+						OnError.Broadcast(TEXT("WEAPON INVENTORY FULL"));
+						UGameplayStatics::PlaySound2D(GetWorld(),ErrorSound);
+					}
 				}
 			}
 			// if its an item
@@ -1117,17 +1124,27 @@ void ADungeonCrawlerCharacter::Interact()
 							UE_LOG(LogTemp, Warning, TEXT("Nothing"));
 							//TODO: have like a message here for UI saying full/a sound to signify you have the max
 							UGameplayStatics::PlaySound2D(GetWorld(),ErrorSound);
+							OnError.Broadcast(TEXT("HEALING ITEMS FULL"));
 						}
 					}
 					else if (HitItem->Stats.ItemType == EItemType::BuffItem)
 					{
 						UE_LOG(LogTemp, Warning, TEXT("buff"));
-						InventorySystem->AddBuffItem(HitItem);
-						if (InventorySystem->BuffItems.Num() == 1)
+						if (InventorySystem->BuffItems.Num() < InventorySystem->MaxBuffItemSlots)
 						{
-							EquipItem(HitItem);
-							OnItemChanged.Broadcast(HitItem);
+							InventorySystem->AddBuffItem(HitItem);
+							if (InventorySystem->BuffItems.Num() == 1)
+							{
+								EquipItem(HitItem);
+								OnItemChanged.Broadcast(HitItem);
+							}
 						}
+						else
+						{
+							OnError.Broadcast(TEXT("BUFF ITEMS FULL"));
+							UGameplayStatics::PlaySound2D(GetWorld(),ErrorSound);
+						}
+						
 					}
 					
 				}

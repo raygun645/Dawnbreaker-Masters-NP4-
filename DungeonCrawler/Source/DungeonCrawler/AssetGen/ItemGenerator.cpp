@@ -3,6 +3,7 @@
 
 #include "ItemGenerator.h"
 
+#include "DungeonCrawler/PlayerCharacter/DungeonCrawlerCharacter.h"
 #include "GameFramework/CharacterMovementComponent.h"
 
 

@@ -19,6 +19,7 @@ struct FInputActionValue;
 
 //class UInventorySystem;
 //class AWeaponGenerator;
+class AItemGenerator;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_FiveParams(FOnUISetup, float, CurrentHealth, float, MaxHealth, float, CurrentStam, float, MaxStam, float, CurrentHealableAmount);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnPlayerHealthChanged, float, CurrentHealth, float, MaxHealth, bool, IsDamage);
@@ -28,8 +29,10 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnHealAmountChanged, float, Current
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnPlayerDeath);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnWeaponChanged, AWeaponGenerator*, NewWeapon);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnBuffItemChanged, AItemGenerator*, NewBuff);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnBuffItemUsed, EBuffType, BuffTypeUsed);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnPlayerAttack, float, DamageToDeal,float, StaminaCost ,float, KnockbackForce);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnPlayerLockon, AEnemyGenerator*, EnemyToAttachTo);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnError, FString, ErrorText);
 
 DECLARE_LOG_CATEGORY_EXTERN(LogTemplateCharacter, Log, All);
 
@@ -332,6 +335,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Combat | Items")
 	void UseItem();
 	
+	UPROPERTY(BlueprintAssignable, Category = "Combat | Items")
+	FOnBuffItemUsed OnItemUsed;
+	
 	//equip montage
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Anims)
 	UAnimMontage* EquipMontage;
@@ -427,6 +433,10 @@ public:
 	float NavTimer = 0.0f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = NavSystem)
 	float NavUptimeTimer = 4.0f;
+	
+	//In-game error handling
+	UPROPERTY(BlueprintAssignable, Category = "Error")
+	FOnError OnError;
 	
 	
 private:
