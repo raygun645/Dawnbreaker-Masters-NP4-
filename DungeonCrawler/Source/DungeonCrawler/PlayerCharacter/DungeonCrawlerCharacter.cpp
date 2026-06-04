@@ -923,6 +923,7 @@ void ADungeonCrawlerCharacter::StartSprint()
 		isSprinting = true;
 		PlayerMovement->MaxWalkSpeed *= 1.5;
 		UE_LOG(LogTemp, Warning, TEXT("Sprinting at %f"), PlayerMovement->MaxWalkSpeed);
+		OnSprint.Broadcast(true); // for FOV change
 
 		//if regening stamina, stop 
 		if (GetWorld()->GetTimerManager().IsTimerActive(StaminaRegenTimerHandle)) 
@@ -940,6 +941,7 @@ void ADungeonCrawlerCharacter::EndSprint()
 		PlayerMovement->MaxWalkSpeed /= 1.5;
 		UE_LOG(LogTemp, Warning, TEXT("Sprinting at %f"), PlayerMovement->MaxWalkSpeed);
 		isSprinting = false;
+		OnSprint.Broadcast(false);
 		StartStaminaRegen(); //kickstart stamina recovery
 	}
 	

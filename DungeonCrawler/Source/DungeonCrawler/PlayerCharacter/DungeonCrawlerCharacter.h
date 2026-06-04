@@ -26,6 +26,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnPlayerHealthChanged, float, Cu
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnPlayerStaminaChanged, float, CurrentStam, float, MaxStam);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnPlayerMoneyChanged, float, CurrentMoney);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnHealAmountChanged, float, CurrentHealableAmount);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnPlayerSprint, bool, IsSprinting);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnPlayerDeath);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnWeaponChanged, AWeaponGenerator*, NewWeapon);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnBuffItemChanged, AItemGenerator*, NewBuff);
@@ -255,6 +256,9 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PlayerStats | Stamina")
 	float SprintUseRate = 10.0f;
+	
+	UPROPERTY(BlueprintAssignable, Category = "Sprint")
+	FOnPlayerSprint OnSprint; // used for buleprint FOV timeline
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Combat | Dodge")
 	UAnimMontage* DodgeForwardMontage;
