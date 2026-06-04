@@ -30,7 +30,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnPlayerSprint, bool, IsSprinting);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnPlayerDeath);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnWeaponChanged, AWeaponGenerator*, NewWeapon);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnBuffItemChanged, AItemGenerator*, NewBuff);
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnBuffItemUsed, EBuffType, BuffTypeUsed);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnBuffItemUsed, AItemGenerator*, ItemUsed);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnPlayerAttack, float, DamageToDeal,float, StaminaCost ,float, KnockbackForce);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnPlayerLockon, AEnemyGenerator*, EnemyToAttachTo);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnError, FString, ErrorText);

@@ -431,6 +431,7 @@ void ADungeonCrawlerCharacter::UseItem()
 			CurrentItem->AttachToComponent(GetMesh(), AttachmentRules, FName("Hand_L_Buff"));
 			UGameplayStatics::PlaySound2D(GetWorld(),HealingSound); // use the same drinking noise
 			PlayAnimMontage(UseBuffMontage, 1);
+			OnItemUsed.Broadcast(CurrentItem); // for UI
 			UE_LOG(LogTemp, Display, TEXT("Item used"));
 			
 		}
