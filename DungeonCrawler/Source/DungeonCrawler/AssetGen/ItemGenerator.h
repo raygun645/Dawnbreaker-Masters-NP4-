@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "NiagaraSystem.h"
 #include "GameFramework/Actor.h"
 #include "ItemGenerator.generated.h"
 
@@ -102,24 +103,27 @@ private:
 	
 	FTimerHandle BuffTimerHandle;
 	
-	
 	// Damage buff variables
 	void StartDamageBuff(ADungeonCrawlerCharacter* AffectedPlayer);
 	void EndDamageBuff(ADungeonCrawlerCharacter* AffectedPlayer);
 	
 	UPROPERTY(EditAnywhere,BlueprintReadWrite, Category = "Useable item | Damage buff", meta = (AllowPrivateAccess = "true"))
 	float DamageBuffMultiplier;
+	UPROPERTY(EditAnywhere,BlueprintReadWrite, Category = "Useable item | Damage buff", meta = (AllowPrivateAccess = "true"))
+	UNiagaraSystem* DamageBuffSystem;
 	
 	// Max HP buff variables
 	void StartMaxHealthBuff(ADungeonCrawlerCharacter* AffectedPlayer);
 	
-	UPROPERTY(EditAnywhere,BlueprintReadWrite, Category = "Useable item | Damage buff", meta = (AllowPrivateAccess = "true"))
+	UPROPERTY(EditAnywhere,BlueprintReadWrite, Category = "Useable item | Health buff", meta = (AllowPrivateAccess = "true"))
 	float MaxHealthBuffValue;
 	
 	// Speed buff variables
 	void StartSpeedBuff(ADungeonCrawlerCharacter* AffectedPlayer);
 	void EndSpeedBuff(ADungeonCrawlerCharacter* AffectedPlayer);
 	
-	UPROPERTY(EditAnywhere,BlueprintReadWrite, Category = "Useable item | Damage buff", meta = (AllowPrivateAccess = "true"))
+	UPROPERTY(EditAnywhere,BlueprintReadWrite, Category = "Useable item | Speed buff", meta = (AllowPrivateAccess = "true"))
 	float SpeedBuffMultiplier;
+	UPROPERTY(EditAnywhere,BlueprintReadWrite, Category = "Useable item | Speed buff", meta = (AllowPrivateAccess = "true"))
+	UNiagaraSystem* SpeedBuffSystem;
 };
