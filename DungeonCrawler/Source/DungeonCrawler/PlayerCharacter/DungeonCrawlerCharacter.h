@@ -11,6 +11,7 @@
 #include "Logging/LogMacros.h"
 #include "DungeonCrawlerCharacter.generated.h"
 
+class APassiveItemBase;
 class USpringArmComponent;
 class UCameraComponent;
 class UInputMappingContext;
@@ -441,6 +442,9 @@ public:
 	//In-game error handling
 	UPROPERTY(BlueprintAssignable, Category = "Error")
 	FOnError OnError;
+	
+	UPROPERTY(EditAnywhere,BlueprintReadWrite)
+	TSubclassOf<APassiveItemBase> TestItem;
 	
 	
 private:

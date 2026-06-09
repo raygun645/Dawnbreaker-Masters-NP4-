@@ -17,6 +17,7 @@
 #include "DungeonCrawler/AssetGen/EnemyGenerator.h"
 #include "DungeonCrawler/AssetGen/ItemGenerator.h"
 #include "DungeonCrawler/AssetGen/WeaponGenerator.h"
+#include "DungeonCrawler/PassiveItems/PassiveItemBase.h"
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetMathLibrary.h"
 #include "Kismet/KismetSystemLibrary.h"
@@ -126,6 +127,15 @@ void ADungeonCrawlerCharacter::BeginPlay()
 
 	//Inital broadcast to catch UI issues
 	OnUISetup.Broadcast(Health, MaxHealth, Stamina, MaxStamina, InventorySystem->CurrentHealingItems);
+	
+	if (TestItem)
+	{
+		APassiveItemBase* NewItem = NewObject<APassiveItemBase>(this, TestItem);
+		if (NewItem)
+		{
+			NewItem->OnEquip(this);
+		}
+	}
 }
 
 void ADungeonCrawlerCharacter::Tick(float DeltaTime)
