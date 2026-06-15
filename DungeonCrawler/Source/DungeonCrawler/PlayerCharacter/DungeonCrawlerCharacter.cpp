@@ -133,7 +133,7 @@ void ADungeonCrawlerCharacter::BeginPlay()
 		APassiveItemBase* NewItem = NewObject<APassiveItemBase>(this, TestItem);
 		if (NewItem)
 		{
-			NewItem->OnEquip(this);
+			NewItem->OnEquip(this); 
 		}
 	}
 }

@@ -4,6 +4,7 @@
 #include "TestItem.h"
 
 #include "DungeonCrawler/PlayerCharacter/DungeonCrawlerCharacter.h"
+#include "Kismet/GameplayStatics.h"
 
 
 // Sets default values
@@ -37,6 +38,7 @@ void ATestItem::OnUnequip(ADungeonCrawlerCharacter* Player)
 void ATestItem::TestFunction()
 {
 	UE_LOG(LogTemp, Warning, TEXT("Test Function Called"));
+	UGameplayStatics::PlaySound2D(GetWorld(), TestSound);
 }
 
 

@@ -20,4 +20,7 @@ public:
 	
 	UFUNCTION()
 	void TestFunction();
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	USoundBase* TestSound;
 };
