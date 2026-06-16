@@ -6,6 +6,8 @@
 #include "Components/ActorComponent.h"
 #include "InventorySystem.generated.h"
 
+class ADungeonCrawlerCharacter;
+class APassiveItemBase;
 class AWeaponGenerator;
 class AItemGenerator;
 //struct FWeaponStats;
@@ -49,6 +51,13 @@ public:
 	
 	UFUNCTION(BlueprintCallable, Category="Inventory")
 	void DropBuffItem(AItemGenerator* ItemToDrop, bool WasUsed);
+	
+	// Passive items (No drop function)
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, category="Inventory")
+	TArray<TSubclassOf<APassiveItemBase>> PassiveItems;
+	
+	UFUNCTION(BlueprintCallable, Category="Inventory")
+	void AddPassiveItem(TSubclassOf<APassiveItemBase> PassiveToAdd);
 
 	//this doesn't need an add function as its merely a value to increment/deincrement for healing
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Inventory")

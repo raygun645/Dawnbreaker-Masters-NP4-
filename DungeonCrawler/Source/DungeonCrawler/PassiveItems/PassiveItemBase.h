@@ -34,7 +34,7 @@ struct FItemDetails
 	
 };
 
-UCLASS()
+UCLASS(Abstract)
 class DUNGEONCRAWLER_API APassiveItemBase : public AActor
 {
 	GENERATED_BODY()
@@ -48,6 +48,8 @@ class DUNGEONCRAWLER_API APassiveItemBase : public AActor
 public:
 	virtual void OnEquip(ADungeonCrawlerCharacter* Player) PURE_VIRTUAL(APassiveItemBase::OnEquip, );
 	virtual void OnUnequip(ADungeonCrawlerCharacter* Player) PURE_VIRTUAL(APassiveItemBase::OnUnequip, );
+	
+	virtual void OnPassiveCollection();
 	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
 	FItemDetails ItemDetails;

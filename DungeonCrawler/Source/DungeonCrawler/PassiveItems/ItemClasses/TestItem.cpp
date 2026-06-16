@@ -11,7 +11,9 @@
 ATestItem::ATestItem()
 {
 	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
-	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.bCanEverTick = false;
+	
+	Tags.Add("Passive");
 }
 
 void ATestItem::OnEquip(ADungeonCrawlerCharacter* Player)
@@ -20,6 +22,7 @@ void ATestItem::OnEquip(ADungeonCrawlerCharacter* Player)
 	{
 		Player->OnPlayerDeath.AddDynamic(this, &ATestItem::TestFunction);
 		UE_LOG(LogTemp, Warning, TEXT("ITEM BOUND"));
+		OnPassiveCollection();
 	}
 	else
 	{
@@ -33,6 +36,11 @@ void ATestItem::OnUnequip(ADungeonCrawlerCharacter* Player)
 	{
 		Player->OnPlayerDeath.RemoveDynamic(this, &ATestItem::TestFunction);
 	}
+}
+
+void ATestItem::OnPassiveCollection()
+{
+	Super::OnPassiveCollection();
 }
 
 void ATestItem::TestFunction()

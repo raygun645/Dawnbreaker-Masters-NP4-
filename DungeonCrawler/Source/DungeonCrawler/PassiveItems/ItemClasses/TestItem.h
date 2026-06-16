@@ -3,7 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "PassiveItemBase.h"
+#include "DungeonCrawler/PassiveItems/PassiveItemBase.h"
 #include "TestItem.generated.h"
 
 UCLASS()
@@ -17,6 +17,8 @@ public:
 	
 	virtual void OnEquip(ADungeonCrawlerCharacter* Player) override;
 	virtual void OnUnequip(ADungeonCrawlerCharacter* Player) override;
+	
+	virtual void OnPassiveCollection() override;
 	
 	UFUNCTION()
 	void TestFunction();

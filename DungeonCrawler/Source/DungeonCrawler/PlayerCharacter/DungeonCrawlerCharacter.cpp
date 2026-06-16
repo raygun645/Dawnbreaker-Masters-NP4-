@@ -1091,7 +1091,7 @@ void ADungeonCrawlerCharacter::Interact()
 				}
 			}
 			// if its an item
-			if (TraceHit->ActorHasTag(FName("Item")))
+			else if (TraceHit->ActorHasTag(FName("Item")))
 			{
 				AItemGenerator* HitItem = Cast<AItemGenerator>(TraceHit);
 
@@ -1135,7 +1135,6 @@ void ADungeonCrawlerCharacter::Interact()
 						else //you have no space
 						{
 							UE_LOG(LogTemp, Warning, TEXT("Nothing"));
-							//TODO: have like a message here for UI saying full/a sound to signify you have the max
 							UGameplayStatics::PlaySound2D(GetWorld(),ErrorSound);
 							OnError.Broadcast(TEXT("HEALING ITEMS FULL"));
 						}
@@ -1161,6 +1160,20 @@ void ADungeonCrawlerCharacter::Interact()
 					}
 					
 				}
+			}
+			else if (TraceHit->ActorHasTag(FName("Passive")))
+			{
+				UE_LOG(LogTemp, Warning, TEXT("Passive"));
+				
+				APassiveItemBase* HitPassive = Cast<APassiveItemBase>(TraceHit);
+				
+				if (HitPassive)
+				{
+					HitPassive->OnEquip(this);
+					InventorySystem->AddPassiveItem(HitPassive->GetClass(), this);
+				}
+				
+				//TODO Add stuff for equiping item and adding it to inventory 
 			}
 			else
 			{

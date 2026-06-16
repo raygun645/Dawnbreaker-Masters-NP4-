@@ -4,6 +4,7 @@
 #include "InventorySystem.h"
 #include "DungeonCrawler/AssetGen/WeaponGenerator.h"
 #include "DungeonCrawler/AssetGen/ItemGenerator.h"
+#include "DungeonCrawler/PassiveItems/PassiveItemBase.h"
 
 // Sets default values for this component's properties
 UInventorySystem::UInventorySystem()
@@ -124,6 +125,18 @@ void UInventorySystem::DropBuffItem(AItemGenerator* ItemToDrop, bool WasUsed)
 		OnInventoryChanged.Broadcast();
 	}
 	
+}
+
+void UInventorySystem::AddPassiveItem(TSubclassOf<APassiveItemBase> PassiveToAdd)
+{
+	// purely add the passive to the inventory, OnEquip in the item handles hiding 
+	
+	if (!PassiveToAdd)
+	{
+		return;
+	}
+	PassiveItems.Add(PassiveToAdd);
+	UE_LOG(LogTemp, Warning, TEXT("Picked up %s. Inventory now has %d passives."), *PassiveToAdd->GetName(), PassiveItems.Num());
 }
 
 void UInventorySystem::PrintInventoryToScreen()
