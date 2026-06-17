@@ -1170,7 +1170,7 @@ void ADungeonCrawlerCharacter::Interact()
 				if (HitPassive)
 				{
 					HitPassive->OnEquip(this);
-					InventorySystem->AddPassiveItem(HitPassive->GetClass(), this);
+					InventorySystem->AddPassiveItem(HitPassive->GetClass());
 				}
 				
 				//TODO Add stuff for equiping item and adding it to inventory 

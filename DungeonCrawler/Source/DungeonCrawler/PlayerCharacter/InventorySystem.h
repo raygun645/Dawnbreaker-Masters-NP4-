@@ -13,6 +13,8 @@ class AItemGenerator;
 //struct FWeaponStats;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnInventoryChanged);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnPassiveItemsChanged, bool, ContainsSameItem);
+
 
 UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
 class DUNGEONCRAWLER_API UInventorySystem : public UActorComponent
@@ -22,6 +24,12 @@ class DUNGEONCRAWLER_API UInventorySystem : public UActorComponent
 public:	
 	// Sets default values for this component's properties
 	UInventorySystem();
+	
+	UPROPERTY(BlueprintAssignable, Category="Inventory")
+	FOnInventoryChanged OnInventoryChanged;
+	
+	UPROPERTY(BlueprintAssignable, Category="Inventory")
+	FOnPassiveItemsChanged OnPassiveItemsChanged;
 
 	// Weapons
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Inventory")
@@ -35,9 +43,6 @@ public:
 	
 	UFUNCTION(BlueprintCallable, Category="Inventory")
 	void DropWeapon(AWeaponGenerator* WeaponToDrop);
-
-	UPROPERTY(blueprintAssignable, Category="Inventory")
-	FOnInventoryChanged OnInventoryChanged;
 	
 	// Buff items
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Inventory")
