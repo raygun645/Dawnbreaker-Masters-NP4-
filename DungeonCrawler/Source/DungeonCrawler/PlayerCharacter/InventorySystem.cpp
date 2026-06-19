@@ -127,7 +127,7 @@ void UInventorySystem::DropBuffItem(AItemGenerator* ItemToDrop, bool WasUsed)
 	
 }
 
-void UInventorySystem::AddPassiveItem(TSubclassOf<APassiveItemBase> PassiveToAdd)
+void UInventorySystem::AddPassiveItem(APassiveItemBase* PassiveToAdd)
 {
 	// purely add the passive to the inventory, OnEquip in the item handles hiding 
 	
@@ -135,7 +135,21 @@ void UInventorySystem::AddPassiveItem(TSubclassOf<APassiveItemBase> PassiveToAdd
 	{
 		return;
 	}
+	
+	if (PassiveItems.Contains(PassiveToAdd))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("YOOO THIS ALREADY HERE"));
+		OnPassiveItemsChanged.Broadcast(true);
+	}
+	else
+	{
+		UE_LOG(LogTemp, Warning, TEXT("YOOO THIS BRAND NEW"));
+		OnPassiveItemsChanged.Broadcast(false);
+	}
+	
+	
 	PassiveItems.Add(PassiveToAdd);
+	OnInventoryChanged.Broadcast();
 	UE_LOG(LogTemp, Warning, TEXT("Picked up %s. Inventory now has %d passives."), *PassiveToAdd->GetName(), PassiveItems.Num());
 }
 

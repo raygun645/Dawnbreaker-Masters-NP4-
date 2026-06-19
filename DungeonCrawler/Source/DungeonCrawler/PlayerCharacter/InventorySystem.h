@@ -59,10 +59,10 @@ public:
 	
 	// Passive items (No drop function)
 	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, category="Inventory")
-	TArray<TSubclassOf<APassiveItemBase>> PassiveItems;
+	TArray<APassiveItemBase*> PassiveItems;
 	
 	UFUNCTION(BlueprintCallable, Category="Inventory")
-	void AddPassiveItem(TSubclassOf<APassiveItemBase> PassiveToAdd);
+	void AddPassiveItem(APassiveItemBase* PassiveToAdd);
 
 	//this doesn't need an add function as its merely a value to increment/deincrement for healing
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Inventory")
