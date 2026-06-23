@@ -38,6 +38,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnEnemyHealthChanged, float, Curre
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnEnemyDeath);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnEnemyLocked, bool, IsLockedOn);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnEnemyAttack, float, DamageToDeal, UAnimMontage*, AttackMontage);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnEnemyEndAttack);
 
 UCLASS()
 class DUNGEONCRAWLER_API AEnemyGenerator : public ACharacter, public IEnemySwordTrace, public ILockOnInterface
@@ -75,6 +76,9 @@ public:
 	FOnEnemyLocked EnemyLockedOn;
 	//void OnLockedOn();
 	
+	UPROPERTY(BlueprintCallable)
+	FOnEnemyEndAttack EnemyEndAttack;
+	
 	UFUNCTION()
 	void TestBind(float CurrentHealth);
 	
@@ -103,6 +107,8 @@ protected:
 
 	UPROPERTY(BlueprintAssignable)
 	FOnEnemyAttack EnemyAttack;
+	
+	
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = EnemyMesh)
 	TArray<UAnimMontage*> AttackMontages;

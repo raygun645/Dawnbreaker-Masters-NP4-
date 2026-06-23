@@ -26,6 +26,8 @@ private:
 	UPROPERTY(EditAnywhere,Category = Attack)
 	float AttackDuration = 1.0f; //how long the attack takes
 
+	UFUNCTION()
+	void AttackEnder();
 
 	FTimerHandle AttackTimerHandle;
 
