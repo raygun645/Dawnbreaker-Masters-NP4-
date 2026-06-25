@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Components/WidgetComponent.h"
 #include "GameFramework/Actor.h"
 #include "PassiveItemBase.generated.h"
 
@@ -46,6 +47,10 @@ class DUNGEONCRAWLER_API APassiveItemBase : public AActor
 	 */
 
 public:
+	APassiveItemBase();
+	
+	virtual void BeginPlay() override;
+	
 	virtual void OnEquip(ADungeonCrawlerCharacter* Player) PURE_VIRTUAL(APassiveItemBase::OnEquip, );
 	virtual void OnUnequip(ADungeonCrawlerCharacter* Player) PURE_VIRTUAL(APassiveItemBase::OnUnequip, );
 	
@@ -53,4 +58,16 @@ public:
 	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
 	FItemDetails ItemDetails;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	UStaticMeshComponent* ItemStaticMesh;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	UWidgetComponent* ItemStatBlock;
+	
+	UFUNCTION()
+	void OnActorOverlap(AActor* OverlappedActor, AActor* OtherActor);
+	
+	UFUNCTION()
+	void OnActorStopOverlap(AActor* OverlappedActor, AActor* OtherActor);
 };
