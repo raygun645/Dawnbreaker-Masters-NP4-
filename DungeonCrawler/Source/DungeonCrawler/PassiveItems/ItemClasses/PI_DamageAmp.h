@@ -4,16 +4,16 @@
 
 #include "CoreMinimal.h"
 #include "DungeonCrawler/PassiveItems/PassiveItemBase.h"
-#include "PA_DamageAmp.generated.h"
+#include "PI_DamageAmp.generated.h"
 
 UCLASS()
-class DUNGEONCRAWLER_API APA_DamageAmp : public APassiveItemBase
+class DUNGEONCRAWLER_API API_DamageAmp : public APassiveItemBase
 {
 	GENERATED_BODY()
 
 public:
 	// Sets default values for this actor's properties
-	APA_DamageAmp();
+	API_DamageAmp();
 	
 	// Damage amp needs no other function as it purely buffs your damage multiplier by
 	

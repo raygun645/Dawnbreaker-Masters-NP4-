@@ -4,16 +4,16 @@
 
 #include "CoreMinimal.h"
 #include "DungeonCrawler/PassiveItems/PassiveItemBase.h"
-#include "PA_BubblePopper.generated.h"
+#include "PI_BubblePopper.generated.h"
 
 UCLASS()
-class DUNGEONCRAWLER_API APA_BubblePopper : public APassiveItemBase
+class DUNGEONCRAWLER_API API_BubblePopper : public APassiveItemBase
 {
 	GENERATED_BODY()
 
 public:
 	// Sets default values for this actor's properties
-	APA_BubblePopper();
+	API_BubblePopper();
 	
 	virtual void OnEquip(ADungeonCrawlerCharacter* Player) override;
 	virtual void OnUnequip(ADungeonCrawlerCharacter* Player) override;

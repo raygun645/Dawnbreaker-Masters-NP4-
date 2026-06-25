@@ -1,13 +1,13 @@
 ﻿// Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "PA_DamageAmp.h"
+#include "PI_DamageAmp.h"
 
 #include "DungeonCrawler/PlayerCharacter/DungeonCrawlerCharacter.h"
 
 
 // Sets default values
-APA_DamageAmp::APA_DamageAmp()
+API_DamageAmp::API_DamageAmp()
 {
 	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = false;
@@ -15,7 +15,7 @@ APA_DamageAmp::APA_DamageAmp()
 	Tags.Add("Passive");
 }
 
-void APA_DamageAmp::OnEquip(ADungeonCrawlerCharacter* Player)
+void API_DamageAmp::OnEquip(ADungeonCrawlerCharacter* Player)
 {
 	if (Player)
 	{
@@ -25,7 +25,7 @@ void APA_DamageAmp::OnEquip(ADungeonCrawlerCharacter* Player)
 	}
 }
 
-void APA_DamageAmp::OnUnequip(ADungeonCrawlerCharacter* Player)
+void API_DamageAmp::OnUnequip(ADungeonCrawlerCharacter* Player)
 {
 	if (Player)
 	{
@@ -33,7 +33,7 @@ void APA_DamageAmp::OnUnequip(ADungeonCrawlerCharacter* Player)
 	}
 }
 
-void APA_DamageAmp::OnPassiveCollection()
+void API_DamageAmp::OnPassiveCollection()
 {
 	Super::OnPassiveCollection();
 }
