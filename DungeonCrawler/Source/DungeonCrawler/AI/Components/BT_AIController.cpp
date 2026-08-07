@@ -17,7 +17,7 @@ ABT_AIController::ABT_AIController()
 		// stats for sight
 		SightConfig->SightRadius = 1500.f;
 		SightConfig->LoseSightRadius = 1800.f;
-		SightConfig->PeripheralVisionAngleDegrees = 90.f;
+		SightConfig->PeripheralVisionAngleDegrees = 45.f;
 		SightConfig->SetMaxAge(5.f);
 
 		//detection params 
