@@ -17,6 +17,9 @@ class DUNGEONCRAWLER_API UBTTask_Wander : public UBTTaskNode
 	public:
 	UBTTask_Wander();
 
+	UPROPERTY(EditAnywhere, Category = "Wander")
+	FBlackboardKeySelector WanderKey;
+
 	protected:
 	virtual EBTNodeResult::Type ExecuteTask(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory) override;
 

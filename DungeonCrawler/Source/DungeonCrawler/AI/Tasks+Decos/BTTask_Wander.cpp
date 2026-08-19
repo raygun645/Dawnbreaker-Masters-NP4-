@@ -4,10 +4,11 @@
 #include "BTTask_Wander.h"
 #include "AIController.h"
 #include "NavigationSystem.h"
+#include "BehaviorTree/BlackboardComponent.h"
 
 UBTTask_Wander::UBTTask_Wander()
 {
-	NodeName = "Wander";
+	NodeName = "GetWanderLocation";
 }
 
 EBTNodeResult::Type UBTTask_Wander::ExecuteTask(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory)
@@ -15,14 +16,17 @@ EBTNodeResult::Type UBTTask_Wander::ExecuteTask(UBehaviorTreeComponent& OwnerCom
 	//Get the controller and the pawn, if not fail
 	AAIController* AICon = OwnerComp.GetAIOwner();
 	APawn* AIPawn = AICon ? AICon->GetPawn() : nullptr;
+	UBlackboardComponent* BlackboardComp = OwnerComp.GetBlackboardComponent();
 
 	if (!AICon || !AIPawn) return EBTNodeResult::Failed;
 
 	//Start point and a random point to move to
 	FVector Origin = AIPawn->GetActorLocation();
 	FVector RandomPoint = GetRandomPoint(Origin, 800.f, AIPawn->GetWorld());
+	
+	BlackboardComp->SetValueAsVector(WanderKey.SelectedKeyName, RandomPoint);
 
-	AICon->MoveToLocation(RandomPoint, 50.f);
+	//AICon->MoveToLocation(RandomPoint, 50.f);
 
 	return EBTNodeResult::Succeeded;
 }
