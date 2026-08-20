@@ -11,7 +11,13 @@ AEnemyGenerator::AEnemyGenerator()
 {
  	// Set this character to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = false;
-
+	
+	// create hat and attach to socket on mesh
+	ClassHatComponent = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("ClassHat"));
+	ClassHatComponent->SetupAttachment(GetMesh(), "ClassHelmet");
+	
+	EnemyWeaponComponent = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("EnemyWeapon"));
+	//EnemyWeaponComponent->SetupAttachment(GetMesh(), "ClassHelmet");
 }
 
 void AEnemyGenerator::ApplyEnemyHealthChange(float Value)
@@ -110,7 +116,27 @@ void AEnemyGenerator::GenerateEnemyMesh()
 
 FEnemyStats AEnemyGenerator::GetEnemyStats() const
 {
+	FEnemyStats FinalStats;
+	
 	//Looks a lot cleaner than its predecessor
+	
+	// randomly assign a class and then tweak some variables based on what class they are
+	int32 RandomClass = FMath::RandRange(0, static_cast<int32>(EEnemyClass::MAX) - 1);
+	FinalStats.ClassType = static_cast<EEnemyClass>(RandomClass);
+
+	switch (FinalStats.ClassType)
+	{
+	case EEnemyClass::Swordsman:
+		ClassHatComponent->SetStaticMesh(SwordsmanHelm);
+		FinalStats.ClassBT = SwordsmanBT;
+		break;
+	case EEnemyClass::Mage:
+		ClassHatComponent->SetStaticMesh(MageHelm);
+		FinalStats.ClassBT = MageBT;
+		break;
+	default:
+		break;
+	}
 
 	//gets the current mesh asset
 	USkeletalMesh* CurrentMesh = GetMesh()->GetSkeletalMeshAsset();
@@ -119,11 +145,11 @@ FEnemyStats AEnemyGenerator::GetEnemyStats() const
 	if (CurrentMesh && EnemyMeshStatMap.Contains(CurrentMesh))
 	{
 		//returns the current meshes stats
-		return EnemyMeshStatMap[CurrentMesh];
+		FinalStats = FinalStats + EnemyMeshStatMap[CurrentMesh];
 	}
 
 	//fallback if mesh isnt valid
-	return FEnemyStats();
+	return FinalStats;
 }
 
 

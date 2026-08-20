@@ -3,16 +3,29 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "BehaviorTree/BehaviorTree.h"
 #include "DungeonCrawler/AI/Components/EnemySwordTrace.h"
 #include "DungeonCrawler/AssetGen/EnemyComps/LockOnInterface.h"
 #include "GameFramework/Character.h"
 #include "EnemyGenerator.generated.h"
 
+UENUM(BlueprintType)
+enum class EEnemyClass : uint8
+{
+	Swordsman,
+	Mage,
+	MAX
+};
+
 USTRUCT(BlueprintType)
 struct FEnemyStats
 {
 	GENERATED_BODY()
-
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	EEnemyClass ClassType;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	UBehaviorTree* ClassBT;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	float Damage;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
@@ -20,7 +33,7 @@ struct FEnemyStats
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	float MaxHealth;
 
-	FEnemyStats() : Damage(0), Health(0), MaxHealth(0) {}
+	FEnemyStats() : ClassType(), ClassBT(nullptr), Damage(0), Health(0), MaxHealth(0) {}
 
 	//same operator as the old generator for adding stats together
 	FEnemyStats operator+(const FEnemyStats& other) const
@@ -79,6 +92,12 @@ public:
 	UPROPERTY(BlueprintCallable)
 	FOnEnemyEndAttack EnemyEndAttack;
 	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	UStaticMeshComponent* ClassHatComponent;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	UStaticMeshComponent* EnemyWeaponComponent;
+	
 	UFUNCTION()
 	void TestBind(float CurrentHealth);
 	
@@ -107,9 +126,19 @@ protected:
 
 	UPROPERTY(BlueprintAssignable)
 	FOnEnemyAttack EnemyAttack;
-	
-	
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = EnemyMesh)
 	TArray<UAnimMontage*> AttackMontages;
+	
+	// Class settings
+	// Class helmets
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	UStaticMesh* SwordsmanHelm;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	UStaticMesh* MageHelm;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	UBehaviorTree* SwordsmanBT;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	UBehaviorTree* MageBT;
 };
