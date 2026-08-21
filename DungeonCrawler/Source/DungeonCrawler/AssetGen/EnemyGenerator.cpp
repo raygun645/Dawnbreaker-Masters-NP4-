@@ -118,6 +118,16 @@ FEnemyStats AEnemyGenerator::GetEnemyStats() const
 {
 	FEnemyStats FinalStats;
 	
+	//gets the current mesh asset
+	USkeletalMesh* CurrentMesh = GetMesh()->GetSkeletalMeshAsset();
+	
+	//checks that is is valid and the stat map contains it 
+	if (CurrentMesh && EnemyMeshStatMap.Contains(CurrentMesh))
+	{
+		//returns the current meshes stats
+		FinalStats = FinalStats + EnemyMeshStatMap[CurrentMesh];
+	}
+	
 	//Looks a lot cleaner than its predecessor
 	
 	// randomly assign a class and then tweak some variables based on what class they are
@@ -136,16 +146,6 @@ FEnemyStats AEnemyGenerator::GetEnemyStats() const
 		break;
 	default:
 		break;
-	}
-
-	//gets the current mesh asset
-	USkeletalMesh* CurrentMesh = GetMesh()->GetSkeletalMeshAsset();
-
-	//checks that is is valid and the stat map contains it 
-	if (CurrentMesh && EnemyMeshStatMap.Contains(CurrentMesh))
-	{
-		//returns the current meshes stats
-		FinalStats = FinalStats + EnemyMeshStatMap[CurrentMesh];
 	}
 
 	//fallback if mesh isnt valid

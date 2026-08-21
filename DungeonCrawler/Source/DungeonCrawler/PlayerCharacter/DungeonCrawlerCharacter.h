@@ -150,7 +150,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Anims)
 	UAnimMontage* HealMontage;
 
-	//used for damage, can be called by enemies
+	//used for damage, can be called by enemies negative value = damage / positive value = healing (In case needed)
 	UFUNCTION(BlueprintCallable, Category = "PlayerStats | Health")
 	void ApplyPlayerHealthChange(float Value); 
 	UPROPERTY(BlueprintAssignable, Category = "PlayerStats | Health")

@@ -4,6 +4,7 @@
 #include "BT_AIController.h"
 
 #include "DungeonCrawler/DungeonCrawler.h"
+#include "Perception/AISense_Prediction.h"
 
 //Perception stuff, never used it in C++ before but it functions
 ABT_AIController::ABT_AIController()
@@ -11,23 +12,27 @@ ABT_AIController::ABT_AIController()
 	//Set up for perception and sight
 	AIPerceptionComp = CreateDefaultSubobject<UAIPerceptionComponent>(TEXT("AIPerceptionComp"));
 	SightConfig = CreateDefaultSubobject<UAISenseConfig_Sight>(TEXT("SightConfig"));
+	PredictionConfig = CreateDefaultSubobject<UAISenseConfig_Prediction>(TEXT("PredictionConfig"));
+	
+	// stats for sight
+	SightConfig->SightRadius = 1500.f;
+	SightConfig->LoseSightRadius = 1800.f;
+	SightConfig->PeripheralVisionAngleDegrees = 45.f;
+	SightConfig->SetMaxAge(5.f);
 
-	if (SightConfig)
-	{
-		// stats for sight
-		SightConfig->SightRadius = 1500.f;
-		SightConfig->LoseSightRadius = 1800.f;
-		SightConfig->PeripheralVisionAngleDegrees = 45.f;
-		SightConfig->SetMaxAge(5.f);
+	//detection params 
+	SightConfig->DetectionByAffiliation.bDetectEnemies = true;
+	SightConfig->DetectionByAffiliation.bDetectFriendlies = false;
+	SightConfig->DetectionByAffiliation.bDetectNeutrals = false;
+	
+	// stats for prediction
+	PredictionConfig->SetMaxAge(2.0f);
 
-		//detection params 
-		SightConfig->DetectionByAffiliation.bDetectEnemies = true;
-		SightConfig->DetectionByAffiliation.bDetectFriendlies = false;
-		SightConfig->DetectionByAffiliation.bDetectNeutrals = false;
-
-		AIPerceptionComp->ConfigureSense(*SightConfig);
-		AIPerceptionComp->SetDominantSense(SightConfig->GetSenseImplementation());
-	}
+	AIPerceptionComp->ConfigureSense(*SightConfig);
+	AIPerceptionComp->ConfigureSense(*PredictionConfig);
+	AIPerceptionComp->SetDominantSense(SightConfig->GetSenseImplementation());
+	
+	
 
 	SetPerceptionComponent(*AIPerceptionComp);
 
@@ -53,23 +58,37 @@ void ABT_AIController::OnTargetPerceptionUpdated(AActor* Actor, FAIStimulus Stim
 {
 	if (!GetBlackboardComponent()) return;
 	
-	if (Stimulus.WasSuccessfullySensed())
+	TSubclassOf<UAISense> UsedSense = UAIPerceptionSystem::GetSenseClassForStimulus(GetWorld(), Stimulus);
+	
+	if (UsedSense == UAISense_Sight::StaticClass())
 	{
-		//player seen = Set target
-		GetBlackboardComponent()->SetValueAsObject("TargetActor", Actor);
+		if (Stimulus.WasSuccessfullySensed())
+		{
+			//player seen = Set target
+			GetBlackboardComponent()->SetValueAsObject("TargetActor", Actor);
+		}
+		else
+		{
+			//get the actor that is currently set as the target
+			AActor* CurrentTarget = Cast<AActor>(GetBlackboardComponent()->GetValueAsObject("TargetActor"));
+
+			// If the actor we just lost is our current target, then clear it
+			if (Actor == CurrentTarget)
+			{
+				GetBlackboardComponent()->ClearValue("TargetActor");
+			
+				GetBlackboardComponent()->SetValueAsVector("LastSeenLocation", CurrentTarget->GetActorLocation());
+			}
+		}
+	}
+	else if (UsedSense == UAISense_Prediction::StaticClass())
+	{
+		// test for prediction in C++
+		GetBlackboardComponent()->SetValueAsVector("PredictedLocation", Stimulus.StimulusLocation);
 	}
 	else
 	{
-		//get the actor that is currently set as the target
-		AActor* CurrentTarget = Cast<AActor>(GetBlackboardComponent()->GetValueAsObject("TargetActor"));
-
-		// If the actor we just lost is our current target, then clear it
-		if (Actor == CurrentTarget)
-		{
-			GetBlackboardComponent()->ClearValue("TargetActor");
-			
-			GetBlackboardComponent()->SetValueAsVector("LastSeenLocation", CurrentTarget->GetActorLocation());
-		}
+		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Yellow, TEXT("Something went wrong with the perception component!"));
 	}
 }
 
@@ -77,8 +96,8 @@ void ABT_AIController::OnPossess(APawn* InPawn)
 {
 	Super::OnPossess(InPawn);
 
-	if (ensureMsgf(BehaviorTree, TEXT("No Behviour tree selected")))
-	{
-		RunBehaviorTree(BehaviorTree);
-	}
+	// if (ensureMsgf(BehaviorTree, TEXT("No Behviour tree selected")))
+	// {
+	// 	RunBehaviorTree(BehaviorTree);
+	// }
 }
