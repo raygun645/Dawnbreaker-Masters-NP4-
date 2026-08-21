@@ -4,6 +4,7 @@
 #include "BT_AIController.h"
 
 #include "DungeonCrawler/DungeonCrawler.h"
+#include "DungeonCrawler/AssetGen/EnemyGenerator.h"
 #include "Perception/AISense_Prediction.h"
 
 //Perception stuff, never used it in C++ before but it functions
@@ -95,6 +96,19 @@ void ABT_AIController::OnTargetPerceptionUpdated(AActor* Actor, FAIStimulus Stim
 void ABT_AIController::OnPossess(APawn* InPawn)
 {
 	Super::OnPossess(InPawn);
+	
+	// get the possesed enemy and run its class tree
+	AEnemyGenerator* PossesedEnemy = Cast<AEnemyGenerator>(InPawn);
+	
+	if (PossesedEnemy)
+	{
+		RunBehaviorTree(PossesedEnemy->Stats.ClassBT);
+		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Green, TEXT("Tree running"));
+	}
+	else
+	{
+		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, TEXT("Cast failed for enemy"));
+	}
 
 	// if (ensureMsgf(BehaviorTree, TEXT("No Behviour tree selected")))
 	// {
