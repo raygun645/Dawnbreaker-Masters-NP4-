@@ -51,6 +51,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnEnemyHealthChanged, float, Curre
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnEnemyDeath);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnEnemyLocked, bool, IsLockedOn);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnEnemyAttack, float, DamageToDeal, UAnimMontage*, AttackMontage);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnEnemyShoot, float, DamageToDeal);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnEnemyEndAttack);
 
 UCLASS()
@@ -83,6 +84,9 @@ public:
 	virtual void OnPlayerLockOn_Implementation() override;
 	
 	virtual void OnPlayerUnlock_Implementation() override;
+	
+	UPROPERTY(BlueprintAssignable)
+	FOnEnemyShoot EnemyShot;
 	
 	// helper function for when the player locks to an enemy
 	UPROPERTY(BlueprintAssignable)
@@ -126,6 +130,10 @@ protected:
 
 	UPROPERTY(BlueprintAssignable)
 	FOnEnemyAttack EnemyAttack;
+	
+	
+	UFUNCTION()
+	void OnEnemyShoot(float DamageToDeal);
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = EnemyMesh)
 	TArray<UAnimMontage*> AttackMontages;

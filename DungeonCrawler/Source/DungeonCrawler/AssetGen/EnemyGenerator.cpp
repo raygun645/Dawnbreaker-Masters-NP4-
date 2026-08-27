@@ -152,4 +152,9 @@ FEnemyStats AEnemyGenerator::GetEnemyStats() const
 	return FinalStats;
 }
 
+void AEnemyGenerator::OnEnemyShoot(float DamageToDeal)
+{
+	EnemyShot.Broadcast(DamageToDeal);
+}
+
 
