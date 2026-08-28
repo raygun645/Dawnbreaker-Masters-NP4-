@@ -83,6 +83,7 @@ void AItemRoomBase::InitialiseRoomContents(ERoomType InRoomType)
             	TArray<USceneComponent*> AllComponents;
             	GetComponents<USceneComponent>(AllComponents);
 
+            	// trying a different approach for spawning things, cycles through preset points for each room
             	for (USceneComponent* Comp : AllComponents)
             	{
             		// Enemy spawn scene comps have tag, couldn't add them to the array manually
@@ -93,6 +94,16 @@ void AItemRoomBase::InitialiseRoomContents(ERoomType InRoomType)
             			{
             				int32 RandomEnemy = FMath::RandRange(0, EnemyClasses.Num() - 1);
             				GetWorld()->SpawnActor<AActor>(EnemyClasses[RandomEnemy], Comp->GetComponentLocation(), Comp->GetComponentRotation(), SpawnParams);
+            			}
+            		}
+            		
+            		// exact same thing but for basic loot points
+            		if (Comp->ComponentHasTag(FName("BasicLoot")))
+            		{
+            			if (FMath::RandBool())
+            			{
+            				int32 RandomItem = FMath::RandRange(0, BasicLootClasses.Num() - 1);
+            				GetWorld()->SpawnActor<AActor>(BasicLootClasses[RandomItem], Comp->GetComponentLocation(), Comp->GetComponentRotation(), SpawnParams);
             			}
             		}
             	}
@@ -114,6 +125,7 @@ void AItemRoomBase::InitialiseRoomContents(ERoomType InRoomType)
 
         case ERoomType::Start:
         {
+        	//added this offset to the portal doesnt clip through the floor
         	FVector ZOffset = FVector(0.0f, 0.0f, 250.0f);
         	World->SpawnActor<AActor>(StartRoomPortal, CenterSpawnPoint->GetComponentLocation() + ZOffset, CenterSpawnPoint->GetComponentRotation(), SpawnParams);
             break;
