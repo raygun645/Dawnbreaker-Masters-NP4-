@@ -55,9 +55,9 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "Room Contents")
 	TArray<TSubclassOf<AActor>> EnemyClasses;
 
-	//Passive items
+	//Passive item pedestal, spawning is handled there
 	UPROPERTY(EditAnywhere, Category = "Room Contents")
-	TArray<TSubclassOf<APassiveItemBase>> PassiveItemClasses;
+	TSubclassOf<AActor> PassiveItemPedestal;
 
 	// Basic loot items (Weapons/items)
 	UPROPERTY(EditAnywhere, Category = "Room Contents")

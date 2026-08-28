@@ -179,6 +179,17 @@ void ACellAuto::DisplayMap()
 			FVector EndSpawnLocation = FVector(EndPoint.X * TileSize.X, EndPoint.Y * TileSize.Y, 220.f); //220 for portal height
 			World->SpawnActor<AActor>(EndGoalActor, EndSpawnLocation, FRotator::ZeroRotator, SpawnParams);
 		}
+	
+	//calculate world location for the passive point
+	if (PassivePoint != FIntPoint::ZeroValue && PassiveRoomActor)
+	{
+		FActorSpawnParameters SpawnParams;
+		SpawnParams.Owner = this;
+		SpawnParams.Instigator = GetInstigator();
+			
+		FVector PortalSpawnLocation = FVector(PassivePoint.X * TileSize.X, PassivePoint.Y * TileSize.Y, 220.f); //220 for portal height
+		World->SpawnActor<AActor>(PassiveRoomActor, PortalSpawnLocation, FRotator::ZeroRotator, SpawnParams);
+	}
 
 		OnLevelReady.Broadcast();
 }
@@ -588,6 +599,7 @@ void ACellAuto::PlaceStartAndEndRooms()
 	FIntPoint RandomPointInRegion = MainRegion[FMath::RandRange(0, MainRegion.Num() - 1)];
 	FIntPoint StartRoomAnchor = FindFarthestPoint(RandomPointInRegion, MainRegion);
 	FIntPoint EndRoomAnchor = FindFarthestPoint(StartRoomAnchor, MainRegion);
+	FIntPoint PassiveRoomAnchor = FindFarthestPoint(EndRoomAnchor, MainRegion);
 	
 	//select first index of array for start room
 	const URoomPrefabDataAsset* StartPrefabData = RoomPrefabs[0];
@@ -628,6 +640,24 @@ void ACellAuto::PlaceStartAndEndRooms()
     StampPrefab(EndRoomTopLeft, EndPrefab);
     EndPoint = FIntPoint(EndRoomTopLeft.X + EndRoomWidth / 2, EndRoomTopLeft.Y + EndRoomHeight / 2);
     CreateCorridor(EndRoomAnchor, EndPoint);
+	
+	//select third index of array for passive item portal
+	const URoomPrefabDataAsset* PassivePrefabData = RoomPrefabs[2];
+	if (!PassivePrefabData) return; //failsafe
+	
+	const FRoomPrefab& PassivePrefab = PassivePrefabData->Prefab;
+	int32 PassiveRoomWidth = PassivePrefab.GetWidth();
+	int32 PassiveRoomHeight = PassivePrefab.GetHeight();
+    
+	//calculate and clamp its position.
+	FIntPoint PassiveRoomTopLeft(PassiveRoomAnchor.X + 2, PassiveRoomAnchor.Y - (PassiveRoomHeight / 2));
+	EndRoomTopLeft.X = FMath::Clamp(PassiveRoomTopLeft.X, 1, Rows - PassiveRoomWidth - 1);
+	EndRoomTopLeft.Y = FMath::Clamp(PassiveRoomTopLeft.Y, 1, Cols - PassiveRoomHeight - 1);
+    
+	//stamp it onto the grid and connect it.
+	StampPrefab(PassiveRoomTopLeft, PassivePrefab);
+	PassivePoint = FIntPoint(PassiveRoomTopLeft.X + PassiveRoomWidth / 2, PassiveRoomTopLeft.Y + PassiveRoomHeight / 2);
+	CreateCorridor(PassiveRoomAnchor, PassivePoint);
 }
 
 

@@ -114,11 +114,11 @@ void AItemRoomBase::InitialiseRoomContents(ERoomType InRoomType)
     	// treasure room
         case ERoomType::Item:
         {
-            // Spawn an item using the centre point as a location (Could tweak this to be a pedestal)
-            if (PassiveItemClasses.Num() > 0 && CenterSpawnPoint)
+            // Spawn the pedestal using the centre point as a location
+            if (PassiveItemPedestal && CenterSpawnPoint)
             {
-                int32 RandomItem = FMath::RandRange(0, PassiveItemClasses.Num() - 1);
-                World->SpawnActor<AActor>(PassiveItemClasses[RandomItem], CenterSpawnPoint->GetComponentLocation(), CenterSpawnPoint->GetComponentRotation(), SpawnParams);
+                //int32 RandomItem = FMath::RandRange(0, PassiveItemClasses.Num() - 1);
+                World->SpawnActor<AActor>(PassiveItemPedestal, CenterSpawnPoint->GetComponentLocation(), CenterSpawnPoint->GetComponentRotation(), SpawnParams);
             }
             break;
         }

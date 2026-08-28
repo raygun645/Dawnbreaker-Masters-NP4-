@@ -128,6 +128,7 @@ protected:
 	//start and end rooms for the generation
 	FIntPoint StartPoint;
 	FIntPoint EndPoint;
+	FIntPoint PassivePoint;
 	//void CarveRoom(const FIntPoint& TopLeft, int32 Width, int32 Height); //maybe replacing
 	FIntPoint FindFarthestPoint(const FIntPoint& Start, const TArray<FIntPoint>& Region);
 	void PlaceStartAndEndRooms();
@@ -153,6 +154,8 @@ protected:
 	TSubclassOf<AActor> PlayerStartActor;
 	UPROPERTY(EditAnywhere,BlueprintReadWrite,Category = "Room Generation")
 	TSubclassOf<AActor> EndGoalActor;
+	UPROPERTY(EditAnywhere,BlueprintReadWrite,Category = "Room Generation")
+	TSubclassOf<AActor> PassiveRoomActor;
 
 	//prefabs
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Room Generation")
