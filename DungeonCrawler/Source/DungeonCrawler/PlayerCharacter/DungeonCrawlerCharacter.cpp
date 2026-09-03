@@ -87,7 +87,6 @@ ADungeonCrawlerCharacter::ADungeonCrawlerCharacter()
 	InventorySystem = CreateDefaultSubobject<UInventorySystem>(TEXT("InventorySystem"));
 	CurrentWeapon = nullptr;
 	
-
 	IsInventoryOpen = false;
 
 	TeamId = PlayerTeamId;

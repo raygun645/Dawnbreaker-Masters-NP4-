@@ -146,6 +146,11 @@ protected:
 	UStaticMesh* MageHelm;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	UStaticMesh* SwordsmanWeapon;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	UStaticMesh* MageWeapon;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	UBehaviorTree* SwordsmanBT;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	UBehaviorTree* MageBT;

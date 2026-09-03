@@ -17,7 +17,7 @@ AEnemyGenerator::AEnemyGenerator()
 	ClassHatComponent->SetupAttachment(GetMesh(), "ClassHelmet");
 	
 	EnemyWeaponComponent = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("EnemyWeapon"));
-	//EnemyWeaponComponent->SetupAttachment(GetMesh(), "ClassHelmet");
+	EnemyWeaponComponent->SetupAttachment(GetMesh(), "Hand_R_Weapon_Enemy");
 }
 
 void AEnemyGenerator::ApplyEnemyHealthChange(float Value)
@@ -138,10 +138,12 @@ FEnemyStats AEnemyGenerator::GetEnemyStats() const
 	{
 	case EEnemyClass::Swordsman:
 		ClassHatComponent->SetStaticMesh(SwordsmanHelm);
+		EnemyWeaponComponent->SetStaticMesh(SwordsmanWeapon);
 		FinalStats.ClassBT = SwordsmanBT;
 		break;
 	case EEnemyClass::Mage:
 		ClassHatComponent->SetStaticMesh(MageHelm);
+		EnemyWeaponComponent->SetStaticMesh(MageWeapon);
 		FinalStats.ClassBT = MageBT;
 		break;
 	default:
