@@ -35,14 +35,16 @@ EBTNodeResult::Type UBTTask_Attack::ExecuteTask(UBehaviorTreeComponent& OwnerCom
 		return EBTNodeResult::Failed;
 	}
 	AEnemyGenerator* Enemy = Cast<AEnemyGenerator>(AIPawn);
+	
+	// seeing if this it better for attacks rather than waiting, also prevents stacking of delegate calls
+	Enemy->EnemyEndAttack.RemoveDynamic(this, &UBTTask_Attack::AttackEnder);
+	Enemy->EnemyEndAttack.AddDynamic(this, &UBTTask_Attack::AttackEnder);
 
 	if (Enemy && Enemy->IsDead == false && Enemy->Implements<UEnemySwordTrace>())
 	{
 		// this now passes to the enemy, which then passes to the animation logic
 		IEnemySwordTrace::Execute_SwordTrace(Enemy);
 		UE_LOG(LogTemp, Warning, TEXT("Enemy Attacked"));
-		// seeing if this it better for attacks rather than waiting
-		Enemy->EnemyEndAttack.AddDynamic(this, &UBTTask_Attack::AttackEnder);
 		return EBTNodeResult::InProgress;
 	}
 	else
