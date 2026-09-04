@@ -21,5 +21,5 @@ public:
 	virtual void OnPassiveCollection() override;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	float InventoryIncreaseAmount;
+	int32 InventoryIncreaseAmount;
 };

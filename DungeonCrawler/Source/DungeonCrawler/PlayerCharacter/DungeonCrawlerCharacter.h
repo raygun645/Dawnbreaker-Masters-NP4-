@@ -219,8 +219,10 @@ public:
 	UInputAction* AttackAction;
 	void Attack();
 	
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Combat")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PlayerStats | Combat")
 	float DamageMultiplier = 1.0f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PlayerStats | Combat")
+	float DamageResistance = 0.0f; //no natural resistace to begin with
 
 	//knockback 
 	UFUNCTION(BlueprintCallable, Category = "Combat | Knockback")

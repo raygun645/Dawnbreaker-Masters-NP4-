@@ -551,11 +551,12 @@ void ADungeonCrawlerCharacter::PauseGame()
 void ADungeonCrawlerCharacter::ApplyPlayerHealthChange(float Value)
 {
 	//negative value = damage / positive value = healing (In case needed)
-	Health += Value;
-	Health = FMath::Clamp(Health, 0, MaxHealth);
-
 	if (Value < 0) //aka if its damage
 	{
+		Health += Value + DamageResistance;
+		UE_LOG(LogTemp, Warning, TEXT("%f"), Health);
+		Health = FMath::Clamp(Health, 0, MaxHealth);
+		
 		// stop sprinting and healing if hit
 		EndSprint(); 
 		if (GetWorld()->GetTimerManager().IsTimerActive(HealthRegenTimerHandle))
@@ -572,6 +573,9 @@ void ADungeonCrawlerCharacter::ApplyPlayerHealthChange(float Value)
 	}
 	else
 	{
+		Health += Value;
+		Health = FMath::Clamp(Health, 0, MaxHealth);
+		
 		//for the UI
 		OnHealthChanged.Broadcast(Health, MaxHealth, false);
 	}

@@ -20,6 +20,8 @@ void API_Satchel::OnEquip(ADungeonCrawlerCharacter* Player)
 		Player->InventorySystem->MaxWeaponSlots += InventoryIncreaseAmount;
 		Player->InventorySystem->MaxHealingItems += InventoryIncreaseAmount;
 		Player->InventorySystem->MaxBuffItemSlots += InventoryIncreaseAmount;
+		
+		OnPassiveCollection();
 	}
 }
 

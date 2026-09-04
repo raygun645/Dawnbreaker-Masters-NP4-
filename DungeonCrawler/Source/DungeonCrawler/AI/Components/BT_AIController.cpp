@@ -103,11 +103,11 @@ void ABT_AIController::OnPossess(APawn* InPawn)
 	if (PossesedEnemy)
 	{
 		RunBehaviorTree(PossesedEnemy->Stats.ClassBT);
-		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Green, TEXT("Tree running"));
+		//GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Green, TEXT("Tree running"));
 	}
 	else
 	{
-		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, TEXT("Cast failed for enemy"));
+		//GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, TEXT("Cast failed for enemy"));
 	}
 
 	// if (ensureMsgf(BehaviorTree, TEXT("No Behviour tree selected")))
