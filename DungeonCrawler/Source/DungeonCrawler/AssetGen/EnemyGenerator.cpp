@@ -83,12 +83,12 @@ void AEnemyGenerator::BeginPlay()
 
 	HealthChanged.Broadcast(Stats.Health, Stats.MaxHealth);
 	
-	ADungeonCrawlerCharacter* PlayerTemp = Cast<ADungeonCrawlerCharacter>(UGameplayStatics::GetActorOfClass(GetWorld(), ADungeonCrawlerCharacter::StaticClass()));
-	
-	if (PlayerTemp != nullptr)
-	{
-		PlayerTemp->OnHeal.AddDynamic(this, &AEnemyGenerator::TestBind);
-	}
+	// ADungeonCrawlerCharacter* PlayerTemp = Cast<ADungeonCrawlerCharacter>(UGameplayStatics::GetActorOfClass(GetWorld(), ADungeonCrawlerCharacter::StaticClass()));
+	//
+	// if (PlayerTemp != nullptr)
+	// {
+	// 	PlayerTemp->OnHeal.AddDynamic(this, &AEnemyGenerator::TestBind);
+	// }
 	
 }
 

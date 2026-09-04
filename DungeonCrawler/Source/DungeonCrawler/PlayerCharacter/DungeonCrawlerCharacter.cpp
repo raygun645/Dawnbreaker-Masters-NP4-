@@ -127,14 +127,14 @@ void ADungeonCrawlerCharacter::BeginPlay()
 	//Inital broadcast to catch UI issues
 	OnUISetup.Broadcast(Health, MaxHealth, Stamina, MaxStamina, InventorySystem->CurrentHealingItems);
 	
-	if (TestItem)
-	{
-		APassiveItemBase* NewItem = NewObject<APassiveItemBase>(this, TestItem);
-		if (NewItem)
-		{
-			NewItem->OnEquip(this); 
-		}
-	}
+	// if (TestItem)
+	// {
+	// 	APassiveItemBase* NewItem = NewObject<APassiveItemBase>(this, TestItem);
+	// 	if (NewItem)
+	// 	{
+	// 		NewItem->OnEquip(this); 
+	// 	}
+	// }
 }
 
 void ADungeonCrawlerCharacter::Tick(float DeltaTime)
