@@ -23,6 +23,8 @@ void API_MagicMushroom::OnEquip(ADungeonCrawlerCharacter* Player)
 		
 		Player->OnHealthChanged.Broadcast(Player->Health, Player->MaxHealth, false);
 		Player->OnStaminaChanged.Broadcast(Player->Stamina, Player->MaxStamina);
+	
+		OnPassiveCollection();
 	}
 }
 
